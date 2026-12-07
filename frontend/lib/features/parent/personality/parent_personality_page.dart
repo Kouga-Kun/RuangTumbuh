@@ -6,6 +6,7 @@ import '../../../app/theme/majorfit_theme.dart';
 import '../../../core/models/user_model.dart';
 import '../../../core/providers/auth_provider.dart';
 import '../../../core/widgets/common_widgets.dart';
+import '../../../core/widgets/skeleton/skeleton.dart';
 import '../../child/widgets/child_helpers.dart';
 import 'widgets/personality_education_view.dart';
 
@@ -85,13 +86,16 @@ class _ParentPersonalityPageState extends ConsumerState<ParentPersonalityPage> {
     }
   }
 
-  Future<void> _loadChildPersonality(int childId) async {
+  Future<void> _loadChildPersonality(int childId, {bool? clearExisting}) async {
+    final isSwitching = _activeChildId != null && _activeChildId != childId;
+    final shouldClear = clearExisting ?? (isSwitching || _childData == null);
     final seq = ++_requestSeq;
     setState(() {
+      if (shouldClear) _childData = null;
       _loading = true;
       _error = null;
       _activeChildId = childId;
-      _selectedResultDetail = null;
+      if (shouldClear) _selectedResultDetail = null;
     });
     ref.read(selectedChildIdProvider.notifier).state = childId;
     try {
@@ -327,7 +331,13 @@ class _ParentPersonalityPageState extends ConsumerState<ParentPersonalityPage> {
   @override
   Widget build(BuildContext context) {
     if (_loading && _children.isEmpty && _educationData == null) {
-      return const LoadingView(message: 'Memuat data Kenali Kepribadianku...');
+      return const DelayedSkeletonView(
+        tone: SkeletonTone.parent,
+        semanticLabel: 'Memuat data Kenali Kepribadianku...',
+        padding: EdgeInsets.all(24),
+        scrollable: true,
+        skeleton: ParentPersonalitySkeleton(includeHeader: true),
+      );
     }
     if (_error != null && _children.isEmpty && _educationData == null) {
       return ErrorStateView(message: _error!, onRetry: _initAndLoad);
@@ -381,7 +391,11 @@ class _ParentPersonalityPageState extends ConsumerState<ParentPersonalityPage> {
                       label: Text('${ch.nickname} (Kls ${ch.gradeLevel})'),
                       selected: selected,
                       selectedColor: palette.soft,
-                      onSelected: (_) => _loadChildPersonality(ch.id),
+                      onSelected: (_) {
+                        if (ch.id != activeChild.id) {
+                          _loadChildPersonality(ch.id, clearExisting: true);
+                        }
+                      },
                     );
                   }),
                 ],
@@ -415,14 +429,23 @@ class _ParentPersonalityPageState extends ConsumerState<ParentPersonalityPage> {
               actionLabel: 'Tambah Profil Anak',
               onAction: () => context.go('/parent/children'),
             )
-          else if (_loading)
-            const LoadingView(message: 'Memuat gambaran kepribadian anak...')
-          else if (_error != null)
-            ErrorStateView(message: _error!, onRetry: () => _loadChildPersonality(activeChild.id))
-          else if (_tabIndex == 0)
-            _buildResultsTab(activeChild)
-          else
-            _buildObservationsTab(activeChild),
+          else if (_loading && _childData == null)
+            DelayedSkeletonView(
+              key: ValueKey('parent_pers_skel_${activeChild.id}'),
+              tone: SkeletonTone.parent,
+              semanticLabel: 'Memuat gambaran kepribadian ${activeChild.nickname}...',
+              minPlaceholderHeight: 320,
+              skeleton: const ParentPersonalitySkeleton(includeHeader: false),
+            )
+          else if (_error != null && _childData == null)
+            ErrorStateView(message: _error!, onRetry: () => _loadChildPersonality(activeChild.id, clearExisting: true))
+          else ...[
+            InlineRefreshBar(isRefreshing: _loading, label: 'Memperbarui data kepribadian...'),
+            if (_tabIndex == 0)
+              _buildResultsTab(activeChild)
+            else
+              _buildObservationsTab(activeChild),
+          ],
         ],
       ),
     );
@@ -484,7 +507,12 @@ class _ParentPersonalityPageState extends ConsumerState<ParentPersonalityPage> {
         ],
 
         if (_loadingDetail)
-          const LoadingView(message: 'Memuat snapshot hasil eksplorasi...')
+          const DelayedSkeletonView(
+            tone: SkeletonTone.parent,
+            semanticLabel: 'Memuat snapshot hasil eksplorasi...',
+            minPlaceholderHeight: 260,
+            skeleton: ParentPersonalitySkeleton(includeHeader: false),
+          )
         else if (result == null)
           Container(
             padding: const EdgeInsets.all(24),

@@ -64,8 +64,9 @@ class SdCleanupVerificationTest extends TestCase
 
         // Core SD catalogs populated without any dependency on legacy seeders
         $this->assertEquals(6, InterestCategory::count());
-        $this->assertEquals(108, Career::where('is_active', true)->where('is_kid_visible', true)->count());
-        $this->assertEquals(216, DB::table('career_interest_category')->count());
+        $this->assertEquals(200, Career::where('is_active', true)->where('is_kid_visible', true)->count());
+        $this->assertEquals(400, DB::table('career_interest_category')->count());
+        $this->assertEquals(560, DB::table('career_interest_exploration_domain')->count());
         $this->assertEquals(42, HomeActivityTemplate::count());
         $this->assertEquals(11, InterestExplorationDomain::count());
         $this->assertEquals(132, InterestExplorationQuestion::count());
@@ -73,10 +74,11 @@ class SdCleanupVerificationTest extends TestCase
         $this->assertEquals(36, PersonalityQuestion::count());
         $this->assertEquals(10, PersonalityEducationMaterial::count());
 
-        // Idempotency check on standalone SD careers seeder
+        // Idempotency check on standalone SD careers seeder (200 careers)
         $this->seed(SdCareersCatalogSeeder::class);
-        $this->assertEquals(108, Career::count());
-        $this->assertEquals(216, DB::table('career_interest_category')->count());
+        $this->assertEquals(200, Career::count());
+        $this->assertEquals(400, DB::table('career_interest_category')->count());
+        $this->assertEquals(560, DB::table('career_interest_exploration_domain')->count());
     }
 
     public function test_zero_student_users_and_zero_legacy_system_settings_exist(): void

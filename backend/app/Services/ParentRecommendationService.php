@@ -76,22 +76,16 @@ class ParentRecommendationService
             $learningTips[] = "Karena jumlah jawaban selesai masih {$signal['total_completed_answers']} (di bawah batas minimal ".self::MIN_ANSWERS_FOR_PERSONALIZATION." jawaban), 7 ide kegiatan rumah saat ini disajikan sebagai eksplorasi awal umum sesuai kelas {$child->grade_level} SD.";
         }
 
-        // Suggest kid-friendly careers matched to dominant interest categories & grade level
-        $topCodes = array_column(array_slice($signal['interest_ranked'], 0, 2), 'code');
-        $careerQuery = Career::where('is_active', true)
-            ->where('is_kid_visible', true)
-            ->where('min_grade_level', '<=', max(2, $child->grade_level));
-
-        if (! empty($topCodes) && ! $isInitial) {
-            $careerQuery->whereHas('interestCategories', fn ($q) => $q->whereIn('code', $topCodes));
-        }
-
-        $suggestedCareers = $careerQuery->limit(4)->get()->map(static fn (Career $c) => [
-            'id' => $c->id,
-            'title' => $c->kid_friendly_title ?: $c->title,
-            'category' => $c->category,
-            'illustration_key' => $c->illustration_key,
-            'description' => $c->kid_friendly_description ?: $c->description,
+        // Suggest diverse, explainable kid-friendly careers via CareerRecommendationService
+        $careerRecPayload = app(CareerRecommendationService::class)->recommendForChild($child, 4);
+        $suggestedCareers = collect($careerRecPayload['items'] ?? [])->map(static fn (array $c) => [
+            'id' => $c['id'],
+            'title' => $c['title'],
+            'category' => $c['category'],
+            'illustration_key' => $c['illustration_key'] ?? 'star',
+            'description' => $c['short_description'] ?? $c['description'] ?? '',
+            'reason' => $c['reason'] ?? null,
+            'recommendation_tier' => $c['recommendation_tier'] ?? null,
         ])->values()->all();
 
         $summaryParts = [];

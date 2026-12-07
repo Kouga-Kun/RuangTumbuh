@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/theme/majorfit_theme.dart';
 import '../../../core/providers/auth_provider.dart';
 import '../../../core/widgets/common_widgets.dart';
+import '../../../core/widgets/skeleton/skeleton.dart';
 import '../../parent/progress/widgets/home_activity_detail_dialog.dart';
 
 class AdminHomeActivitiesPage extends ConsumerStatefulWidget {
@@ -433,9 +434,15 @@ class _AdminHomeActivitiesPageState extends ConsumerState<AdminHomeActivitiesPag
             ],
           ),
           const SizedBox(height: 16),
-          if (_loading)
-            const LoadingView(message: 'Memuat bank rekomendasi kegiatan rumah...')
-          else if (_error != null)
+          InlineRefreshBar(isRefreshing: _loading && _items.isNotEmpty, label: 'Memperbarui bank kegiatan rumah...'),
+          if (_loading && _items.isEmpty)
+            const DelayedSkeletonView(
+              tone: SkeletonTone.neutral,
+              semanticLabel: 'Memuat bank rekomendasi kegiatan rumah...',
+              minPlaceholderHeight: 340,
+              skeleton: SkeletonTable(columns: 6, rows: 6, columnFlexes: [3, 2, 2, 1, 2, 1]),
+            )
+          else if (_error != null && _items.isEmpty)
             ErrorStateView(message: _error!, onRetry: _load)
           else if (_items.isEmpty)
             const EmptyStateView(

@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/theme/majorfit_theme.dart';
 import '../../../core/providers/auth_provider.dart';
 import '../../../core/widgets/common_widgets.dart';
+import '../../../core/widgets/skeleton/skeleton.dart';
 
 class AdminPersonalityEducationPage extends ConsumerStatefulWidget {
   const AdminPersonalityEducationPage({super.key});
@@ -316,9 +317,15 @@ class _AdminPersonalityEducationPageState extends ConsumerState<AdminPersonality
             ],
           ),
           const SizedBox(height: 16),
-          if (_loading)
-            const LoadingView(message: 'Memuat materi edukasi kepribadian...')
-          else if (_error != null)
+          InlineRefreshBar(isRefreshing: _loading && _materials.isNotEmpty, label: 'Memperbarui materi edukasi...'),
+          if (_loading && _materials.isEmpty)
+            const DelayedSkeletonView(
+              tone: SkeletonTone.neutral,
+              semanticLabel: 'Memuat materi edukasi kepribadian...',
+              minPlaceholderHeight: 340,
+              skeleton: SkeletonTable(columns: 5, rows: 6, columnFlexes: [3, 2, 2, 2, 1], showPagination: false),
+            )
+          else if (_error != null && _materials.isEmpty)
             ErrorStateView(message: _error!, onRetry: _load)
           else if (_materials.isEmpty)
             const EmptyStateView(icon: Icons.menu_book_outlined, title: 'Belum Ada Materi', description: 'Tambahkan materi edukasi baru.')

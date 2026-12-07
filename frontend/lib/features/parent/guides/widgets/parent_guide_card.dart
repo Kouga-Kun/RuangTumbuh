@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../app/theme/majorfit_theme.dart';
 import '../../../../core/widgets/common_widgets.dart';
+import '../../../../core/widgets/skeleton/skeleton.dart';
 import 'parent_guide_cover_art.dart';
 
 class ParentGuideCard extends StatefulWidget {
@@ -225,91 +226,49 @@ class _ParentGuideCardState extends State<ParentGuideCard> {
   }
 }
 
-class ParentGuideSkeletonCard extends StatefulWidget {
+class ParentGuideSkeletonCard extends StatelessWidget {
   const ParentGuideSkeletonCard({super.key});
 
   @override
-  State<ParentGuideSkeletonCard> createState() => _ParentGuideSkeletonCardState();
-}
-
-class _ParentGuideSkeletonCardState extends State<ParentGuideSkeletonCard> with SingleTickerProviderStateMixin {
-  late final AnimationController _controller;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 1100),
-    )..repeat(reverse: true);
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: _controller,
-      builder: (context, _) {
-        final tone = Color.lerp(const Color(0xFFE9EFF6), const Color(0xFFF3F6FA), _controller.value)!;
-        return Container(
-          decoration: BoxDecoration(
-            color: MajorFitColors.surface,
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: MajorFitColors.border),
+    return const SkeletonCard(
+      padding: EdgeInsets.zero,
+      borderRadius: 18,
+      tone: SkeletonTone.parent,
+      showShadow: false,
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SkeletonImage(
+            height: 146,
+            borderRadius: 0,
+            tone: SkeletonTone.parent,
           ),
-          clipBehavior: Clip.antiAlias,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(height: 146, width: double.infinity, color: tone),
-              Padding(
-                padding: const EdgeInsets.all(20),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+          Padding(
+            padding: EdgeInsets.all(20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SkeletonBox(width: 120, height: 12, borderRadius: 6, tone: SkeletonTone.parent),
+                SizedBox(height: 12),
+                SkeletonText(lines: 2, lineHeight: 16, lastLineWidthFactor: 0.72, tone: SkeletonTone.parent),
+                SizedBox(height: 14),
+                SkeletonText(lines: 3, lineHeight: 12, spacing: 6, lastLineWidthFactor: 0.58, tone: SkeletonTone.parent),
+                SizedBox(height: 22),
+                Divider(height: 1, color: MajorFitColors.border),
+                SizedBox(height: 14),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    _bar(width: 120, height: 12, color: tone),
-                    const SizedBox(height: 12),
-                    _bar(width: double.infinity, height: 16, color: tone),
-                    const SizedBox(height: 8),
-                    _bar(width: 210, height: 16, color: tone),
-                    const SizedBox(height: 14),
-                    _bar(width: double.infinity, height: 12, color: tone),
-                    const SizedBox(height: 6),
-                    _bar(width: double.infinity, height: 12, color: tone),
-                    const SizedBox(height: 6),
-                    _bar(width: 170, height: 12, color: tone),
-                    const SizedBox(height: 22),
-                    const Divider(height: 1, color: MajorFitColors.border),
-                    const SizedBox(height: 14),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        _bar(width: 84, height: 12, color: tone),
-                        _bar(width: 102, height: 28, color: tone, radius: 8),
-                      ],
-                    ),
+                    SkeletonBox(width: 84, height: 12, borderRadius: 6, tone: SkeletonTone.parent),
+                    SkeletonButton(width: 102, height: 28, borderRadius: 8, tone: SkeletonTone.parent),
                   ],
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
-        );
-      },
-    );
-  }
-
-  Widget _bar({required double width, required double height, required Color color, double radius = 6}) {
-    return Container(
-      width: width,
-      height: height,
-      decoration: BoxDecoration(
-        color: color,
-        borderRadius: BorderRadius.circular(radius),
+        ],
       ),
     );
   }

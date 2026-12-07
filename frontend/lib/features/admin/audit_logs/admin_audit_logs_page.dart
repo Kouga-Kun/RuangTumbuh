@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/theme/majorfit_theme.dart';
 import '../../../core/providers/auth_provider.dart';
 import '../../../core/widgets/common_widgets.dart';
+import '../../../core/widgets/skeleton/skeleton.dart';
 
 class AdminAuditLogsPage extends ConsumerStatefulWidget {
   const AdminAuditLogsPage({super.key});
@@ -176,9 +177,15 @@ class _AdminAuditLogsPageState extends ConsumerState<AdminAuditLogsPage> {
             ],
           ),
           const SizedBox(height: 16),
-          if (_loading)
-            const LoadingView(message: 'Memuat audit log...')
-          else if (_error != null)
+          InlineRefreshBar(isRefreshing: _loading && _logs.isNotEmpty, label: 'Memperbarui audit log...'),
+          if (_loading && _logs.isEmpty)
+            const DelayedSkeletonView(
+              tone: SkeletonTone.neutral,
+              semanticLabel: 'Memuat audit log...',
+              minPlaceholderHeight: 340,
+              skeleton: SkeletonTable(columns: 5, rows: 7, columnFlexes: [2, 2, 2, 3, 1]),
+            )
+          else if (_error != null && _logs.isEmpty)
             ErrorStateView(message: _error!, onRetry: _load)
           else if (_logs.isEmpty)
             const EmptyStateView(icon: Icons.receipt_long_outlined, title: 'Belum Ada Audit Log', description: 'Aktivitas administrasi akan otomatis tercatat di sini.')

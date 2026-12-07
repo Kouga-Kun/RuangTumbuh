@@ -11,11 +11,11 @@ class DatabaseSeeder extends Seeder
         $seeders = [
             UserSeeder::class,
             SdPlatformSeeder::class,
+            InterestExploration132Seeder::class,
             SdCareersCatalogSeeder::class,
             HomeActivityBankSeeder::class,
             PersonalityExplorationSeeder::class,
             PersonalityEducationSeeder::class,
-            InterestExploration132Seeder::class,
         ];
 
         // Akun keluarga demo hanya di-seed pada environment local/testing

@@ -6,6 +6,7 @@ import '../../../../app/theme/majorfit_theme.dart';
 import '../../../../core/models/user_model.dart';
 import '../../../../core/providers/auth_provider.dart';
 import '../../../../core/widgets/common_widgets.dart';
+import '../../../../core/widgets/skeleton/skeleton.dart';
 
 class InterestExploration132Section extends ConsumerStatefulWidget {
   final ChildProfileModel child;
@@ -92,7 +93,22 @@ class _InterestExploration132SectionState extends ConsumerState<InterestExplorat
     showDialog<void>(
       context: context,
       barrierDismissible: false,
-      builder: (_) => const Center(child: CircularProgressIndicator()),
+      builder: (_) => const AlertDialog(
+        title: SkeletonShimmerScope(
+          tone: SkeletonTone.parent,
+          semanticLabel: 'Memuat detail sesi eksplorasi minat...',
+          child: SkeletonBox(width: 240, height: 18, borderRadius: 6, tone: SkeletonTone.parent),
+        ),
+        content: SizedBox(
+          width: 680,
+          child: DelayedSkeletonView(
+            tone: SkeletonTone.parent,
+            semanticLabel: 'Memuat detail sesi eksplorasi minat...',
+            minPlaceholderHeight: 260,
+            skeleton: SessionDetailDialogSkeleton(),
+          ),
+        ),
+      ),
     );
     try {
       final res = await ref.read(apiClientProvider).get(
@@ -314,14 +330,17 @@ class _InterestExploration132SectionState extends ConsumerState<InterestExplorat
           ],
           const SizedBox(height: 14),
 
-          if (_loading)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 20),
-              child: Center(child: CircularProgressIndicator()),
+          InlineRefreshBar(isRefreshing: _loading && _data != null, color: MajorFitColors.blue),
+          if (_loading && _data == null)
+            const DelayedSkeletonView(
+              tone: SkeletonTone.parent,
+              semanticLabel: 'Memuat ringkasan 11 bidang eksplorasi minat...',
+              minPlaceholderHeight: 260,
+              skeleton: ParentEmbeddedSectionSkeleton(kpiCount: 3, barCount: 6),
             )
-          else if (_error != null)
+          else if (_error != null && _data == null)
             ErrorStateView(message: _error!, onRetry: _load)
-          else if (!hasData)
+          else if (!hasData && !_loading)
             Container(
               width: double.infinity,
               padding: const EdgeInsets.all(16),

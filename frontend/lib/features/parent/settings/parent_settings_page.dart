@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/theme/majorfit_theme.dart';
 import '../../../core/providers/auth_provider.dart';
 import '../../../core/widgets/common_widgets.dart';
+import '../../../core/widgets/skeleton/skeleton.dart';
 
 class ParentSettingsPage extends ConsumerStatefulWidget {
   const ParentSettingsPage({super.key});
@@ -194,7 +195,14 @@ class _ParentSettingsPageState extends ConsumerState<ParentSettingsPage> {
 
   @override
   Widget build(BuildContext context) {
-    if (_loading) return const LoadingView(message: 'Memuat pengaturan akun & privasi...');
+    if (_loading) {
+      return const DelayedSkeletonView(
+        tone: SkeletonTone.parent,
+        semanticLabel: 'Memuat pengaturan akun dan privasi...',
+        padding: EdgeInsets.all(24),
+        skeleton: SettingsFormSkeleton(cardCount: 3, tone: SkeletonTone.parent),
+      );
+    }
     if (_error != null) return ErrorStateView(message: _error!, onRetry: _load);
 
     return SingleChildScrollView(

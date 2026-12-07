@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/theme/majorfit_theme.dart';
 import '../../../core/providers/auth_provider.dart';
 import '../../../core/widgets/common_widgets.dart';
+import '../../../core/widgets/skeleton/skeleton.dart';
 import '../../child/widgets/child_helpers.dart';
 
 class AdminChildrenPage extends ConsumerStatefulWidget {
@@ -71,13 +72,34 @@ class _AdminChildrenPageState extends ConsumerState<AdminChildrenPage> {
   }
 
   Future<void> _openChildDetail(int id) async {
+    var loaderOpen = true;
+    showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => const AlertDialog(
+        title: SkeletonShimmerScope(
+          semanticLabel: 'Memuat detail profil anak...',
+          child: SkeletonBox(width: 220, height: 18, borderRadius: 6),
+        ),
+        content: SizedBox(
+          width: 560,
+          child: DelayedSkeletonView(
+            semanticLabel: 'Memuat detail profil anak...',
+            minPlaceholderHeight: 240,
+            skeleton: AdminDetailDialogSkeleton(sections: 3),
+          ),
+        ),
+      ),
+    );
     try {
       final res = await ref.read(apiClientProvider).get('/admin/children/$id');
+      if (!mounted) return;
+      loaderOpen = false;
+      Navigator.of(context).pop();
       final data = res['data'] as Map<String, dynamic>? ?? {};
       final ch = data['child'] as Map<String, dynamic>? ?? {};
       final results = (data['results'] as List?)?.whereType<Map<String, dynamic>>().toList() ?? [];
       final parent = ch['parent'] as Map<String, dynamic>?;
-      if (!mounted) return;
 
       await showDialog<void>(
         context: context,
@@ -135,6 +157,7 @@ class _AdminChildrenPageState extends ConsumerState<AdminChildrenPage> {
         ),
       );
     } catch (e) {
+      if (mounted && loaderOpen) Navigator.of(context).pop();
       if (mounted) showAppSnack(context, e.toString(), isError: true);
     }
   }
@@ -215,9 +238,15 @@ class _AdminChildrenPageState extends ConsumerState<AdminChildrenPage> {
             ],
           ),
           const SizedBox(height: 16),
-          if (_loading)
-            const LoadingView(message: 'Memuat data profil anak SD...')
-          else if (_error != null)
+          InlineRefreshBar(isRefreshing: _loading && _children.isNotEmpty, label: 'Memperbarui data profil anak...'),
+          if (_loading && _children.isEmpty)
+            const DelayedSkeletonView(
+              tone: SkeletonTone.neutral,
+              semanticLabel: 'Memuat data profil anak SD...',
+              minPlaceholderHeight: 340,
+              skeleton: SkeletonTable(columns: 6, rows: 6, columnFlexes: [3, 2, 2, 2, 2, 1]),
+            )
+          else if (_error != null && _children.isEmpty)
             ErrorStateView(message: _error!, onRetry: _load)
           else if (_children.isEmpty)
             const EmptyStateView(icon: Icons.child_care_outlined, title: 'Belum Ada Profil Anak', description: 'Tidak ada data anak yang cocok dengan filter.')

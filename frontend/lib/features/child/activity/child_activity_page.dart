@@ -6,6 +6,7 @@ import '../../../app/theme/majorfit_theme.dart';
 import '../../../core/providers/auth_provider.dart';
 import '../../../core/utils/speech_helper.dart';
 import '../../../core/widgets/common_widgets.dart';
+import '../../../core/widgets/skeleton/skeleton.dart';
 import '../widgets/child_helpers.dart';
 
 class ChildActivityPage extends ConsumerStatefulWidget {
@@ -31,6 +32,8 @@ class _ChildActivityPageState extends ConsumerState<ChildActivityPage> {
   Map<String, dynamic>? _completedOutcome;
 
   bool _loading = true;
+  bool _loadingQuestion = false;
+  bool _hasLoadedList = false;
   bool _savingAnswer = false;
   bool _submitting = false;
   String? _error;
@@ -51,7 +54,10 @@ class _ChildActivityPageState extends ConsumerState<ChildActivityPage> {
     if (oldWidget.childId != widget.childId || oldWidget.moduleType != widget.moduleType) {
       _activeAttempt = null;
       _completedOutcome = null;
-      _loadActivities();
+      _activities = [];
+      _hasLoadedList = false;
+      _loadingQuestion = false;
+      _loadActivities(clearExisting: true);
     }
   }
 
@@ -61,10 +67,15 @@ class _ChildActivityPageState extends ConsumerState<ChildActivityPage> {
     super.dispose();
   }
 
-  Future<void> _loadActivities() async {
+  Future<void> _loadActivities({bool clearExisting = false}) async {
     final seq = ++_requestSeq;
     setState(() {
+      if (clearExisting) {
+        _activities = [];
+        _hasLoadedList = false;
+      }
       _loading = true;
+      _loadingQuestion = false;
       _error = null;
     });
     try {
@@ -75,6 +86,7 @@ class _ChildActivityPageState extends ConsumerState<ChildActivityPage> {
       if (!mounted || seq != _requestSeq) return;
       setState(() {
         _activities = (res['data'] as List?)?.whereType<Map<String, dynamic>>().toList() ?? [];
+        _hasLoadedList = true;
         _loading = false;
       });
     } catch (e) {
@@ -90,6 +102,7 @@ class _ChildActivityPageState extends ConsumerState<ChildActivityPage> {
     final seq = ++_requestSeq;
     setState(() {
       _loading = true;
+      _loadingQuestion = true;
       _error = null;
       _completedOutcome = null;
     });
@@ -113,12 +126,14 @@ class _ChildActivityPageState extends ConsumerState<ChildActivityPage> {
         _questionIdx = savedIdx;
         _showHint = false;
         _loading = false;
+        _loadingQuestion = false;
       });
     } catch (e) {
       if (!mounted || seq != _requestSeq) return;
       setState(() {
         _error = e.toString();
         _loading = false;
+        _loadingQuestion = false;
       });
     }
   }
@@ -187,8 +202,38 @@ class _ChildActivityPageState extends ConsumerState<ChildActivityPage> {
 
   @override
   Widget build(BuildContext context) {
-    if (_loading) return const LoadingView(message: 'Menyiapkan misi seru untukmu...');
-    if (_error != null) return ErrorStateView(message: _error!, onRetry: _loadActivities);
+    final child = ref.watch(authProvider).user?.children.where((c) => c.id == widget.childId).firstOrNull;
+    final isLower = child?.isLowerGrade ?? false;
+    if (_loading && _loadingQuestion) {
+      return DelayedSkeletonView(
+        tone: SkeletonTone.child,
+        semanticLabel: 'Menyiapkan pertanyaan misi...',
+        padding: const EdgeInsets.all(22),
+        scrollable: true,
+        skeleton: SkeletonQuestion(
+          optionCount: 4,
+          isLowerGrade: isLower,
+          tintColor: _moduleColor,
+        ),
+      );
+    }
+    if (_loading && !_hasLoadedList) {
+      return DelayedSkeletonView(
+        tone: SkeletonTone.child,
+        semanticLabel: 'Menyiapkan misi seru untukmu...',
+        padding: const EdgeInsets.all(22),
+        skeleton: ChildExplorationOverviewSkeleton(
+          tintColor: _moduleColor,
+          isLowerGrade: isLower,
+        ),
+      );
+    }
+    if (_error != null && !_hasLoadedList && _activeAttempt == null) {
+      return ErrorStateView(message: _error!, onRetry: () => _loadActivities(clearExisting: true));
+    }
+    if (_error != null && _activeAttempt == null && _completedOutcome == null) {
+      return ErrorStateView(message: _error!, onRetry: () => _loadActivities());
+    }
     if (_completedOutcome != null) return _buildCelebrationView(_completedOutcome!);
     if (_activeAttempt != null) return _buildQuestionPlayer(_activeAttempt!);
 

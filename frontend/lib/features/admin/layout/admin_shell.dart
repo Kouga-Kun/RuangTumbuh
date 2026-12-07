@@ -199,23 +199,25 @@ class AdminShell extends ConsumerWidget {
       },
     );
 
-    return Scaffold(
-      backgroundColor: const Color(0xFFF1F5F9),
-      drawer: isDesktop ? null : Drawer(width: 280, child: sidebar),
-      body: Row(
-        children: [
-          if (isDesktop) SizedBox(width: 274, child: sidebar),
-          Expanded(
-            child: Column(
-              children: [
-                Container(
-                  height: 64,
-                  padding: EdgeInsets.symmetric(horizontal: isDesktop ? 24 : 14),
-                  decoration: const BoxDecoration(
-                    color: MajorFitColors.surface,
-                    border: Border(bottom: BorderSide(color: MajorFitColors.border)),
-                  ),
-                  child: Row(
+    return Theme(
+      data: MajorFitTheme.buildAdmin(),
+      child: Scaffold(
+        backgroundColor: AdminPalette.canvas,
+        drawer: isDesktop ? null : Drawer(width: 280, child: sidebar),
+        body: Row(
+          children: [
+            if (isDesktop) SizedBox(width: 268, child: sidebar),
+            Expanded(
+              child: Column(
+                children: [
+                  Container(
+                    height: 64,
+                    padding: EdgeInsets.symmetric(horizontal: isDesktop ? 28 : 14),
+                    decoration: const BoxDecoration(
+                      color: AdminPalette.surface,
+                      border: Border(bottom: BorderSide(color: AdminPalette.border)),
+                    ),
+                    child: Row(
                     children: [
                       if (!isDesktop) ...[
                         Builder(
@@ -230,33 +232,36 @@ class AdminShell extends ConsumerWidget {
                       Expanded(
                         child: Row(
                           children: [
-                            InkWell(
-                              onTap: () => context.go('/admin/dashboard'),
-                              child: const Text(
-                                'Admin Console',
-                                style: TextStyle(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w600,
-                                  color: MajorFitColors.textMuted,
+                            if (width >= 520 || current == null) ...[
+                              InkWell(
+                                onTap: () => context.go('/admin/dashboard'),
+                                child: const Text(
+                                  'Admin Console',
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w600,
+                                    color: AdminPalette.textMuted,
+                                  ),
                                 ),
                               ),
-                            ),
+                              if (current != null)
+                                const Padding(
+                                  padding: EdgeInsets.symmetric(horizontal: 8),
+                                  child: Icon(Icons.chevron_right_rounded, size: 16, color: AdminPalette.textMuted),
+                                ),
+                            ],
                             if (current != null) ...[
-                              const Padding(
-                                padding: EdgeInsets.symmetric(horizontal: 8),
-                                child: Icon(Icons.chevron_right_rounded, size: 16, color: MajorFitColors.textMuted),
-                              ),
-                              if (width >= 720) ...[
+                              if (width >= 920) ...[
                                 Text(
                                   current.group,
                                   style: const TextStyle(
                                     fontSize: 13,
-                                    color: MajorFitColors.textSecondary,
+                                    color: AdminPalette.textSecondary,
                                   ),
                                 ),
                                 const Padding(
                                   padding: EdgeInsets.symmetric(horizontal: 8),
-                                  child: Icon(Icons.chevron_right_rounded, size: 16, color: MajorFitColors.textMuted),
+                                  child: Icon(Icons.chevron_right_rounded, size: 16, color: AdminPalette.textMuted),
                                 ),
                               ],
                               Flexible(
@@ -323,11 +328,20 @@ class AdminShell extends ConsumerWidget {
                     ],
                   ),
                 ),
-                Expanded(child: child),
-              ],
+                  Expanded(
+                    child: Align(
+                      alignment: Alignment.topCenter,
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: MajorFitSpacing.maxContentAdmin),
+                        child: child,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -345,15 +359,18 @@ class _AdminEnterpriseSidebar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      color: MajorFitColors.navyDark,
+      decoration: const BoxDecoration(
+        color: AdminPalette.sidebarBg,
+        border: Border(right: BorderSide(color: AdminPalette.sidebarBorder)),
+      ),
       child: Column(
         children: [
           Container(
             height: 64,
             padding: const EdgeInsets.symmetric(horizontal: 18),
             alignment: Alignment.centerLeft,
-            decoration: BoxDecoration(
-              border: Border(bottom: BorderSide(color: Colors.white.withValues(alpha: 0.08))),
+            decoration: const BoxDecoration(
+              border: Border(bottom: BorderSide(color: AdminPalette.sidebarBorder)),
             ),
             child: const MajorFitLogo(darkSurface: true, badgeText: 'ADMIN', iconSize: 34),
           ),
@@ -386,36 +403,47 @@ class _AdminEnterpriseSidebar extends StatelessWidget {
                         return Padding(
                           padding: const EdgeInsets.only(bottom: 2),
                           child: Material(
-                            color: selected ? MajorFitColors.blue.withValues(alpha: 0.22) : Colors.transparent,
+                            color: selected ? AdminPalette.sidebarActiveFill : Colors.transparent,
                             borderRadius: BorderRadius.circular(8),
                             child: InkWell(
                               borderRadius: BorderRadius.circular(8),
+                              hoverColor: Colors.white.withValues(alpha: 0.06),
                               onTap: () => onNavigate(item.route),
                               child: Container(
                                 decoration: BoxDecoration(
                                   borderRadius: BorderRadius.circular(8),
-                                  border: selected
-                                      ? const Border(
-                                          left: BorderSide(color: MajorFitColors.accent, width: 3),
-                                        )
-                                      : null,
+                                  border: Border.all(
+                                    color: selected
+                                        ? AdminPalette.sidebarActiveBar.withValues(alpha: 0.28)
+                                        : Colors.transparent,
+                                  ),
                                 ),
                                 padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 9),
                                 child: Row(
                                   children: [
+                                    AnimatedContainer(
+                                      duration: MajorFitMotion.resolve(context, MajorFitMotion.fast),
+                                      width: 3,
+                                      height: selected ? 18 : 0,
+                                      margin: EdgeInsets.only(right: selected ? 8 : 0),
+                                      decoration: BoxDecoration(
+                                        color: AdminPalette.sidebarActiveBar,
+                                        borderRadius: BorderRadius.circular(99),
+                                      ),
+                                    ),
                                     Icon(
                                       item.icon,
                                       size: 18,
-                                      color: selected ? Colors.white : Colors.white60,
+                                      color: selected ? AdminPalette.sidebarActiveBar : Colors.white60,
                                     ),
-                                    const SizedBox(width: 11),
+                                    const SizedBox(width: 10),
                                     Expanded(
                                       child: Text(
                                         item.label,
                                         style: TextStyle(
                                           fontSize: 13,
                                           fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
-                                          color: selected ? Colors.white : Colors.white70,
+                                          color: selected ? Colors.white : Colors.white.withValues(alpha: 0.76),
                                         ),
                                         overflow: TextOverflow.ellipsis,
                                       ),

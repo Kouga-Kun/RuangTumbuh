@@ -6,6 +6,8 @@ import '../../../app/theme/majorfit_theme.dart';
 import '../../../core/providers/auth_provider.dart';
 import '../../../core/utils/speech_helper.dart';
 import '../../../core/widgets/common_widgets.dart';
+import '../../../core/widgets/skeleton/skeleton.dart';
+import '../layout/child_mode_shell.dart';
 import '../widgets/child_helpers.dart';
 
 class ChildPersonalityPage extends ConsumerStatefulWidget {
@@ -27,6 +29,7 @@ class _ChildPersonalityPageState extends ConsumerState<ChildPersonalityPage> {
   Map<String, dynamic>? _viewingResult;
 
   bool _loading = true;
+  bool _loadingQuestion = false;
   bool _savingAnswer = false;
   bool _submitting = false;
   String? _error;
@@ -43,10 +46,12 @@ class _ChildPersonalityPageState extends ConsumerState<ChildPersonalityPage> {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.childId != widget.childId) {
       SpeechHelper.stop();
+      _overview = null;
       _activeSession = null;
       _viewingResult = null;
       _selectedOptions = {};
       _questionIdx = 0;
+      _loadingQuestion = false;
       _loadOverview();
     }
   }
@@ -102,6 +107,7 @@ class _ChildPersonalityPageState extends ConsumerState<ChildPersonalityPage> {
     final seq = ++_requestSeq;
     setState(() {
       _loading = true;
+      _loadingQuestion = true;
       _error = null;
       _viewingResult = null;
     });
@@ -124,12 +130,14 @@ class _ChildPersonalityPageState extends ConsumerState<ChildPersonalityPage> {
         _selectedOptions = saved;
         _questionIdx = savedIdx;
         _loading = false;
+        _loadingQuestion = false;
       });
     } catch (e) {
       if (!mounted || seq != _requestSeq) return;
       setState(() {
         _error = e.toString();
         _loading = false;
+        _loadingQuestion = false;
       });
     }
   }
@@ -209,10 +217,36 @@ class _ChildPersonalityPageState extends ConsumerState<ChildPersonalityPage> {
 
   @override
   Widget build(BuildContext context) {
-    if (_loading) {
-      return const LoadingView(message: 'Menyiapkan cerita Kenali Kepribadianku...');
+    if (_loading && _loadingQuestion) {
+      return DelayedSkeletonView(
+        tone: SkeletonTone.child,
+        semanticLabel: 'Menyiapkan cerita Kenali Kepribadianku...',
+        padding: const EdgeInsets.all(22),
+        scrollable: true,
+        skeleton: SkeletonQuestion(
+          optionCount: 4,
+          showStoryBanner: true,
+          isLowerGrade: _isLower,
+          tintColor: _accentColor,
+        ),
+      );
     }
-    if (_error != null) {
+    if (_loading && _overview == null) {
+      return DelayedSkeletonView(
+        tone: SkeletonTone.child,
+        semanticLabel: 'Menyiapkan cerita Kenali Kepribadianku...',
+        padding: const EdgeInsets.all(22),
+        skeleton: ChildExplorationOverviewSkeleton(
+          tintColor: _accentColor,
+          cardCount: 2,
+          isLowerGrade: _isLower,
+        ),
+      );
+    }
+    if (_error != null && _overview == null) {
+      return ErrorStateView(message: _error!, onRetry: _loadOverview);
+    }
+    if (_error != null && _activeSession == null && _viewingResult == null) {
       return ErrorStateView(message: _error!, onRetry: _loadOverview);
     }
     if (_viewingResult != null) {
@@ -249,15 +283,17 @@ class _ChildPersonalityPageState extends ConsumerState<ChildPersonalityPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Align(
-            alignment: Alignment.centerLeft,
-            child: TextButton.icon(
-              onPressed: () => context.go('/child/${widget.childId}/kenali-diriku'),
-              icon: const Icon(Icons.arrow_back_rounded, size: 18),
-              label: const Text('Kembali ke Kenali Diriku'),
+          if (context.findAncestorWidgetOfExactType<ChildModeShell>() == null) ...[
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                onPressed: () => context.go('/child/${widget.childId}/kenali-diriku'),
+                icon: const Icon(Icons.arrow_back_rounded, size: 18),
+                label: const Text('Kembali ke Kenali Diriku'),
+              ),
             ),
-          ),
-          const SizedBox(height: 6),
+            const SizedBox(height: 6),
+          ],
           Container(
             padding: EdgeInsets.all(_isLower ? 24 : 20),
             decoration: BoxDecoration(

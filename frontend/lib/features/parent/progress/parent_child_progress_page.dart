@@ -6,10 +6,14 @@ import '../../../app/theme/majorfit_theme.dart';
 import '../../../core/models/user_model.dart';
 import '../../../core/providers/auth_provider.dart';
 import '../../../core/widgets/common_widgets.dart';
+import '../../../core/widgets/skeleton/skeleton.dart';
 import '../../child/widgets/child_helpers.dart';
 import 'widgets/academic_bank_progress_section.dart';
 import 'widgets/home_activity_recommendations_section.dart';
 import 'widgets/interest_exploration_132_section.dart';
+import 'models/parent_activity_summary_model.dart';
+import 'widgets/parent_activity_history_card.dart';
+import 'widgets/parent_activity_summary_panel.dart';
 
 enum ParentProgressSection {
   overview,
@@ -87,9 +91,12 @@ class _ParentChildProgressPageState extends ConsumerState<ParentChildProgressPag
     }
   }
 
-  Future<void> _loadChildSummary(int childId) async {
+  Future<void> _loadChildSummary(int childId, {bool? clearExisting}) async {
+    final isSwitchingChild = _activeChildId != null && _activeChildId != childId;
+    final shouldClear = clearExisting ?? (isSwitchingChild || _summary == null);
     final seq = ++_summaryRequestSeq;
     setState(() {
+      if (shouldClear) _summary = null;
       _loading = true;
       _error = null;
       _activeChildId = childId;
@@ -122,7 +129,7 @@ class _ParentChildProgressPageState extends ConsumerState<ParentChildProgressPag
       );
       if (mounted) showAppSnack(context, 'Laporan perkembangan berkala berhasil dibuat.');
       if (mounted && _activeChildId == targetChildId) {
-        await _loadChildSummary(targetChildId);
+        await _loadChildSummary(targetChildId, clearExisting: false);
       }
     } catch (e) {
       if (mounted) showAppSnack(context, e.toString(), isError: true);
@@ -140,7 +147,7 @@ class _ParentChildProgressPageState extends ConsumerState<ParentChildProgressPag
       final msg = res['message']?.toString() ?? 'Rekomendasi pendampingan belajar diperbarui.';
       if (mounted) showAppSnack(context, msg);
       if (mounted && _activeChildId == targetChildId) {
-        await _loadChildSummary(targetChildId);
+        await _loadChildSummary(targetChildId, clearExisting: false);
       }
     } catch (e) {
       if (mounted) showAppSnack(context, e.toString(), isError: true);
@@ -167,10 +174,25 @@ class _ParentChildProgressPageState extends ConsumerState<ParentChildProgressPag
     };
   }
 
+  Widget _sectionSkeleton({required bool includeHeader}) {
+    return switch (widget.section) {
+      ParentProgressSection.overview => ParentProgressOverviewSkeleton(includeHeader: includeHeader),
+      ParentProgressSection.activities => ParentActivitiesHistorySkeleton(includeHeader: includeHeader),
+      ParentProgressSection.reports => ParentReportsSkeleton(includeHeader: includeHeader),
+      ParentProgressSection.recommendations => ParentRecommendationsSkeleton(includeHeader: includeHeader),
+    };
+  }
+
   @override
   Widget build(BuildContext context) {
     if (_loading && _children.isEmpty) {
-      return const LoadingView(message: 'Memuat data perkembangan anak...');
+      return DelayedSkeletonView(
+        tone: SkeletonTone.parent,
+        semanticLabel: 'Memuat data perkembangan anak...',
+        padding: const EdgeInsets.all(24),
+        scrollable: true,
+        skeleton: _sectionSkeleton(includeHeader: true),
+      );
     }
     if (_error != null && _children.isEmpty) {
       return ErrorStateView(message: _error!, onRetry: _initAndLoad);
@@ -194,7 +216,7 @@ class _ParentChildProgressPageState extends ConsumerState<ParentChildProgressPag
     );
 
     return RefreshIndicator(
-      onRefresh: () => _loadChildSummary(activeChild.id),
+      onRefresh: () => _loadChildSummary(activeChild.id, clearExisting: false),
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
         child: Column(
@@ -236,7 +258,11 @@ class _ParentChildProgressPageState extends ConsumerState<ParentChildProgressPag
                       label: Text('${ch.nickname} (Kls ${ch.gradeLevel})'),
                       selected: selected,
                       selectedColor: palette.soft,
-                      onSelected: (_) => _loadChildSummary(ch.id),
+                      onSelected: (_) {
+                        if (ch.id != activeChild.id) {
+                          _loadChildSummary(ch.id, clearExisting: true);
+                        }
+                      },
                     );
                   }),
                 ],
@@ -244,17 +270,32 @@ class _ParentChildProgressPageState extends ConsumerState<ParentChildProgressPag
             ),
             const SizedBox(height: 18),
 
-            if (_loading)
-              const LoadingView(message: 'Memuat ringkasan anak...')
-            else if (_error != null)
-              ErrorStateView(message: _error!, onRetry: () => _loadChildSummary(activeChild.id))
-            else if (_summary != null)
-              switch (widget.section) {
-                ParentProgressSection.overview => _buildOverviewSection(activeChild, _summary!),
-                ParentProgressSection.activities => _buildActivitiesSection(activeChild, _summary!),
-                ParentProgressSection.reports => _buildReportsSection(activeChild, _summary!),
-                ParentProgressSection.recommendations => _buildRecommendationsSection(activeChild, _summary!),
-              },
+            if (_loading && _summary == null)
+              DelayedSkeletonView(
+                key: ValueKey('parent_prog_skel_${activeChild.id}_${widget.section.name}'),
+                tone: SkeletonTone.parent,
+                semanticLabel: 'Memuat ringkasan ${activeChild.nickname}...',
+                minPlaceholderHeight: 340,
+                skeleton: _sectionSkeleton(includeHeader: false),
+              )
+            else if (_error != null && _summary == null)
+              ErrorStateView(message: _error!, onRetry: () => _loadChildSummary(activeChild.id, clearExisting: true))
+            else if (_summary != null) ...[
+              InlineRefreshBar(
+                isRefreshing: _loading || _actionBusy,
+                label: 'Memperbarui data ${activeChild.nickname}...',
+              ),
+              AnimatedOpacity(
+                opacity: _loading ? 0.72 : 1.0,
+                duration: const Duration(milliseconds: 160),
+                child: switch (widget.section) {
+                  ParentProgressSection.overview => _buildOverviewSection(activeChild, _summary!),
+                  ParentProgressSection.activities => _buildActivitiesSection(activeChild, _summary!),
+                  ParentProgressSection.reports => _buildReportsSection(activeChild, _summary!),
+                  ParentProgressSection.recommendations => _buildRecommendationsSection(activeChild, _summary!),
+                },
+              ),
+            ],
           ],
         ),
       ),
@@ -409,6 +450,15 @@ class _ParentChildProgressPageState extends ConsumerState<ParentChildProgressPag
 
   Widget _buildInterestCard(Map<String, dynamic>? latest, List<Map<String, dynamic>> details) {
     final dominant = (latest?['dominant_categories'] as List?)?.whereType<Map<String, dynamic>>().toList() ?? [];
+    final summaryModel = latest != null
+        ? ParentActivitySummaryModel.fromResultMap({
+            ...latest,
+            'module_type': latest['module_type'] ?? 'interest_exploration',
+          })
+        : null;
+    final summaryTone = ParentActivitySummaryPanel.resolveSummaryTone(
+      summaryModel?.moduleType ?? 'interest_exploration',
+    );
     return _panel(
       title: 'Profil Minat & Potensi (Kenali Diriku)',
       subtitle: latest != null ? 'Terakhir diperbarui: ${formatIsoDate(latest['calculated_at']?.toString(), withTime: true)}' : null,
@@ -425,11 +475,12 @@ class _ParentChildProgressPageState extends ConsumerState<ParentChildProgressPag
                   ),
                   const SizedBox(height: 12),
                 ],
-                if ((latest['parent_summary']?.toString() ?? '').isNotEmpty) ...[
-                  Container(
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(color: MajorFitColors.blueSurface, borderRadius: BorderRadius.circular(10)),
-                    child: Text(latest['parent_summary'].toString(), style: const TextStyle(fontSize: 13, height: 1.45)),
+                if (summaryModel != null && summaryModel.hasCompactContent) ...[
+                  ParentActivitySummaryPanel(
+                    model: summaryModel,
+                    accentColor: summaryTone.accent,
+                    surfaceTint: summaryTone.tint,
+                    compact: true,
                   ),
                   const SizedBox(height: 14),
                 ],
@@ -447,6 +498,15 @@ class _ParentChildProgressPageState extends ConsumerState<ParentChildProgressPag
   }
 
   Widget _buildAbilityCard(Map<String, dynamic>? latest, List<Map<String, dynamic>> details) {
+    final summaryModel = latest != null
+        ? ParentActivitySummaryModel.fromResultMap({
+            ...latest,
+            'module_type': latest['module_type'] ?? 'ability_challenge',
+          })
+        : null;
+    final summaryTone = ParentActivitySummaryPanel.resolveSummaryTone(
+      summaryModel?.moduleType ?? 'ability_challenge',
+    );
     return _panel(
       title: 'Profil Kemampuan Dasar (Asah Kemampuanku)',
       subtitle: latest != null ? 'Capaian Terbaru: ${asDouble(latest['overall_score']).toStringAsFixed(1)}%' : null,
@@ -455,32 +515,43 @@ class _ParentChildProgressPageState extends ConsumerState<ParentChildProgressPag
           : Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                if ((latest['parent_summary']?.toString() ?? '').isNotEmpty) ...[
-                  Container(
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(color: MajorFitColors.tealSurface, borderRadius: BorderRadius.circular(10)),
-                    child: Text(latest['parent_summary'].toString(), style: const TextStyle(fontSize: 13, height: 1.45)),
+                if (summaryModel != null && summaryModel.hasCompactContent) ...[
+                  ParentActivitySummaryPanel(
+                    model: summaryModel,
+                    accentColor: summaryTone.accent,
+                    surfaceTint: summaryTone.tint,
+                    compact: true,
                   ),
                   const SizedBox(height: 14),
                 ],
-                ...details.map((d) => Padding(
-                      padding: const EdgeInsets.only(bottom: 12),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          ScoreProgressBar(
-                            label: d['domain_name']?.toString() ?? '',
-                            value: asDouble(d['normalized_score']),
-                            color: interestCategoryColor(d['domain_code']?.toString()),
-                          ),
-                          if ((d['interpretation']?.toString() ?? '').isNotEmpty)
-                            Padding(
-                              padding: const EdgeInsets.only(top: 3),
-                              child: Text(d['interpretation'].toString(), style: const TextStyle(fontSize: 11.5, color: MajorFitColors.textMuted)),
+                ...details.map((d) {
+                  final cleanDetailNote = ActivitySummaryParser.sanitizeDisplayText(d['interpretation']);
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        ScoreProgressBar(
+                          label: d['domain_name']?.toString() ?? '',
+                          value: asDouble(d['normalized_score']),
+                          color: interestCategoryColor(d['domain_code']?.toString()),
+                        ),
+                        if (cleanDetailNote != null)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 4),
+                            child: Text(
+                              cleanDetailNote,
+                              style: const TextStyle(
+                                fontSize: 14,
+                                color: ParentPalette.textSecondary,
+                                height: 1.48,
+                              ),
                             ),
-                        ],
-                      ),
-                    )),
+                          ),
+                      ],
+                    ),
+                  );
+                }),
               ],
             ),
     );
@@ -554,78 +625,36 @@ class _ParentChildProgressPageState extends ConsumerState<ParentChildProgressPag
         _panel(
           title: 'Riwayat Hasil Aktivitas ${child.nickname} (${allResults.length})',
           child: allResults.isEmpty
-              ? const Text('Belum ada sesi aktivitas yang diselesaikan.', style: TextStyle(color: MajorFitColors.textMuted))
+              ? const Text(
+                  'Belum ada sesi aktivitas yang diselesaikan.',
+                  style: TextStyle(color: ParentPalette.textMuted, fontSize: 15),
+                )
               : Column(
-                  children: allResults.map((r) {
-                    final act = r['activity'] as Map<String, dynamic>?;
-                    final isInterest = r['module_type'] == 'interest_exploration';
-                    return Container(
-                      margin: const EdgeInsets.only(bottom: 12),
-                      padding: const EdgeInsets.all(14),
-                      decoration: BoxDecoration(
-                        color: MajorFitColors.background,
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: MajorFitColors.border),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Wrap(
-                            alignment: WrapAlignment.spaceBetween,
-                            spacing: 8,
-                            runSpacing: 6,
-                            children: [
-                              Text(
-                                act?['title']?.toString() ?? (isInterest ? 'Kenali Diriku' : 'Asah Kemampuanku'),
-                                style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14.5),
-                              ),
-                              Wrap(
-                                spacing: 6,
-                                children: [
-                                  StatusBadge.warning('+${asInt(r['stars_earned'])} bintang', icon: Icons.star_rounded),
-                                  StatusBadge.neutral(formatIsoDate(r['calculated_at']?.toString(), withTime: true)),
-                                ],
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 6),
-                          Text(
-                            r['parent_summary']?.toString() ?? '',
-                            style: const TextStyle(fontSize: 13, color: MajorFitColors.textSecondary, height: 1.45),
-                          ),
-                        ],
-                      ),
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: List.generate(allResults.length, (index) {
+                    return Padding(
+                      padding: EdgeInsets.only(bottom: index == allResults.length - 1 ? 0 : 12),
+                      child: ParentActivityHistoryCard(result: allResults[index]),
                     );
-                  }).toList(),
+                  }),
                 ),
         ),
         const SizedBox(height: 18),
         _panel(
           title: 'Linimasa Aktivitas Anak (${logs.length})',
           child: logs.isEmpty
-              ? const Text('Belum ada catatan aktivitas.', style: TextStyle(color: MajorFitColors.textMuted))
+              ? const Text(
+                  'Belum ada catatan aktivitas.',
+                  style: TextStyle(color: ParentPalette.textMuted, fontSize: 15),
+                )
               : Column(
-                  children: logs.map((l) => ListTile(
-                        dense: true,
-                        contentPadding: EdgeInsets.zero,
-                        leading: CircleAvatar(
-                          radius: 16,
-                          backgroundColor: MajorFitColors.blueLight,
-                          child: Icon(
-                            l['event_type'] == 'badge_unlocked'
-                                ? Icons.emoji_events_rounded
-                                : l['event_type'] == 'career_favorited'
-                                    ? Icons.favorite_rounded
-                                    : Icons.check_circle_outline_rounded,
-                            size: 16,
-                            color: MajorFitColors.blue,
-                          ),
-                        ),
-                        title: Text(l['title']?.toString() ?? '', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13.5)),
-                        subtitle: Text(l['subtitle']?.toString() ?? '', style: const TextStyle(fontSize: 12)),
-                        trailing: Text(formatIsoDate(l['occurred_at']?.toString(), withTime: true),
-                            style: const TextStyle(fontSize: 11.5, color: MajorFitColors.textMuted)),
-                      )).toList(),
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: List.generate(logs.length, (index) {
+                    return Padding(
+                      padding: EdgeInsets.only(bottom: index == logs.length - 1 ? 0 : 10),
+                      child: ParentActivityTimelineCard(log: logs[index]),
+                    );
+                  }),
                 ),
         ),
       ],
@@ -894,19 +923,21 @@ class _ParentChildProgressPageState extends ConsumerState<ParentChildProgressPag
 
   Widget _panel({required String title, String? subtitle, Widget? action, required Widget child}) {
     return Container(
-      padding: const EdgeInsets.all(20),
+      width: double.infinity,
+      padding: const EdgeInsets.all(22),
       decoration: BoxDecoration(
-        color: MajorFitColors.surface,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: MajorFitColors.border),
+        color: ParentPalette.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: ParentPalette.border),
+        boxShadow: MajorFitElevation.cardWarm,
       ),
       child: Material(
         type: MaterialType.transparency,
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             SectionHeader(title: title, subtitle: subtitle, action: action),
-            const SizedBox(height: 14),
+            const SizedBox(height: 16),
             child,
           ],
         ),

@@ -9,11 +9,14 @@ use App\Models\ChildActivityAnswer;
 use App\Models\ChildActivityAttempt;
 use App\Models\ChildActivityLog;
 use App\Models\ChildActivityResult;
+use App\Models\ChildCareerExploration;
 use App\Models\ChildProfile;
 use App\Models\InterestCategory;
+use App\Models\InterestExplorationDomain;
 use App\Models\SdActivity;
 use App\Models\SdActivityQuestion;
 use App\Services\AchievementService;
+use App\Services\CareerRecommendationService;
 use App\Services\SdScoringService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -26,6 +29,7 @@ class ChildModeController extends Controller
     public function __construct(
         private readonly SdScoringService $scoring,
         private readonly AchievementService $achievements,
+        private readonly CareerRecommendationService $careerRecommendations,
     ) {
     }
 
@@ -349,56 +353,282 @@ class ChildModeController extends Controller
         Gate::authorize('accessChildMode', $child);
 
         $search = trim((string) $request->query('search', ''));
+        $category = trim((string) $request->query('category', ''));
+        $domainCode = strtoupper(trim((string) $request->query('domain_code', '')));
+        $domainId = $request->query('domain_id') ? (int) $request->query('domain_id') : null;
         $interestCatId = $request->query('interest_category_id') ? (int) $request->query('interest_category_id') : null;
-        $showAll = $request->boolean('show_all', false);
-        $perPage = min(40, max(6, (int) $request->query('per_page', 12)));
+        $favoritesOnly = $request->boolean('favorites_only', false);
+        $sort = (string) $request->query('sort', 'alphabetical'); // alphabetical | alphabetical_desc | category | popular
+        $perPage = min(50, max(6, (int) $request->query('per_page', 12)));
 
-        $maxGrade = $showAll ? 6 : max(2, $child->grade_level);
+        $gradeBand = $child->grade_band ?: ChildProfile::resolveGradeBand((int) $child->grade_level);
+        $favIds = $child->favoriteCareers()->pluck('careers.id')->all();
+        $explorationsByCareer = $child->careerExplorations()->get()->keyBy('career_id');
 
-        $paginated = Career::where('is_active', true)
+        // Semua 200 profesi aktif & kid-visible dapat dieksplorasi siswa SD kelas 1-6;
+        // bahasa & aktivitas otomatis menyesuaikan kelompok kelas anak (grade_band).
+        $query = Career::where('is_active', true)
             ->where('is_kid_visible', true)
-            ->where('min_grade_level', '<=', $maxGrade)
-            ->with('interestCategories:id,code,name,kid_label,color_hex')
+            ->with([
+                'interestCategories:id,code,name,kid_label,color_hex',
+                'interestExplorationDomains:id,code,name,short_name,kid_label,domain_group,color_hex',
+            ])
+            ->withCount('favoritedByChildren')
+            ->when($request->filled('max_grade'), fn ($q) => $q->where('min_grade_level', '<=', max(1, min(6, (int) $request->query('max_grade')))))
+            ->when($category !== '', function ($q) use ($category) {
+                $q->where(function ($sub) use ($category) {
+                    $sub->where('category', $category)
+                        ->orWhereJsonContains('secondary_categories', $category);
+                });
+            })
+            ->when($domainCode !== '', fn ($q) => $q->whereHas('interestExplorationDomains', fn ($d) => $d->where('code', $domainCode)))
+            ->when($domainId, fn ($q) => $q->whereHas('interestExplorationDomains', fn ($d) => $d->where('interest_exploration_domains.id', $domainId)))
             ->when($interestCatId, fn ($q) => $q->whereHas('interestCategories', fn ($c) => $c->where('interest_categories.id', $interestCatId)))
+            ->when($favoritesOnly, fn ($q) => $q->whereIn('id', $favIds === [] ? [0] : $favIds))
             ->when($search !== '', function ($q) use ($search) {
                 $q->where(function ($sub) use ($search) {
                     $sub->where('kid_friendly_title', 'like', "%{$search}%")
                         ->orWhere('title', 'like', "%{$search}%")
-                        ->orWhere('kid_friendly_description', 'like', "%{$search}%");
+                        ->orWhere('short_description', 'like', "%{$search}%")
+                        ->orWhere('kid_friendly_description', 'like', "%{$search}%")
+                        ->orWhere('category', 'like', "%{$search}%");
                 });
-            })
-            ->orderBy('min_grade_level')
-            ->orderBy('kid_friendly_title')
-            ->paginate($perPage);
+            });
 
-        $favIds = $child->favoriteCareers()->pluck('careers.id')->all();
+        match ($sort) {
+            'alphabetical_desc' => $query->orderByRaw('COALESCE(kid_friendly_title, title) DESC'),
+            'category' => $query->orderBy('category')->orderByRaw('COALESCE(kid_friendly_title, title) ASC'),
+            'popular' => $query->orderByDesc('favorited_by_children_count')->orderByRaw('COALESCE(kid_friendly_title, title) ASC'),
+            default => $query->orderByRaw('COALESCE(kid_friendly_title, title) ASC'),
+        };
 
-        $items = collect($paginated->items())->map(static fn (Career $c) => [
-            'id' => $c->id,
-            'title' => $c->kid_friendly_title ?: $c->title,
-            'original_title' => $c->title,
-            'category' => $c->category,
-            'description' => $c->kid_friendly_description ?: $c->description,
-            'fun_facts' => $c->kid_fun_facts ?? [],
-            'daily_activities' => $c->kid_daily_activities ?? [],
-            'illustration_key' => $c->illustration_key ?: 'work',
-            'audio_url' => $c->audio_url,
-            'min_grade_level' => $c->min_grade_level,
-            'is_favorited' => in_array($c->id, $favIds, true),
-            'interest_categories' => $c->interestCategories,
-        ]);
+        $paginated = $query->paginate($perPage);
+
+        $items = collect($paginated->items())->map(
+            static fn (Career $c) => $c->toChildCardArray(
+                $gradeBand,
+                in_array($c->id, $favIds, true),
+                $explorationsByCareer->get($c->id)
+            )
+        )->values();
+
+        $totalCatalogActive = Career::where('is_active', true)->where('is_kid_visible', true)->count();
+
+        $categoryCounts = Career::where('is_active', true)
+            ->where('is_kid_visible', true)
+            ->select('category', DB::raw('COUNT(*) as total'))
+            ->groupBy('category')
+            ->orderBy('category')
+            ->get();
 
         return response()->json([
             'success' => true,
             'data' => $items,
+            'catalog_stats' => [
+                'total_active_catalog' => $totalCatalogActive,
+                'favorites_count' => count($favIds),
+                'explored_count' => $explorationsByCareer->count(),
+                'grade_level' => (int) $child->grade_level,
+                'grade_band' => $gradeBand,
+            ],
             'filters' => [
-                'interest_categories' => InterestCategory::where('is_active', true)->orderBy('sort_order')->get(['id', 'code', 'name', 'kid_label', 'color_hex']),
+                'categories' => $categoryCounts,
+                'interest_domains' => InterestExplorationDomain::where('is_active', true)
+                    ->orderBy('sort_order')
+                    ->get(['id', 'code', 'name', 'short_name', 'kid_label', 'domain_group', 'color_hex']),
+                'interest_categories' => InterestCategory::where('is_active', true)
+                    ->orderBy('sort_order')
+                    ->get(['id', 'code', 'name', 'kid_label', 'color_hex']),
             ],
             'meta' => [
                 'current_page' => $paginated->currentPage(),
                 'last_page' => $paginated->lastPage(),
                 'per_page' => $paginated->perPage(),
                 'total' => $paginated->total(),
+            ],
+        ]);
+    }
+
+    public function careerRecommendations(Request $request, ChildProfile $child): JsonResponse
+    {
+        Gate::authorize('accessChildMode', $child);
+
+        $limit = max(3, min(15, (int) $request->query('limit', CareerRecommendationService::DEFAULT_LIMIT)));
+        $seed = max(0, (int) $request->query('seed', 0));
+
+        $payload = $this->careerRecommendations->recommendForChild($child, $limit, $seed);
+
+        return response()->json([
+            'success' => true,
+            'data' => $payload,
+        ]);
+    }
+
+    public function favoriteCareers(ChildProfile $child): JsonResponse
+    {
+        Gate::authorize('accessChildMode', $child);
+
+        $gradeBand = $child->grade_band ?: ChildProfile::resolveGradeBand((int) $child->grade_level);
+        $explorationsByCareer = $child->careerExplorations()->get()->keyBy('career_id');
+
+        $favorites = $child->favoriteCareers()
+            ->with([
+                'interestCategories:id,code,name,kid_label,color_hex',
+                'interestExplorationDomains:id,code,name,short_name,kid_label,domain_group,color_hex',
+            ])
+            ->where('careers.is_active', true)
+            ->where('careers.is_kid_visible', true)
+            ->orderByDesc('child_favorite_careers.created_at')
+            ->get()
+            ->map(static fn (Career $c) => $c->toChildCardArray(
+                $gradeBand,
+                true,
+                $explorationsByCareer->get($c->id)
+            ))
+            ->values();
+
+        return response()->json([
+            'success' => true,
+            'data' => $favorites,
+            'meta' => ['total' => $favorites->count()],
+        ]);
+    }
+
+    public function careerExplorationStats(ChildProfile $child): JsonResponse
+    {
+        Gate::authorize('accessChildMode', $child);
+
+        return response()->json([
+            'success' => true,
+            'data' => $this->careerRecommendations->getExplorationSummary($child),
+        ]);
+    }
+
+    public function careerDetail(Request $request, ChildProfile $child, Career $career): JsonResponse
+    {
+        Gate::authorize('accessChildMode', $child);
+
+        if (! $career->is_active || ! $career->is_kid_visible) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Profesi ini tidak tersedia pada katalog anak.',
+            ], 404);
+        }
+
+        $trackView = $request->boolean('track_view', true);
+        $exploration = ChildCareerExploration::where('child_profile_id', $child->id)
+            ->where('career_id', $career->id)
+            ->first();
+
+        if ($trackView) {
+            if ($exploration) {
+                $exploration->increment('view_count');
+                $exploration->update(['last_viewed_at' => now()]);
+                $exploration->refresh();
+            } else {
+                $exploration = ChildCareerExploration::create([
+                    'child_profile_id' => $child->id,
+                    'career_id' => $career->id,
+                    'view_count' => 1,
+                    'tried_activities' => [],
+                    'first_viewed_at' => now(),
+                    'last_viewed_at' => now(),
+                ]);
+
+                $label = $career->kid_friendly_title ?: $career->title;
+                ChildActivityLog::create([
+                    'child_profile_id' => $child->id,
+                    'event_type' => 'career_viewed',
+                    'title' => "Mengenal Profesi: {$label}",
+                    'subtitle' => $career->category,
+                    'metadata' => ['career_id' => $career->id],
+                    'occurred_at' => now(),
+                ]);
+            }
+        }
+
+        $career->load([
+            'interestCategories:id,code,name,kid_label,color_hex',
+            'interestExplorationDomains:id,code,name,short_name,kid_label,domain_group,color_hex',
+        ]);
+
+        $gradeBand = $child->grade_band ?: ChildProfile::resolveGradeBand((int) $child->grade_level);
+        $isFav = $child->favoriteCareers()->where('careers.id', $career->id)->exists();
+
+        return response()->json([
+            'success' => true,
+            'data' => $career->toChildDetailArray($gradeBand, $isFav, $exploration),
+        ]);
+    }
+
+    public function toggleTriedCareerActivity(Request $request, ChildProfile $child, Career $career): JsonResponse
+    {
+        Gate::authorize('accessChildMode', $child);
+
+        if (! $career->is_active || ! $career->is_kid_visible) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Profesi ini tidak tersedia pada katalog anak.',
+            ], 404);
+        }
+
+        $validated = $request->validate([
+            'activity_key' => ['required', 'string', 'max:40'],
+        ]);
+
+        $validKeys = collect($career->exploration_activities ?? [])
+            ->values()
+            ->map(static fn ($a, $i) => (string) ($a['key'] ?? ('act_'.($i + 1))))
+            ->all();
+
+        if (! in_array($validated['activity_key'], $validKeys, true)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Aktivitas eksplorasi tidak ditemukan pada profesi ini.',
+            ], 422);
+        }
+
+        $exploration = ChildCareerExploration::firstOrCreate(
+            ['child_profile_id' => $child->id, 'career_id' => $career->id],
+            ['view_count' => 1, 'tried_activities' => [], 'first_viewed_at' => now(), 'last_viewed_at' => now()]
+        );
+
+        $tried = is_array($exploration->tried_activities) ? $exploration->tried_activities : [];
+        $key = $validated['activity_key'];
+        if (in_array($key, $tried, true)) {
+            $tried = array_values(array_diff($tried, [$key]));
+            $marked = false;
+        } else {
+            $tried[] = $key;
+            $tried = array_values(array_unique($tried));
+            $marked = true;
+        }
+
+        $exploration->update(['tried_activities' => $tried, 'last_viewed_at' => now()]);
+
+        return response()->json([
+            'success' => true,
+            'message' => $marked ? 'Keren! Aktivitas ditandai sudah dicoba!' : 'Tanda aktivitas dicoba dibatalkan.',
+            'data' => [
+                'activity_key' => $key,
+                'is_tried' => $marked,
+                'tried_activities' => $tried,
+            ],
+        ]);
+    }
+
+    public function removeFavoriteCareer(ChildProfile $child, Career $career): JsonResponse
+    {
+        Gate::authorize('accessChildMode', $child);
+
+        $child->favoriteCareers()->detach($career->id);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Cita-cita dihapus dari daftar favorit.',
+            'data' => [
+                'is_favorited' => false,
+                'favorites_count' => $child->favoriteCareers()->count(),
             ],
         ]);
     }

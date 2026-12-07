@@ -70,7 +70,7 @@ class DataIsolationAndAdminCrudTest extends TestCase
 
         $this->assertEquals(2, $dash->json('data.kpis.total_parents'));
         $this->assertGreaterThanOrEqual(4, $dash->json('data.kpis.total_children'));
-        $this->assertEquals(108, $dash->json('data.kpis.kid_visible_careers'));
+        $this->assertEquals(200, $dash->json('data.kpis.kid_visible_careers'));
         $this->assertEquals(132, $dash->json('data.kpis.interest_132_questions'));
         $this->assertEquals(36, $dash->json('data.kpis.personality_questions'));
         $this->assertEquals(42, $dash->json('data.kpis.home_activity_templates'));
@@ -83,11 +83,11 @@ class DataIsolationAndAdminCrudTest extends TestCase
         // Admin creates, filters, updates, and archives an SD Career linked to InterestCategory (no legacy majors)
         $careerRes = $this->actingAs($admin, 'sanctum')
             ->postJson('/api/v1/admin/careers', [
-                'title' => 'Peneliti Terumbu Karang',
-                'kid_friendly_title' => 'Penjaga Terumbu Karang',
-                'category' => 'Alam & Sains',
-                'description' => 'Meneliti dan menjaga kesehatan terumbu karang di lautan Indonesia.',
-                'kid_friendly_description' => 'Menyelam seru sambil membantu ikan dan terumbu karang tetap sehat!',
+                'title' => 'Konservator Padang Lamun',
+                'kid_friendly_title' => 'Penjaga Padang Lamun Laut',
+                'category' => 'Alam dan Lingkungan',
+                'description' => 'Meneliti dan menjaga kesehatan padang lamun di pesisir Indonesia.',
+                'kid_friendly_description' => 'Menyelam seru sambil membantu dugong dan ikan kecil tetap punya rumah!',
                 'min_grade_level' => 2,
                 'is_kid_visible' => true,
                 'interest_category_ids' => [$natureCat->id],
@@ -98,17 +98,17 @@ class DataIsolationAndAdminCrudTest extends TestCase
         $careerId = $careerRes->json('data.id');
 
         $this->actingAs($admin, 'sanctum')
-            ->getJson("/api/v1/admin/careers?interest_category_id={$natureCat->id}&search=Terumbu")
+            ->getJson("/api/v1/admin/careers?interest_category_id={$natureCat->id}&search=Lamun")
             ->assertOk()
             ->assertJsonPath('meta.total', 1);
 
         $this->actingAs($admin, 'sanctum')
             ->putJson("/api/v1/admin/careers/{$careerId}", [
-                'kid_friendly_title' => 'Sahabat Terumbu Karang',
+                'kid_friendly_title' => 'Sahabat Padang Lamun',
                 'min_grade_level' => 1,
             ])
             ->assertOk()
-            ->assertJsonPath('data.kid_friendly_title', 'Sahabat Terumbu Karang');
+            ->assertJsonPath('data.kid_friendly_title', 'Sahabat Padang Lamun');
 
         // Admin suspends and reactivates a parent account
         $this->actingAs($admin, 'sanctum')

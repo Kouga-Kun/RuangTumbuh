@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/theme/majorfit_theme.dart';
 import '../../../core/providers/auth_provider.dart';
 import '../../../core/widgets/common_widgets.dart';
+import '../../../core/widgets/skeleton/skeleton.dart';
 
 class AdminSettingsPage extends ConsumerStatefulWidget {
   const AdminSettingsPage({super.key});
@@ -21,6 +22,7 @@ class _AdminSettingsPageState extends ConsumerState<AdminSettingsPage> {
   bool _allowParentRegistration = true;
   bool _requirePinForExit = true;
   bool _loading = true;
+  bool _hasLoaded = false;
   bool _saving = false;
   String? _error;
 
@@ -60,6 +62,7 @@ class _AdminSettingsPageState extends ConsumerState<AdminSettingsPage> {
       if (!mounted) return;
       setState(() {
         _admins = (data['admins'] as List?)?.whereType<Map<String, dynamic>>().toList() ?? [];
+        _hasLoaded = true;
         _loading = false;
       });
     } catch (e) {
@@ -154,8 +157,15 @@ class _AdminSettingsPageState extends ConsumerState<AdminSettingsPage> {
 
   @override
   Widget build(BuildContext context) {
-    if (_loading) return const LoadingView(message: 'Memuat pengaturan sistem...');
-    if (_error != null) return ErrorStateView(message: _error!, onRetry: _load);
+    if (_loading && !_hasLoaded) {
+      return const DelayedSkeletonView(
+        tone: SkeletonTone.neutral,
+        semanticLabel: 'Memuat pengaturan sistem...',
+        padding: EdgeInsets.all(24),
+        skeleton: SettingsFormSkeleton(cardCount: 2, tone: SkeletonTone.neutral),
+      );
+    }
+    if (_error != null && !_hasLoaded) return ErrorStateView(message: _error!, onRetry: _load);
     final currentUserId = ref.watch(authProvider).user?.id;
 
     return SingleChildScrollView(
@@ -163,6 +173,7 @@ class _AdminSettingsPageState extends ConsumerState<AdminSettingsPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          InlineRefreshBar(isRefreshing: _loading, label: 'Memperbarui pengaturan sistem...'),
           const SectionHeader(
             title: 'Pengaturan Platform MajorFit SD & Akun Administrator',
             subtitle: 'Konfigurasi kebijakan privasi anak, pendaftaran orang tua, disclaimer edukatif, serta manajemen akun admin',

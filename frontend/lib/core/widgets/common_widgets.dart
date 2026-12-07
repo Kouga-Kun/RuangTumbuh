@@ -29,13 +29,43 @@ class MajorFitLogo extends StatelessWidget {
           width: iconSize,
           height: iconSize,
           decoration: BoxDecoration(
-            color: darkSurface ? MajorFitColors.blue : MajorFitColors.navy,
-            borderRadius: BorderRadius.circular(10),
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: darkSurface
+                  ? const [Color(0xFF2563EB), Color(0xFF0EA5E9)]
+                  : const [ParentPalette.primary, Color(0xFF1E4976)],
+            ),
+            borderRadius: BorderRadius.circular(iconSize * 0.28),
+            boxShadow: [
+              BoxShadow(
+                color: (darkSurface ? const Color(0xFF2563EB) : ParentPalette.primary).withValues(alpha: 0.22),
+                blurRadius: 8,
+                offset: const Offset(0, 2),
+              ),
+            ],
           ),
-          child: Icon(
-            Icons.school_rounded,
-            color: Colors.white,
-            size: iconSize * 0.56,
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              Icon(
+                Icons.school_rounded,
+                color: Colors.white,
+                size: iconSize * 0.54,
+              ),
+              Positioned(
+                top: iconSize * 0.14,
+                right: iconSize * 0.14,
+                child: Container(
+                  width: iconSize * 0.17,
+                  height: iconSize * 0.17,
+                  decoration: const BoxDecoration(
+                    color: Color(0xFFFBBF24),
+                    shape: BoxShape.circle,
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
         const SizedBox(width: 10),
@@ -147,18 +177,23 @@ class StatusBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final mode = MajorFitModeExtension.of(context);
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      padding: EdgeInsets.symmetric(
+        horizontal: mode.isParent ? 11 : 10,
+        vertical: mode.isParent ? 5 : 4,
+      ),
       decoration: BoxDecoration(
-        color: backgroundColor ?? color.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(20),
+        color: backgroundColor ?? color.withValues(alpha: 0.11),
+        borderRadius: BorderRadius.circular(MajorFitRadius.pill),
+        border: Border.all(color: color.withValues(alpha: 0.18), width: 0.8),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           if (icon != null) ...[
-            Icon(icon, size: 13, color: color),
-            const SizedBox(width: 4),
+            Icon(icon, size: mode.isParent ? 14 : 13, color: color),
+            const SizedBox(width: 5),
           ],
           Flexible(
             child: Text(
@@ -166,7 +201,7 @@ class StatusBadge extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 color: color,
-                fontSize: 12,
+                fontSize: mode.isParent ? 13 : 12,
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -191,19 +226,35 @@ class SectionHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final mode = MajorFitModeExtension.of(context);
     return Wrap(
       alignment: WrapAlignment.spaceBetween,
       crossAxisAlignment: WrapCrossAlignment.center,
-      spacing: 12,
-      runSpacing: 8,
+      spacing: 14,
+      runSpacing: 10,
       children: [
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(title, style: Theme.of(context).textTheme.titleLarge),
+            Text(
+              title,
+              style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                    fontSize: mode.isParent ? 22 : (mode.isChild ? 23 : 18.5),
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: -0.25,
+                    color: mode.textPrimary,
+                  ),
+            ),
             if (subtitle != null) ...[
-              const SizedBox(height: 2),
-              Text(subtitle!, style: Theme.of(context).textTheme.bodySmall),
+              const SizedBox(height: 4),
+              Text(
+                subtitle!,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      fontSize: mode.isParent ? 14.5 : (mode.isChild ? 14.5 : 13),
+                      color: mode.textMuted,
+                      height: 1.48,
+                    ),
+              ),
             ],
           ],
         ),
@@ -235,14 +286,11 @@ class MetricCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final content = Container(
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: MajorFitColors.surface,
-        borderRadius: BorderRadius.circular(MajorFitTheme.radiusMd),
-        border: Border.all(color: MajorFitColors.border),
-        boxShadow: MajorFitTheme.subtleShadow,
-      ),
+    final mode = MajorFitModeExtension.of(context);
+    final radius = mode.cardRadius;
+
+    final inner = Padding(
+      padding: EdgeInsets.all(mode.isParent ? 20 : 18),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
@@ -250,42 +298,49 @@ class MetricCard extends StatelessWidget {
           Row(
             children: [
               Container(
-                padding: const EdgeInsets.all(9),
+                padding: EdgeInsets.all(mode.isParent ? 10 : 9),
                 decoration: BoxDecoration(
-                  color: iconBg ?? iconColor.withValues(alpha: 0.1),
+                  color: iconBg ?? iconColor.withValues(alpha: 0.10),
                   borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: iconColor.withValues(alpha: 0.14)),
                 ),
-                child: Icon(icon, color: iconColor, size: 20),
+                child: Icon(icon, color: iconColor, size: mode.isParent ? 21 : 19),
               ),
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
                   label,
-                  style: const TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w500,
-                    color: MajorFitColors.textSecondary,
+                  style: TextStyle(
+                    fontSize: mode.isParent ? 14.5 : 13,
+                    fontWeight: FontWeight.w600,
+                    color: mode.textSecondary,
                   ),
+                  maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 15),
           Text(
             value,
-            style: const TextStyle(
-              fontSize: 26,
+            style: TextStyle(
+              fontSize: mode.isParent ? 29 : 26,
               fontWeight: FontWeight.w800,
-              color: MajorFitColors.textPrimary,
-              letterSpacing: -0.5,
+              color: mode.textPrimary,
+              letterSpacing: -0.6,
+              fontFeatures: const [FontFeature.tabularFigures()],
             ),
           ),
           if (helper != null) ...[
-            const SizedBox(height: 4),
+            const SizedBox(height: 5),
             Text(
               helper!,
-              style: const TextStyle(fontSize: 12, color: MajorFitColors.textMuted),
+              style: TextStyle(
+                fontSize: mode.isParent ? 13.5 : 12,
+                color: mode.textMuted,
+                height: 1.38,
+              ),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
             ),
@@ -294,11 +349,29 @@ class MetricCard extends StatelessWidget {
       ),
     );
 
-    if (onTap == null) return content;
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(MajorFitTheme.radiusMd),
-      child: content,
+    final decoration = BoxDecoration(
+      color: mode.surfaceColor,
+      borderRadius: BorderRadius.circular(radius),
+      border: Border.all(color: mode.borderColor),
+      boxShadow: mode.isParent ? MajorFitElevation.cardWarm : MajorFitElevation.card,
+    );
+
+    if (onTap == null) {
+      return Container(decoration: decoration, child: inner);
+    }
+
+    return Container(
+      decoration: decoration,
+      clipBehavior: Clip.antiAlias,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(radius),
+          hoverColor: iconColor.withValues(alpha: 0.04),
+          child: inner,
+        ),
+      ),
     );
   }
 }
@@ -319,6 +392,7 @@ class ScoreProgressBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final mode = MajorFitModeExtension.of(context);
     final clamped = (value.clamp(0.0, 100.0)) / 100.0;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -329,10 +403,10 @@ class ScoreProgressBar extends StatelessWidget {
             Flexible(
               child: Text(
                 label,
-                style: const TextStyle(
-                  fontSize: 13,
+                style: TextStyle(
+                  fontSize: mode.isParent ? 14.5 : 13,
                   fontWeight: FontWeight.w600,
-                  color: MajorFitColors.textPrimary,
+                  color: mode.textPrimary,
                 ),
                 overflow: TextOverflow.ellipsis,
               ),
@@ -341,21 +415,27 @@ class ScoreProgressBar extends StatelessWidget {
             Text(
               trailingText ?? '${value.toStringAsFixed(1)}%',
               style: TextStyle(
-                fontSize: 13,
+                fontSize: mode.isParent ? 14.5 : 13,
                 fontWeight: FontWeight.w700,
                 color: color,
+                fontFeatures: const [FontFeature.tabularFigures()],
               ),
             ),
           ],
         ),
-        const SizedBox(height: 6),
+        const SizedBox(height: 7),
         ClipRRect(
-          borderRadius: BorderRadius.circular(6),
-          child: LinearProgressIndicator(
-            value: clamped,
-            minHeight: 8,
-            backgroundColor: MajorFitColors.surfaceAlt,
-            valueColor: AlwaysStoppedAnimation<Color>(color),
+          borderRadius: BorderRadius.circular(99),
+          child: TweenAnimationBuilder<double>(
+            tween: Tween<double>(end: clamped),
+            duration: MajorFitMotion.resolve(context, MajorFitMotion.progress),
+            curve: MajorFitMotion.standard,
+            builder: (_, val, _) => LinearProgressIndicator(
+              value: val,
+              minHeight: mode.isParent ? 10 : 8,
+              backgroundColor: mode.surfaceAltColor,
+              valueColor: AlwaysStoppedAnimation<Color>(color),
+            ),
           ),
         ),
       ],
@@ -394,33 +474,42 @@ class ErrorStateView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final mode = MajorFitModeExtension.of(context);
     return Center(
       child: Container(
         constraints: const BoxConstraints(maxWidth: 480),
         margin: const EdgeInsets.all(24),
-        padding: const EdgeInsets.all(24),
+        padding: const EdgeInsets.all(28),
         decoration: BoxDecoration(
-          color: MajorFitColors.surface,
-          borderRadius: BorderRadius.circular(MajorFitTheme.radiusMd),
+          color: mode.surfaceColor,
+          borderRadius: BorderRadius.circular(mode.cardRadius),
           border: Border.all(color: MajorFitColors.error.withValues(alpha: 0.3)),
+          boxShadow: mode.isParent ? MajorFitElevation.cardWarm : MajorFitElevation.card,
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.error_outline_rounded, size: 44, color: MajorFitColors.error),
-            const SizedBox(height: 12),
-            const Text(
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: MajorFitColors.errorSoft,
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: const Icon(Icons.error_outline_rounded, size: 32, color: MajorFitColors.error),
+            ),
+            const SizedBox(height: 14),
+            Text(
               'Gagal Memuat Data',
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: MajorFitColors.textPrimary),
+              style: TextStyle(fontSize: mode.isParent ? 18 : 16, fontWeight: FontWeight.w700, color: mode.textPrimary),
             ),
             const SizedBox(height: 8),
             Text(
               message,
               textAlign: TextAlign.center,
-              style: const TextStyle(color: MajorFitColors.textSecondary, fontSize: 13.5),
+              style: TextStyle(color: mode.textSecondary, fontSize: mode.isParent ? 15 : 13.5, height: 1.5),
             ),
             if (onRetry != null) ...[
-              const SizedBox(height: 18),
+              const SizedBox(height: 20),
               ElevatedButton.icon(
                 onPressed: onRetry,
                 icon: const Icon(Icons.refresh_rounded, size: 18),
@@ -452,14 +541,16 @@ class EmptyStateView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final mode = MajorFitModeExtension.of(context);
     return Center(
       child: Container(
         constraints: const BoxConstraints(maxWidth: 460),
         padding: const EdgeInsets.all(32),
         decoration: BoxDecoration(
-          color: MajorFitColors.surface,
-          borderRadius: BorderRadius.circular(MajorFitTheme.radiusMd),
-          border: Border.all(color: MajorFitColors.border),
+          color: mode.surfaceColor,
+          borderRadius: BorderRadius.circular(mode.cardRadius),
+          border: Border.all(color: mode.borderColor),
+          boxShadow: mode.isParent ? MajorFitElevation.cardWarm : MajorFitElevation.card,
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -467,25 +558,25 @@ class EmptyStateView extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
-                color: MajorFitColors.blueLight,
+                color: mode.accentColor.withValues(alpha: 0.10),
                 borderRadius: BorderRadius.circular(14),
               ),
-              child: Icon(icon, size: 34, color: MajorFitColors.blue),
+              child: Icon(icon, size: 32, color: mode.accentColor),
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: 16),
             Text(
               title,
               textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: MajorFitColors.textPrimary),
+              style: TextStyle(fontSize: mode.isParent ? 18 : 16, fontWeight: FontWeight.w700, color: mode.textPrimary),
             ),
             const SizedBox(height: 8),
             Text(
               description,
               textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 13.5, color: MajorFitColors.textSecondary),
+              style: TextStyle(fontSize: mode.isParent ? 15 : 13.5, color: mode.textSecondary, height: 1.52),
             ),
             if (actionLabel != null && onAction != null) ...[
-              const SizedBox(height: 18),
+              const SizedBox(height: 20),
               FilledButton(
                 onPressed: onAction,
                 child: Text(actionLabel!),

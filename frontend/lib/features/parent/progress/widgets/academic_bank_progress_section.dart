@@ -5,6 +5,7 @@ import '../../../../app/theme/majorfit_theme.dart';
 import '../../../../core/models/user_model.dart';
 import '../../../../core/providers/auth_provider.dart';
 import '../../../../core/widgets/common_widgets.dart';
+import '../../../../core/widgets/skeleton/skeleton.dart';
 
 class AcademicBankProgressSection extends ConsumerStatefulWidget {
   final ChildProfileModel child;
@@ -73,7 +74,22 @@ class _AcademicBankProgressSectionState extends ConsumerState<AcademicBankProgre
     showDialog<void>(
       context: context,
       barrierDismissible: false,
-      builder: (_) => const Center(child: CircularProgressIndicator()),
+      builder: (_) => const AlertDialog(
+        title: SkeletonShimmerScope(
+          tone: SkeletonTone.parent,
+          semanticLabel: 'Memuat detail sesi latihan...',
+          child: SkeletonBox(width: 240, height: 18, borderRadius: 6, tone: SkeletonTone.parent),
+        ),
+        content: SizedBox(
+          width: 680,
+          child: DelayedSkeletonView(
+            tone: SkeletonTone.parent,
+            semanticLabel: 'Memuat detail sesi latihan...',
+            minPlaceholderHeight: 260,
+            skeleton: SessionDetailDialogSkeleton(),
+          ),
+        ),
+      ),
     );
 
     try {
@@ -326,14 +342,17 @@ class _AcademicBankProgressSectionState extends ConsumerState<AcademicBankProgre
           ),
           const SizedBox(height: 14),
 
-          if (_loading)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 20),
-              child: Center(child: CircularProgressIndicator()),
+          InlineRefreshBar(isRefreshing: _loading && _data != null, color: MajorFitColors.teal),
+          if (_loading && _data == null)
+            const DelayedSkeletonView(
+              tone: SkeletonTone.parent,
+              semanticLabel: 'Memuat perkembangan bank soal anak...',
+              minPlaceholderHeight: 240,
+              skeleton: ParentEmbeddedSectionSkeleton(kpiCount: 3, barCount: 5),
             )
-          else if (_error != null)
+          else if (_error != null && _data == null)
             ErrorStateView(message: _error!, onRetry: _load)
-          else if (!hasData)
+          else if (!hasData && !_loading)
             Container(
               width: double.infinity,
               padding: const EdgeInsets.all(16),

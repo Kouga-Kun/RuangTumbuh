@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../app/theme/majorfit_theme.dart';
 import '../../../../core/providers/auth_provider.dart';
 import '../../../../core/widgets/common_widgets.dart';
+import '../../../../core/widgets/skeleton/skeleton.dart';
 import 'parent_guide_content_renderer.dart';
 import 'parent_guide_cover_art.dart';
 
@@ -294,9 +295,11 @@ class _ParentGuideArticleDialogState extends ConsumerState<ParentGuideArticleDia
 
                       // Main Article Content (Formatted Editorial Markdown)
                       if (_loadingDetail)
-                        const Padding(
-                          padding: EdgeInsets.symmetric(vertical: 32),
-                          child: LoadingView(message: 'Memuat isi lengkap panduan...'),
+                        const DelayedSkeletonView(
+                          tone: SkeletonTone.parent,
+                          semanticLabel: 'Memuat isi lengkap panduan...',
+                          minPlaceholderHeight: 260,
+                          skeleton: GuideArticleDialogSkeleton(),
                         )
                       else if (_detailError != null)
                         ErrorStateView(message: _detailError!, onRetry: _fetchFullGuide)

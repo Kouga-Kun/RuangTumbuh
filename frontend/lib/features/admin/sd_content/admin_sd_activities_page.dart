@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/theme/majorfit_theme.dart';
 import '../../../core/providers/auth_provider.dart';
 import '../../../core/widgets/common_widgets.dart';
+import '../../../core/widgets/skeleton/skeleton.dart';
 import '../../child/widgets/child_helpers.dart';
 
 class AdminSdActivitiesPage extends ConsumerStatefulWidget {
@@ -25,7 +26,9 @@ class _AdminSdActivitiesPageState extends ConsumerState<AdminSdActivitiesPage> {
   List<Map<String, dynamic>> _categories = [];
   String? _gradeBandFilter;
   bool _loading = true;
+  bool _hasLoaded = false;
   String? _error;
+  int _requestSeq = 0;
 
   @override
   void initState() {
@@ -37,11 +40,14 @@ class _AdminSdActivitiesPageState extends ConsumerState<AdminSdActivitiesPage> {
   void didUpdateWidget(covariant AdminSdActivitiesPage oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.fixedModuleType != widget.fixedModuleType || oldWidget.showInterestCategories != widget.showInterestCategories) {
+      _activities = [];
+      _hasLoaded = false;
       _load();
     }
   }
 
   Future<void> _load() async {
+    final seq = ++_requestSeq;
     setState(() {
       _loading = true;
       _error = null;
@@ -53,10 +59,11 @@ class _AdminSdActivitiesPageState extends ConsumerState<AdminSdActivitiesPage> {
         if (_gradeBandFilter != null) 'grade_band': _gradeBandFilter,
       });
       final catRes = await api.get('/admin/interest-categories');
-      if (!mounted) return;
+      if (!mounted || seq != _requestSeq) return;
       setState(() {
         _activities = (actRes['data'] as List?)?.whereType<Map<String, dynamic>>().toList() ?? [];
         _categories = (catRes['data'] as List?)?.whereType<Map<String, dynamic>>().toList() ?? [];
+        _hasLoaded = true;
         _loading = false;
       });
     } catch (e) {
@@ -572,10 +579,24 @@ class _AdminSdActivitiesPageState extends ConsumerState<AdminSdActivitiesPage> {
             ),
           ),
           const SizedBox(height: 16),
-
-          if (_loading)
-            const LoadingView(message: 'Memuat konten aktivitas SD...')
-          else if (_error != null)
+          InlineRefreshBar(isRefreshing: _loading && _hasLoaded, label: 'Memperbarui konten aktivitas SD...'),
+          if (_loading && !_hasLoaded)
+            DelayedSkeletonView(
+              tone: SkeletonTone.neutral,
+              semanticLabel: 'Memuat konten aktivitas SD...',
+              minPlaceholderHeight: 380,
+              skeleton: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (widget.showInterestCategories) ...[
+                    const AdminCardsGridSkeleton(itemCount: 3, desktopCols: 3, tabletCols: 2),
+                    const SizedBox(height: 16),
+                  ],
+                  const SkeletonTable(columns: 6, rows: 6, columnFlexes: [3, 2, 1, 1, 2, 1], showPagination: false),
+                ],
+              ),
+            )
+          else if (_error != null && !_hasLoaded)
             ErrorStateView(message: _error!, onRetry: _load)
           else ...[
             if (widget.showInterestCategories) ...[

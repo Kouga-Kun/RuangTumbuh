@@ -5,6 +5,8 @@ import 'package:go_router/go_router.dart';
 import '../../../app/theme/majorfit_theme.dart';
 import '../../../core/providers/auth_provider.dart';
 import '../../../core/widgets/common_widgets.dart';
+import '../../../core/widgets/majorfit_components.dart';
+import '../../../core/widgets/skeleton/skeleton.dart';
 import '../../child/widgets/child_helpers.dart';
 
 class ParentChildrenPage extends ConsumerStatefulWidget {
@@ -17,6 +19,7 @@ class ParentChildrenPage extends ConsumerStatefulWidget {
 class _ParentChildrenPageState extends ConsumerState<ParentChildrenPage> {
   List<Map<String, dynamic>> _children = [];
   bool _loading = true;
+  bool _hasLoaded = false;
   String? _error;
 
   @override
@@ -35,6 +38,7 @@ class _ParentChildrenPageState extends ConsumerState<ParentChildrenPage> {
       if (!mounted) return;
       setState(() {
         _children = (res['data'] as List?)?.whereType<Map<String, dynamic>>().toList() ?? [];
+        _hasLoaded = true;
         _loading = false;
       });
     } catch (e) {
@@ -52,7 +56,7 @@ class _ParentChildrenPageState extends ConsumerState<ParentChildrenPage> {
     final schoolCtrl = TextEditingController(text: existing?['school_name']?.toString() ?? '');
     int grade = asInt(existing?['grade_level'], 3).clamp(1, 6);
     String avatar = existing?['avatar_code']?.toString() ?? 'astronaut';
-    String theme = existing?['theme_color']?.toString() ?? 'sky';
+    String theme = normalizeChildThemeCode(existing?['theme_color']?.toString());
     bool audioEnabled = existing == null ? grade <= 2 : existing['audio_enabled'] != false;
     bool consent = existing != null;
     String? modalError;
@@ -128,20 +132,14 @@ class _ParentChildrenPageState extends ConsumerState<ParentChildrenPage> {
                       );
                     }).toList(),
                   ),
-                  const SizedBox(height: 14),
-                  const Text('Warna Tema Child Mode:', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
-                  const SizedBox(height: 8),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: kChildThemes.map((t) {
-                      return ChoiceChip(
-                        avatar: CircleAvatar(radius: 7, backgroundColor: t.primary),
-                        label: Text(t.label),
-                        selected: theme == t.code,
-                        onSelected: (_) => setModalState(() => theme = t.code),
-                      );
-                    }).toList(),
+                  const SizedBox(height: 16),
+                  ChildThemePickerPanel(
+                    selectedThemeCode: theme,
+                    childName: nickCtrl.text.trim().isEmpty
+                        ? (existing?['nickname']?.toString() ?? 'Anak')
+                        : nickCtrl.text.trim(),
+                    gradeLevel: grade,
+                    onSelected: (code) => setModalState(() => theme = code),
                   ),
                   const SizedBox(height: 10),
                   SwitchListTile(
@@ -281,11 +279,16 @@ class _ParentChildrenPageState extends ConsumerState<ParentChildrenPage> {
             ),
           ),
           const SizedBox(height: 18),
-          if (_loading)
-            const LoadingView(message: 'Memuat daftar profil anak...')
-          else if (_error != null)
+          if (_loading && !_hasLoaded)
+            const DelayedSkeletonView(
+              tone: SkeletonTone.parent,
+              semanticLabel: 'Memuat daftar profil anak...',
+              minPlaceholderHeight: 260,
+              skeleton: ParentChildrenGridSkeleton(count: 2),
+            )
+          else if (_error != null && !_hasLoaded)
             ErrorStateView(message: _error!, onRetry: _load)
-          else if (_children.isEmpty)
+          else if (_children.isEmpty && !_loading)
             EmptyStateView(
               icon: Icons.child_care_rounded,
               title: 'Belum Ada Profil Anak',
@@ -293,7 +296,8 @@ class _ParentChildrenPageState extends ConsumerState<ParentChildrenPage> {
               actionLabel: 'Tambah Profil Anak',
               onAction: () => _openChildForm(),
             )
-          else
+          else ...[
+            InlineRefreshBar(isRefreshing: _loading),
             LayoutBuilder(
               builder: (ctx, c) {
                 final cols = c.maxWidth >= 980 ? 2 : 1;
@@ -302,96 +306,145 @@ class _ParentChildrenPageState extends ConsumerState<ParentChildrenPage> {
                   spacing: 16,
                   runSpacing: 16,
                   children: _children.map((ch) {
-                    final palette = childThemePalette(ch['theme_color']?.toString());
+                    final spec = resolveChildThemeSpec(ch['theme_color']?.toString());
                     final id = asInt(ch['id']);
                     return SizedBox(
                       width: w,
-                      child: Container(
-                        padding: const EdgeInsets.all(20),
-                        decoration: BoxDecoration(
-                          color: MajorFitColors.surface,
-                          borderRadius: BorderRadius.circular(16),
-                          border: Border.all(color: palette.border),
-                          boxShadow: MajorFitTheme.subtleShadow,
-                        ),
+                      child: InteractiveHoverCard(
+                        borderRadius: MajorFitRadius.lg,
+                        backgroundColor: ParentPalette.surface,
+                        borderColor: ParentPalette.border,
+                        hoverBorderColor: spec.borderStrong,
+                        hoverShadowColor: spec.primary,
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Row(
-                              children: [
-                                ChildAvatarBadge(avatarCode: ch['avatar_code']?.toString(), size: 56),
-                                const SizedBox(width: 14),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                            // Distinct world color strip preview
+                            Container(
+                              height: 8,
+                              decoration: BoxDecoration(
+                                gradient: LinearGradient(
+                                  colors: spec.isDarkCanvas ? spec.heroGradient : [spec.primary, spec.secondary],
+                                ),
+                              ),
+                            ),
+                            Padding(
+                              padding: const EdgeInsets.all(22),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(
                                     children: [
-                                      Text(
-                                        ch['nickname']?.toString() ?? 'Anak',
-                                        style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
-                                      ),
-                                      if ((ch['full_name']?.toString() ?? '').isNotEmpty)
-                                        Text(ch['full_name'].toString(), style: const TextStyle(fontSize: 12.5, color: MajorFitColors.textSecondary)),
-                                      const SizedBox(height: 4),
-                                      Wrap(
-                                        spacing: 6,
-                                        runSpacing: 4,
-                                        children: [
-                                          StatusBadge(label: 'Kelas ${ch['grade_level']} SD', color: palette.primary),
-                                          StatusBadge.neutral(gradeBandLabel(ch['grade_band']?.toString())),
-                                        ],
+                                      ChildAvatarBadge(avatarCode: ch['avatar_code']?.toString(), size: 58),
+                                      const SizedBox(width: 14),
+                                      Expanded(
+                                        child: Column(
+                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          children: [
+                                            Text(
+                                              ch['nickname']?.toString() ?? 'Anak',
+                                              style: const TextStyle(
+                                                fontSize: 20,
+                                                fontWeight: FontWeight.w800,
+                                                color: ParentPalette.textPrimary,
+                                              ),
+                                            ),
+                                            if ((ch['full_name']?.toString() ?? '').isNotEmpty)
+                                              Text(
+                                                ch['full_name'].toString(),
+                                                style: const TextStyle(fontSize: 14, color: ParentPalette.textSecondary),
+                                              ),
+                                            const SizedBox(height: 6),
+                                            Wrap(
+                                              spacing: 6,
+                                              runSpacing: 6,
+                                              children: [
+                                                StatusBadge(label: 'Kelas ${ch['grade_level']} SD', color: spec.primary),
+                                                StatusBadge.neutral(gradeBandLabel(ch['grade_band']?.toString())),
+                                                StatusBadge(label: 'Tema: ${spec.name}', color: spec.secondary, icon: spec.icon),
+                                              ],
+                                            ),
+                                          ],
+                                        ),
                                       ),
                                     ],
                                   ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 14),
-                            Wrap(
-                              spacing: 12,
-                              runSpacing: 6,
-                              children: [
-                                if ((ch['school_name']?.toString() ?? '').isNotEmpty)
-                                  Text('Sekolah: ${ch['school_name']}', style: const TextStyle(fontSize: 12.5, color: MajorFitColors.textSecondary)),
-                                Text('Audio: ${ch['audio_enabled'] != false ? 'Aktif' : 'Nonaktif'}',
-                                    style: const TextStyle(fontSize: 12.5, color: MajorFitColors.textSecondary)),
-                                Text('Bintang: ${asInt(ch['total_stars'])} ⭐',
-                                    style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: MajorFitColors.amberDeep)),
-                              ],
-                            ),
-                            const Divider(height: 24),
-                            Wrap(
-                              spacing: 8,
-                              runSpacing: 8,
-                              children: [
-                                FilledButton.icon(
-                                  onPressed: () {
-                                    enterChildModeSession(ref, id);
-                                    context.go('/child/$id/dashboard');
-                                  },
-                                  style: FilledButton.styleFrom(backgroundColor: palette.primary),
-                                  icon: const Icon(Icons.rocket_launch_rounded, size: 16),
-                                  label: const Text('Buka Child Mode'),
-                                ),
-                                OutlinedButton.icon(
-                                  onPressed: () {
-                                    ref.read(selectedChildIdProvider.notifier).state = id;
-                                    context.go('/parent/progress');
-                                  },
-                                  icon: const Icon(Icons.insights_rounded, size: 16),
-                                  label: const Text('Perkembangan'),
-                                ),
-                                OutlinedButton.icon(
-                                  onPressed: () => _openChildForm(existing: ch),
-                                  icon: const Icon(Icons.edit_outlined, size: 16),
-                                  label: const Text('Edit'),
-                                ),
-                                TextButton.icon(
-                                  onPressed: () => _archiveChild(ch),
-                                  style: TextButton.styleFrom(foregroundColor: MajorFitColors.error),
-                                  icon: const Icon(Icons.archive_outlined, size: 16),
-                                  label: const Text('Arsipkan'),
-                                ),
-                              ],
+                                  const SizedBox(height: 16),
+                                  Wrap(
+                                    spacing: 14,
+                                    runSpacing: 8,
+                                    children: [
+                                      if ((ch['school_name']?.toString() ?? '').isNotEmpty)
+                                        Text(
+                                          'Sekolah: ${ch['school_name']}',
+                                          style: const TextStyle(fontSize: 14, color: ParentPalette.textSecondary),
+                                        ),
+                                      Text(
+                                        'Audio: ${ch['audio_enabled'] != false ? 'Aktif' : 'Nonaktif'}',
+                                        style: const TextStyle(fontSize: 14, color: ParentPalette.textSecondary),
+                                      ),
+                                      Text(
+                                        'Bintang: ${asInt(ch['total_stars'])} ⭐',
+                                        style: const TextStyle(
+                                          fontSize: 14,
+                                          fontWeight: FontWeight.w700,
+                                          color: ParentPalette.accent,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  const Divider(height: 26),
+                                  Wrap(
+                                    spacing: 8,
+                                    runSpacing: 8,
+                                    children: [
+                                      FilledButton.icon(
+                                        onPressed: () {
+                                          enterChildModeSession(ref, id);
+                                          context.go('/child/$id/dashboard');
+                                        },
+                                        style: FilledButton.styleFrom(backgroundColor: spec.primary),
+                                        icon: const Icon(Icons.rocket_launch_rounded, size: 17),
+                                        label: const Text('Buka Child Mode'),
+                                      ),
+                                      OutlinedButton.icon(
+                                        onPressed: () async {
+                                          final next = await showChildThemeStudioDialog(
+                                            context: context,
+                                            ref: ref,
+                                            childId: id,
+                                            childNickname: ch['nickname']?.toString() ?? 'Anak',
+                                            gradeLevel: asInt(ch['grade_level'], 3),
+                                            currentThemeCode: ch['theme_color']?.toString(),
+                                          );
+                                          if (next != null && mounted) _load();
+                                        },
+                                        icon: const Icon(Icons.palette_outlined, size: 17),
+                                        label: const Text('Atur Tema'),
+                                      ),
+                                      OutlinedButton.icon(
+                                        onPressed: () {
+                                          ref.read(selectedChildIdProvider.notifier).state = id;
+                                          context.go('/parent/progress');
+                                        },
+                                        icon: const Icon(Icons.insights_rounded, size: 17),
+                                        label: const Text('Perkembangan'),
+                                      ),
+                                      OutlinedButton.icon(
+                                        onPressed: () => _openChildForm(existing: ch),
+                                        icon: const Icon(Icons.edit_outlined, size: 17),
+                                        label: const Text('Edit'),
+                                      ),
+                                      TextButton.icon(
+                                        onPressed: () => _archiveChild(ch),
+                                        style: TextButton.styleFrom(foregroundColor: MajorFitColors.error),
+                                        icon: const Icon(Icons.archive_outlined, size: 17),
+                                        label: const Text('Arsipkan'),
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ),
                             ),
                           ],
                         ),
@@ -401,6 +454,7 @@ class _ParentChildrenPageState extends ConsumerState<ParentChildrenPage> {
                 );
               },
             ),
+          ],
         ],
       ),
     );

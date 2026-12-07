@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'app/router/app_router.dart';
 import 'app/theme/majorfit_theme.dart';
 import 'core/providers/auth_provider.dart';
+import 'core/widgets/skeleton/skeleton.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -23,19 +24,7 @@ class MajorFitApp extends ConsumerWidget {
         title: 'MajorFit',
         debugShowCheckedModeBanner: false,
         theme: MajorFitTheme.build(),
-        home: const Scaffold(
-          backgroundColor: MajorFitColors.background,
-          body: Center(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                CircularProgressIndicator(color: MajorFitColors.navy),
-                SizedBox(height: 16),
-                Text('Memuat sesi MajorFit...', style: TextStyle(color: MajorFitColors.textSecondary)),
-              ],
-            ),
-          ),
-        ),
+        home: const AppSessionBootstrapSkeleton(),
       );
     }
 

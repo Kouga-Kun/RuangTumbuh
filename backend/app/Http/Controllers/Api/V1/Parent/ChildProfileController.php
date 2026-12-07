@@ -18,7 +18,11 @@ class ChildProfileController extends Controller
         'astronaut', 'painter', 'explorer', 'scientist', 'doctor', 'builder', 'reader', 'star',
     ];
 
-    private const ALLOWED_THEMES = ['sky', 'violet', 'teal', 'amber', 'rose', 'emerald'];
+    private const ALLOWED_THEMES = [
+        'sky', 'galaxy', 'ocean', 'forest', 'sunset', 'rose',
+        // Legacy theme codes preserved for full backwards compatibility
+        'violet', 'teal', 'amber', 'emerald',
+    ];
 
     public function index(Request $request): JsonResponse
     {

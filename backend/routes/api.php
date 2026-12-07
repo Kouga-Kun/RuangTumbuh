@@ -86,6 +86,9 @@ Route::prefix('v1')->group(function () {
             // Kenali Minatku (132 Pertanyaan — 11 Bidang Eksplorasi, NULL-safe)
             Route::get('/children/{child}/interest-exploration/summary', [ParentInterestExplorationController::class, 'summary'])->middleware('child.owner');
             Route::get('/children/{child}/interest-exploration/sessions/{session}', [ParentInterestExplorationController::class, 'sessionDetail'])->middleware('child.owner');
+
+            // Jelajahi Cita-citaku (Riwayat Eksplorasi, Favorit & Rekomendasi 200 Profesi)
+            Route::get('/children/{child}/career-explorations', [ParentDashboardController::class, 'careerExplorations'])->middleware('child.owner');
         });
 
         // Child Mode Endpoints (Parent token + strict child.owner verification!)
@@ -96,7 +99,13 @@ Route::prefix('v1')->group(function () {
             Route::put('/attempts/{attempt}/answers', [ChildModeController::class, 'saveAnswers']);
             Route::post('/attempts/{attempt}/submit', [ChildModeController::class, 'submitAttempt']);
             Route::get('/careers', [ChildModeController::class, 'careers']);
-            Route::post('/favorite-careers/{career}', [ChildModeController::class, 'toggleFavoriteCareer']);
+            Route::get('/careers/recommendations', [ChildModeController::class, 'careerRecommendations']);
+            Route::get('/careers/favorites', [ChildModeController::class, 'favoriteCareers']);
+            Route::get('/careers/exploration-stats', [ChildModeController::class, 'careerExplorationStats']);
+            Route::get('/careers/{career}', [ChildModeController::class, 'careerDetail'])->whereNumber('career');
+            Route::post('/careers/{career}/tried-activity', [ChildModeController::class, 'toggleTriedCareerActivity'])->whereNumber('career');
+            Route::post('/favorite-careers/{career}', [ChildModeController::class, 'toggleFavoriteCareer'])->whereNumber('career');
+            Route::delete('/favorite-careers/{career}', [ChildModeController::class, 'removeFavoriteCareer'])->whereNumber('career');
             Route::get('/achievements', [ChildModeController::class, 'achievements']);
             Route::get('/history', [ChildModeController::class, 'history']);
 
@@ -164,11 +173,13 @@ Route::prefix('v1')->group(function () {
             Route::post('/sd-questions', [AdminSdContentController::class, 'storeQuestion']);
             Route::delete('/sd-questions/{id}', [AdminSdContentController::class, 'deleteQuestion']);
 
-            // Eksplorasi Profesi / Cita-Cita Ramah Anak
+            // Eksplorasi Profesi / Cita-Cita Ramah Anak (200 Profesi)
             Route::get('/careers', [AdminCareerController::class, 'index']);
             Route::post('/careers', [AdminCareerController::class, 'store']);
-            Route::put('/careers/{id}', [AdminCareerController::class, 'update']);
-            Route::delete('/careers/{id}', [AdminCareerController::class, 'destroy']);
+            Route::get('/careers/{id}', [AdminCareerController::class, 'show'])->whereNumber('id');
+            Route::put('/careers/{id}', [AdminCareerController::class, 'update'])->whereNumber('id');
+            Route::patch('/careers/{id}/status', [AdminCareerController::class, 'updateStatus'])->whereNumber('id');
+            Route::delete('/careers/{id}', [AdminCareerController::class, 'destroy'])->whereNumber('id');
 
             // Panduan Orang Tua & Bank Ide Kegiatan di Rumah (7 Kategori / 42 Template)
             Route::get('/parent-guides', [AdminSdContentController::class, 'guides']);

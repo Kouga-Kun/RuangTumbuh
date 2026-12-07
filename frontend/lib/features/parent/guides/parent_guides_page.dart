@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/theme/majorfit_theme.dart';
 import '../../../core/providers/auth_provider.dart';
 import '../../../core/widgets/common_widgets.dart';
+import '../../../core/widgets/skeleton/skeleton.dart';
 import 'widgets/parent_guide_article_dialog.dart';
 import 'widgets/parent_guide_card.dart';
 
@@ -181,14 +182,23 @@ class _ParentGuidesPageState extends ConsumerState<ParentGuidesPage> {
             const SizedBox(height: 24),
 
             // 3. Content Area (Loading Skeleton / Error / Empty / Editorial Grid)
-            if (_loading)
+            if (_loading && _guides.isEmpty)
               _buildSkeletonGrid()
-            else if (_error != null)
+            else if (_error != null && _guides.isEmpty)
               ErrorStateView(message: _error!, onRetry: _load)
             else if (_guides.isEmpty)
               _buildEmptyState()
-            else
-              _buildEditorialGrid(),
+            else ...[
+              InlineRefreshBar(
+                isRefreshing: _loading,
+                label: 'Memperbarui daftar panduan...',
+              ),
+              AnimatedOpacity(
+                opacity: _loading ? 0.68 : 1.0,
+                duration: const Duration(milliseconds: 160),
+                child: _buildEditorialGrid(),
+              ),
+            ],
           ],
         ),
       ),
@@ -196,16 +206,21 @@ class _ParentGuidesPageState extends ConsumerState<ParentGuidesPage> {
   }
 
   Widget _buildSkeletonGrid() {
-    return LayoutBuilder(
-      builder: (ctx, c) {
-        final cols = c.maxWidth >= 1000 ? 3 : (c.maxWidth >= 640 ? 2 : 1);
-        final count = cols == 3 ? 6 : (cols == 2 ? 4 : 3);
-        return _buildRows(
-          cols: cols,
-          itemCount: count,
-          itemBuilder: (_) => const ParentGuideSkeletonCard(),
-        );
-      },
+    return DelayedSkeletonView(
+      tone: SkeletonTone.parent,
+      semanticLabel: 'Memuat daftar panduan orang tua...',
+      minPlaceholderHeight: 340,
+      skeleton: LayoutBuilder(
+        builder: (ctx, c) {
+          final cols = c.maxWidth >= 1000 ? 3 : (c.maxWidth >= 640 ? 2 : 1);
+          final count = cols == 3 ? 6 : (cols == 2 ? 4 : 3);
+          return _buildRows(
+            cols: cols,
+            itemCount: count,
+            itemBuilder: (_) => const ParentGuideSkeletonCard(),
+          );
+        },
+      ),
     );
   }
 

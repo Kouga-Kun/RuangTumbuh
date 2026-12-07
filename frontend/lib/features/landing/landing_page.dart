@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../app/theme/majorfit_theme.dart';
 import '../../core/widgets/common_widgets.dart';
+import '../../core/widgets/majorfit_components.dart';
 
 class LandingPage extends StatelessWidget {
   const LandingPage({super.key});
@@ -48,16 +49,14 @@ class LandingPage extends StatelessWidget {
             ),
             const Divider(height: 1),
 
-            // Hero Section
-            Container(
-              decoration: const BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [MajorFitColors.navy, Color(0xFF153866), Color(0xFF1E4F8A)],
-                ),
-              ),
-              padding: EdgeInsets.symmetric(horizontal: isWide ? 64 : 24, vertical: isWide ? 68 : 42),
+            // Hero Section (refined architectural geometric arcs, zero illustrations)
+            GeometricHeroBanner(
+              borderRadius: 0,
+              border: Border.all(color: Colors.transparent, width: 0),
+              gradientColors: const [ParentPalette.primary, Color(0xFF1A3F64), Color(0xFF0E253D)],
+              glowColor: const Color(0xFFF59E0B),
+              boxShadow: MajorFitElevation.none,
+              padding: EdgeInsets.symmetric(horizontal: isWide ? 64 : 24, vertical: isWide ? 76 : 44),
               child: Center(
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 1120),

@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/theme/majorfit_theme.dart';
 import '../../../core/providers/auth_provider.dart';
 import '../../../core/widgets/common_widgets.dart';
+import '../../../core/widgets/skeleton/skeleton.dart';
 
 class AdminQuestionBankPage extends ConsumerStatefulWidget {
   const AdminQuestionBankPage({super.key});
@@ -1459,13 +1460,56 @@ class _AdminQuestionBankPageState extends ConsumerState<AdminQuestionBankPage> {
             ),
           ),
           const SizedBox(height: 14),
-
-          if (_loading)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 40),
-              child: LoadingView(message: 'Memuat daftar bank soal...'),
+          InlineRefreshBar(isRefreshing: _loading && _items.isNotEmpty, label: 'Memperbarui daftar bank soal...'),
+          if (_loading && _items.isEmpty)
+            DelayedSkeletonView(
+              tone: SkeletonTone.neutral,
+              semanticLabel: 'Memuat daftar bank soal...',
+              minPlaceholderHeight: 380,
+              skeleton: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: List.generate(
+                  6,
+                  (i) => Padding(
+                    padding: EdgeInsets.only(bottom: i == 5 ? 0 : 10),
+                    child: const SkeletonCard(
+                      padding: EdgeInsets.all(14),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Wrap(
+                                spacing: 6,
+                                children: [
+                                  SkeletonBox(width: 72, height: 22, borderRadius: 12),
+                                  SkeletonBox(width: 96, height: 22, borderRadius: 12),
+                                  SkeletonBox(width: 68, height: 22, borderRadius: 12),
+                                ],
+                              ),
+                              SkeletonBox(width: 64, height: 22, borderRadius: 12),
+                            ],
+                          ),
+                          SizedBox(height: 10),
+                          SkeletonText(lines: 2, lineHeight: 13, lastLineWidthFactor: 0.72),
+                          SizedBox(height: 10),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.end,
+                            children: [
+                              SkeletonButton(width: 70, height: 30, borderRadius: 8),
+                              SizedBox(width: 8),
+                              SkeletonButton(width: 64, height: 30, borderRadius: 8),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
             )
-          else if (_error != null)
+          else if (_error != null && _items.isEmpty)
             ErrorStateView(message: _error!, onRetry: () => _load())
           else if (_items.isEmpty)
             const EmptyStateView(

@@ -88,6 +88,11 @@ class ChildProfile extends Model
             ->withTimestamps();
     }
 
+    public function careerExplorations(): HasMany
+    {
+        return $this->hasMany(ChildCareerExploration::class, 'child_profile_id');
+    }
+
     public function activityLogs(): HasMany
     {
         return $this->hasMany(ChildActivityLog::class, 'child_profile_id');

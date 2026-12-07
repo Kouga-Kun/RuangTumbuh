@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import '../../../app/theme/majorfit_theme.dart';
 import '../../../core/providers/auth_provider.dart';
 import '../../../core/widgets/common_widgets.dart';
+import '../../../core/widgets/skeleton/skeleton.dart';
 import '../../child/widgets/child_helpers.dart';
 
 class AdminDashboardPage extends ConsumerStatefulWidget {
@@ -50,8 +51,15 @@ class _AdminDashboardPageState extends ConsumerState<AdminDashboardPage> {
 
   @override
   Widget build(BuildContext context) {
-    if (_loading) return const LoadingView(message: 'Memuat statistik platform MajorFit SD...');
-    if (_error != null) return ErrorStateView(message: _error!, onRetry: _load);
+    if (_loading && _data == null) {
+      return const DelayedSkeletonView(
+        tone: SkeletonTone.neutral,
+        semanticLabel: 'Memuat statistik platform MajorFit SD...',
+        padding: EdgeInsets.all(24),
+        skeleton: AdminDashboardSkeleton(),
+      );
+    }
+    if (_error != null && _data == null) return ErrorStateView(message: _error!, onRetry: _load);
     if (_data == null) return const EmptyStateView(icon: Icons.analytics_outlined, title: 'Data Tidak Tersedia', description: 'Tidak ada data statistik.');
 
     final kpis = _data!['kpis'] as Map<String, dynamic>? ?? {};
@@ -71,38 +79,100 @@ class _AdminDashboardPageState extends ConsumerState<AdminDashboardPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Wrap(
-              alignment: WrapAlignment.spaceBetween,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              spacing: 12,
-              runSpacing: 10,
-              children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('Dashboard Statistik MajorFit SD (Kelas 1–6)', style: Theme.of(context).textTheme.headlineSmall),
-                    const Text(
-                      'Pemantauan real-time akun orang tua, profil anak SD, aktivitas minat & kemampuan, serta panduan pendampingan',
-                      style: TextStyle(fontSize: 12.5, color: MajorFitColors.textMuted),
-                    ),
-                  ],
-                ),
-                Wrap(
-                  spacing: 8,
-                  children: [
-                    for (final p in [('7d', '7 Hari'), ('30d', '30 Hari'), ('90d', '90 Hari'), ('all', 'Semua')])
-                      ChoiceChip(
-                        label: Text(p.$2),
-                        selected: _period == p.$1,
-                        onSelected: (_) {
-                          setState(() => _period = p.$1);
-                          _load();
-                        },
+            InlineRefreshBar(isRefreshing: _loading, label: 'Memperbarui statistik platform...'),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 18),
+              decoration: BoxDecoration(
+                color: AdminPalette.surface,
+                borderRadius: BorderRadius.circular(MajorFitRadius.md),
+                border: Border.all(color: AdminPalette.border),
+                boxShadow: MajorFitElevation.hairline,
+              ),
+              child: Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 14,
+                runSpacing: 12,
+                children: [
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Container(
+                            width: 8,
+                            height: 8,
+                            decoration: const BoxDecoration(
+                              color: MajorFitColors.success,
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                          const SizedBox(width: 7),
+                          const Text(
+                            'RINGKASAN OPERASIONAL • MAJORFIT SD',
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: 0.8,
+                              color: AdminPalette.textMuted,
+                            ),
+                          ),
+                        ],
                       ),
-                    IconButton(tooltip: 'Muat Ulang', onPressed: _load, icon: const Icon(Icons.refresh_rounded)),
-                  ],
-                ),
-              ],
+                      const SizedBox(height: 6),
+                      Text(
+                        'Dashboard Statistik MajorFit SD (Kelas 1–6)',
+                        style: Theme.of(context).textTheme.headlineSmall,
+                      ),
+                      const SizedBox(height: 2),
+                      const Text(
+                        'Pemantauan real-time akun orang tua, profil anak SD, aktivitas minat & kemampuan, serta panduan pendampingan',
+                        style: TextStyle(fontSize: 13, color: AdminPalette.textMuted),
+                      ),
+                    ],
+                  ),
+                  Container(
+                    padding: const EdgeInsets.all(4),
+                    decoration: BoxDecoration(
+                      color: AdminPalette.surfaceElevated,
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(color: AdminPalette.border),
+                    ),
+                    child: Wrap(
+                      spacing: 4,
+                      runSpacing: 4,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        for (final p in [('7d', '7 Hari'), ('30d', '30 Hari'), ('90d', '90 Hari'), ('all', 'Semua')])
+                          ChoiceChip(
+                            label: Text(p.$2),
+                            selected: _period == p.$1,
+                            showCheckmark: false,
+                            selectedColor: AdminPalette.primary,
+                            backgroundColor: Colors.transparent,
+                            side: BorderSide.none,
+                            labelStyle: TextStyle(
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w600,
+                              color: _period == p.$1 ? Colors.white : AdminPalette.textSecondary,
+                            ),
+                            onSelected: (_) {
+                              setState(() => _period = p.$1);
+                              _load();
+                            },
+                          ),
+                        IconButton(
+                          tooltip: 'Muat Ulang',
+                          visualDensity: VisualDensity.compact,
+                          onPressed: _load,
+                          icon: const Icon(Icons.refresh_rounded, size: 19, color: AdminPalette.textSecondary),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
             ),
             const SizedBox(height: 18),
 

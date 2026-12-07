@@ -219,10 +219,11 @@ class MajorFitQaVerificationTest extends TestCase
         $this->assertEquals(['3-4'], array_values(array_unique(array_column($acts34, 'grade_band'))));
         $this->assertEquals(['5-6'], array_values(array_unique(array_column($acts56, 'grade_band'))));
 
-        // Verify career catalog adapts by grade level (grade 6 sees more careers than grade 2)
+        // Verify all 200 careers are explorable across grades 1-6 while explanations adapt by grade band
         $careersGr2 = $this->actingAs($nadia, 'sanctum')->getJson("/api/v1/children/{$rafi->id}/careers")->assertOk()->json('meta.total');
         $careersGr6 = $this->actingAs($nadia, 'sanctum')->getJson("/api/v1/children/{$dafa->id}/careers")->assertOk()->json('meta.total');
-        $this->assertGreaterThan($careersGr2, $careersGr6);
+        $this->assertEquals(200, $careersGr2);
+        $this->assertEquals(200, $careersGr6);
 
         // Favorite a career & verify achievement + history + achievements endpoint
         $firstCareerId = $this->actingAs($nadia, 'sanctum')->getJson("/api/v1/children/{$rafi->id}/careers")->json('data.0.id');

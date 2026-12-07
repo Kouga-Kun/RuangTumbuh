@@ -276,7 +276,11 @@ void main() {
     );
     await tester.pump();
 
-    // Loading skeleton cards displayed while fetching
+    // Anti-flicker: skeleton does not flash immediately before 180ms delay
+    expect(find.byType(ParentGuideSkeletonCard), findsNothing);
+
+    // After delay elapses while still fetching, skeleton cards appear cleanly
+    await tester.pump(const Duration(milliseconds: 220));
     expect(find.byType(ParentGuideSkeletonCard), findsWidgets);
 
     // Complete with error -> ErrorStateView with retry button appears

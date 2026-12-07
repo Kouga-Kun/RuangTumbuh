@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class InterestExplorationDomain extends Model
@@ -48,6 +49,16 @@ class InterestExplorationDomain extends Model
     public function questions(): HasMany
     {
         return $this->hasMany(InterestExplorationQuestion::class, 'domain_id');
+    }
+
+    public function careers(): BelongsToMany
+    {
+        return $this->belongsToMany(
+            Career::class,
+            'career_interest_exploration_domain',
+            'domain_id',
+            'career_id'
+        )->withPivot('relevance_weight')->withTimestamps();
     }
 
     public function isRiasec(): bool

@@ -5,6 +5,8 @@ import 'package:go_router/go_router.dart';
 import '../../../app/theme/majorfit_theme.dart';
 import '../../../core/providers/auth_provider.dart';
 import '../../../core/widgets/common_widgets.dart';
+import '../../../core/widgets/majorfit_components.dart';
+import '../../../core/widgets/skeleton/skeleton.dart';
 import '../widgets/child_helpers.dart';
 
 class ChildDashboardPage extends ConsumerStatefulWidget {
@@ -20,35 +22,38 @@ class _ChildDashboardPageState extends ConsumerState<ChildDashboardPage> {
   Map<String, dynamic>? _data;
   bool _loading = true;
   String? _error;
+  int _requestSeq = 0;
 
   @override
   void initState() {
     super.initState();
-    _load();
+    _load(clearExisting: true);
   }
 
   @override
   void didUpdateWidget(covariant ChildDashboardPage oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.childId != widget.childId) {
-      _load();
+      _load(clearExisting: true);
     }
   }
 
-  Future<void> _load() async {
+  Future<void> _load({bool clearExisting = false}) async {
+    final seq = ++_requestSeq;
     setState(() {
+      if (clearExisting) _data = null;
       _loading = true;
       _error = null;
     });
     try {
       final res = await ref.read(apiClientProvider).get('/children/${widget.childId}/dashboard');
-      if (!mounted) return;
+      if (!mounted || seq != _requestSeq) return;
       setState(() {
         _data = res['data'] as Map<String, dynamic>?;
         _loading = false;
       });
     } catch (e) {
-      if (!mounted) return;
+      if (!mounted || seq != _requestSeq) return;
       setState(() {
         _error = e.toString();
         _loading = false;
@@ -58,8 +63,18 @@ class _ChildDashboardPageState extends ConsumerState<ChildDashboardPage> {
 
   @override
   Widget build(BuildContext context) {
-    if (_loading) return const LoadingView(message: 'Menyiapkan arena petualanganmu...');
-    if (_error != null) return ErrorStateView(message: _error!, onRetry: _load);
+    final authChild = ref.watch(authProvider).user?.children.where((c) => c.id == widget.childId).firstOrNull;
+    if (_loading && _data == null) {
+      return DelayedSkeletonView(
+        tone: SkeletonTone.child,
+        semanticLabel: 'Menyiapkan arena petualanganmu...',
+        padding: const EdgeInsets.all(22),
+        skeleton: ChildDashboardSkeleton(isLowerGrade: authChild?.isLowerGrade ?? false),
+      );
+    }
+    if (_error != null && _data == null) {
+      return ErrorStateView(message: _error!, onRetry: () => _load(clearExisting: true));
+    }
     if (_data == null) return const EmptyStateView(icon: Icons.rocket_launch_rounded, title: 'Data Kosong', description: 'Coba muat ulang halaman.');
 
     final child = _data!['child'] as Map<String, dynamic>? ?? {};
@@ -72,37 +87,27 @@ class _ChildDashboardPageState extends ConsumerState<ChildDashboardPage> {
     final gradeBand = child['grade_band']?.toString() ?? '3-4';
     final isLower = gradeBand == '1-2';
     final audioOn = child['audio_enabled'] != false;
-    final palette = childThemePalette(child['theme_color']?.toString());
+    final spec = resolveChildThemeSpec(child['theme_color']?.toString());
 
     final welcomeNarration = isLower
         ? 'Halo $nickname! Selamat datang di MajorFit! Yuk pilih petualangan hari ini: Kenali Diriku, Asah Kemampuanku, atau Jelajahi Cita-citaku!'
         : 'Halo $nickname! Ayo lanjutkan petualangan menemukan minat, mengasah kemampuan, dan mengenal cita-cita seru hari ini!';
 
     return RefreshIndicator(
-      onRefresh: _load,
+      onRefresh: () => _load(clearExisting: false),
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(22),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // Cheerful Hero Welcome Banner
-            Container(
-              padding: EdgeInsets.all(isLower ? 26 : 22),
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [palette.primary, palette.deep],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
-                borderRadius: BorderRadius.circular(24),
-                boxShadow: [
-                  BoxShadow(
-                    color: palette.primary.withValues(alpha: 0.25),
-                    blurRadius: 16,
-                    offset: const Offset(0, 6),
-                  ),
-                ],
-              ),
+            InlineRefreshBar(isRefreshing: _loading, color: spec.primary),
+            // Expressive Geometric Hero Welcome Banner (zero illustrations)
+            GeometricHeroBanner(
+              gradientColors: spec.heroGradient,
+              glowColor: spec.glowPrimary,
+              borderRadius: MajorFitRadius.xxl,
+              padding: EdgeInsets.all(isLower ? 28 : 24),
+              boxShadow: MajorFitElevation.softGlow(spec.primary, alpha: 0.24),
               child: Wrap(
                 alignment: WrapAlignment.spaceBetween,
                 crossAxisAlignment: WrapCrossAlignment.center,
@@ -110,33 +115,68 @@ class _ChildDashboardPageState extends ConsumerState<ChildDashboardPage> {
                 runSpacing: 16,
                 children: [
                   Wrap(
-                    spacing: 16,
+                    spacing: 18,
                     runSpacing: 12,
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
-                      ChildAvatarBadge(avatarCode: child['avatar_code']?.toString(), size: isLower ? 76 : 64),
+                      Container(
+                        padding: const EdgeInsets.all(3),
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: Colors.white.withValues(alpha: 0.22),
+                          border: Border.all(color: Colors.white.withValues(alpha: 0.45), width: 1.8),
+                        ),
+                        child: ChildAvatarBadge(avatarCode: child['avatar_code']?.toString(), size: isLower ? 76 : 66),
+                      ),
                       ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 520),
+                        constraints: const BoxConstraints(maxWidth: 540),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 4),
+                              decoration: BoxDecoration(
+                                color: Colors.white.withValues(alpha: 0.16),
+                                borderRadius: BorderRadius.circular(MajorFitRadius.pill),
+                                border: Border.all(color: Colors.white.withValues(alpha: 0.25)),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(spec.icon, size: 14, color: Colors.white),
+                                  const SizedBox(width: 6),
+                                  Flexible(
+                                    child: Text(
+                                      'Dunia ${spec.name}',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w700),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(height: 10),
                             Text(
                               isLower ? 'Halo, $nickname! 👋' : 'Semangat Belajar, $nickname!',
                               style: TextStyle(
                                 color: Colors.white,
-                                fontSize: isLower ? 26 : 24,
+                                fontSize: isLower ? 31 : 28,
                                 fontWeight: FontWeight.w900,
+                                letterSpacing: -0.45,
+                                height: 1.18,
                               ),
                             ),
-                            const SizedBox(height: 6),
+                            const SizedBox(height: 7),
                             Text(
                               isLower
                                   ? 'Pilih kotak warna-warni di bawah untuk mulai bermain dan mengumpulkan bintang!'
                                   : 'Ayo kenali hobimu, pecahkan tantangan seru, dan kumpulkan bintang serta lencana hebat!',
                               style: TextStyle(
                                 color: Colors.white.withValues(alpha: 0.92),
-                                fontSize: isLower ? 15 : 14,
-                                height: 1.45,
+                                fontSize: isLower ? 17 : 15.8,
+                                fontWeight: FontWeight.w500,
+                                height: 1.5,
                               ),
                             ),
                           ],
@@ -206,7 +246,12 @@ class _ChildDashboardPageState extends ConsumerState<ChildDashboardPage> {
             // Main Adaptive Adventure Menu Cards
             Text(
               isLower ? 'Pilih Permainan Hari Ini:' : 'Arena Petualangan MajorFit',
-              style: TextStyle(fontSize: isLower ? 21 : 18, fontWeight: FontWeight.w800, color: palette.deep),
+              style: TextStyle(
+                fontSize: isLower ? 24 : 21.5,
+                fontWeight: FontWeight.w900,
+                color: spec.canvasTextColor,
+                letterSpacing: -0.25,
+              ),
             ),
             const SizedBox(height: 14),
             LayoutBuilder(
@@ -293,14 +338,15 @@ class _ChildDashboardPageState extends ConsumerState<ChildDashboardPage> {
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: palette.border),
+                  border: Border.all(color: spec.cardBorder, width: 1.3),
+                  boxShadow: MajorFitElevation.card,
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       'Catatan Hebat $nickname ✨',
-                      style: TextStyle(fontSize: isLower ? 19 : 16.5, fontWeight: FontWeight.w800, color: palette.deep),
+                      style: TextStyle(fontSize: isLower ? 20 : 18, fontWeight: FontWeight.w800, color: spec.deep),
                     ),
                     const SizedBox(height: 12),
                     if (latestInterest != null && (latestInterest['kid_feedback']?.toString() ?? '').isNotEmpty)
@@ -367,15 +413,20 @@ class _KidStatPill extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: Colors.white.withValues(alpha: 0.97),
           borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: color.withValues(alpha: 0.25)),
+          border: Border.all(color: color.withValues(alpha: 0.24), width: 1.3),
+          boxShadow: MajorFitElevation.card,
         ),
         child: Row(
           children: [
             Container(
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(14)),
+              padding: const EdgeInsets.all(11),
+              decoration: BoxDecoration(
+                color: bg,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: color.withValues(alpha: 0.2)),
+              ),
               child: Icon(icon, color: color, size: 24),
             ),
             const SizedBox(width: 12),
@@ -383,8 +434,21 @@ class _KidStatPill extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(value, style: TextStyle(fontSize: 21, fontWeight: FontWeight.w900, color: color)),
-                  Text(label, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: MajorFitColors.textSecondary), overflow: TextOverflow.ellipsis),
+                  Text(
+                    value,
+                    style: TextStyle(
+                      fontSize: 23,
+                      fontWeight: FontWeight.w900,
+                      color: color,
+                      letterSpacing: -0.4,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+                  ),
+                  Text(
+                    label,
+                    style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: Color(0xFF334155)),
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ],
               ),
             ),
@@ -422,72 +486,125 @@ class _AdventureCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return SizedBox(
       width: width,
-      child: Material(
-        color: bg,
-        borderRadius: BorderRadius.circular(22),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(22),
-          onTap: onTap,
-          child: Container(
-            padding: EdgeInsets.all(large ? 22 : 18),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(22),
-              border: Border.all(color: color.withValues(alpha: 0.35), width: 1.8),
+      child: InteractiveHoverCard(
+        onTap: onTap,
+        borderRadius: MajorFitRadius.xxl,
+        backgroundColor: Colors.white,
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Colors.white, Color.lerp(Colors.white, bg, 0.72)!],
+        ),
+        borderColor: color.withValues(alpha: 0.30),
+        hoverBorderColor: color,
+        hoverShadowColor: color,
+        borderWidth: 1.5,
+        liftOffset: 3.5,
+        child: Stack(
+          children: [
+            // Subtle geometric corner ring accent (zero illustrations)
+            Positioned(
+              top: -28,
+              right: -28,
+              child: IgnorePointer(
+                child: Container(
+                  width: 96,
+                  height: 96,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: color.withValues(alpha: 0.06),
+                    border: Border.all(color: color.withValues(alpha: 0.14), width: 1.5),
+                  ),
+                ),
+              ),
             ),
-            child: Column(
+            Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                // Crisp top accent hairline
                 Container(
-                  padding: EdgeInsets.all(large ? 14 : 11),
+                  height: 5,
                   decoration: BoxDecoration(
-                    color: color,
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: Icon(icon, color: Colors.white, size: large ? 32 : 24),
-                ),
-                const SizedBox(height: 14),
-                Text(
-                  title,
-                  style: TextStyle(
-                    fontSize: large ? 21 : 17.5,
-                    fontWeight: FontWeight.w900,
-                    color: const Color(0xFF0F172A),
+                    gradient: LinearGradient(
+                      colors: [color, color.withValues(alpha: 0.55)],
+                    ),
                   ),
                 ),
-                const SizedBox(height: 6),
-                Text(
-                  subtitle,
-                  style: TextStyle(
-                    fontSize: large ? 15 : 13.5,
-                    color: MajorFitColors.textSecondary,
-                    height: 1.45,
-                  ),
-                ),
-                const SizedBox(height: 16),
-                Container(
-                  padding: EdgeInsets.symmetric(horizontal: large ? 18 : 14, vertical: large ? 11 : 8),
-                  decoration: BoxDecoration(
-                    color: color,
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
+                Padding(
+                  padding: EdgeInsets.all(large ? 24 : 20),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Flexible(
-                        child: Text(
-                          cta,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: large ? 15 : 13),
+                      Container(
+                        padding: EdgeInsets.all(large ? 14 : 12),
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                            colors: [color, Color.lerp(color, Colors.black, 0.16)!],
+                          ),
+                          borderRadius: BorderRadius.circular(16),
+                          boxShadow: [
+                            BoxShadow(
+                              color: color.withValues(alpha: 0.28),
+                              blurRadius: 10,
+                              offset: const Offset(0, 4),
+                            ),
+                          ],
+                        ),
+                        child: Icon(icon, color: Colors.white, size: large ? 30 : 25),
+                      ),
+                      const SizedBox(height: 16),
+                      Text(
+                        title,
+                        style: TextStyle(
+                          fontSize: large ? 22 : 19,
+                          fontWeight: FontWeight.w900,
+                          color: const Color(0xFF0F172A),
+                          letterSpacing: -0.25,
                         ),
                       ),
-                      const SizedBox(width: 6),
-                      const Icon(Icons.arrow_forward_rounded, color: Colors.white, size: 17),
+                      const SizedBox(height: 7),
+                      Text(
+                        subtitle,
+                        style: TextStyle(
+                          fontSize: large ? 16 : 14.8,
+                          color: const Color(0xFF334155),
+                          height: 1.5,
+                        ),
+                      ),
+                      const SizedBox(height: 18),
+                      Container(
+                        padding: EdgeInsets.symmetric(horizontal: large ? 20 : 16, vertical: large ? 12 : 10),
+                        decoration: BoxDecoration(
+                          color: color,
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Flexible(
+                              child: Text(
+                                cta,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.w800,
+                                  fontSize: large ? 15.8 : 14.2,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 7),
+                            const Icon(Icons.arrow_forward_rounded, color: Colors.white, size: 18),
+                          ],
+                        ),
+                      ),
                     ],
                   ),
                 ),
               ],
             ),
-          ),
+          ],
         ),
       ),
     );

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/theme/majorfit_theme.dart';
 import '../../../core/providers/auth_provider.dart';
 import '../../../core/widgets/common_widgets.dart';
+import '../../../core/widgets/skeleton/skeleton.dart';
 import '../../child/widgets/child_helpers.dart';
 
 class AdminAnalyticsPage extends ConsumerStatefulWidget {
@@ -74,12 +75,23 @@ class _AdminAnalyticsPageState extends ConsumerState<AdminAnalyticsPage> {
             ),
           ),
           const SizedBox(height: 18),
-          if (_loading)
-            const LoadingView(message: 'Menyusun laporan dan analitik dari database...')
-          else if (_error != null)
+          if (_loading && _sdReport == null)
+            const DelayedSkeletonView(
+              tone: SkeletonTone.neutral,
+              semanticLabel: 'Menyusun laporan dan analitik dari database...',
+              minPlaceholderHeight: 420,
+              skeleton: AdminAnalyticsSkeleton(),
+            )
+          else if (_error != null && _sdReport == null)
             ErrorStateView(message: _error!, onRetry: _load)
-          else
-            _buildSdAnalytics(_sdReport ?? const {}),
+          else ...[
+            InlineRefreshBar(isRefreshing: _loading, label: 'Memperbarui laporan analitik...'),
+            AnimatedOpacity(
+              opacity: _loading ? 0.72 : 1.0,
+              duration: const Duration(milliseconds: 160),
+              child: _buildSdAnalytics(_sdReport ?? const {}),
+            ),
+          ],
         ],
       ),
     );
@@ -92,6 +104,7 @@ class _AdminAnalyticsPageState extends ConsumerState<AdminAnalyticsPage> {
     final interest = (data['interest_distribution'] as List?)?.whereType<Map<String, dynamic>>().toList() ?? [];
     final ability = (data['ability_averages'] as List?)?.whereType<Map<String, dynamic>>().toList() ?? [];
     final topCareers = (data['top_favorited_careers'] as List?)?.whereType<Map<String, dynamic>>().toList() ?? [];
+    final topViewedCareers = (data['top_viewed_careers'] as List?)?.whereType<Map<String, dynamic>>().toList() ?? [];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -142,7 +155,9 @@ class _AdminAnalyticsPageState extends ConsumerState<AdminAnalyticsPage> {
                     const SizedBox(height: 5),
                     Text('Asah Kemampuanku (600): ${asInt(kpis['ability_bank_completed'])} sesi tuntas'),
                     const SizedBox(height: 5),
-                    Text('Konten Aktif: ${asInt(kpis['published_guides'])} panduan • ${asInt(kpis['home_activity_templates'])} kegiatan rumah • ${asInt(kpis['kid_visible_careers'])} profesi'),
+                    Text('Konten Aktif: ${asInt(kpis['published_guides'])} panduan • ${asInt(kpis['home_activity_templates'])} kegiatan rumah • ${asInt(kpis['kid_visible_careers'])} profesi (${asInt(kpis['careers_mapped_11_domains'])} terpetakan 11 bidang)'),
+                    const SizedBox(height: 5),
+                    Text('Eksplorasi Profesi Dibuka: ${asInt(kpis['total_career_views'])} kali dilihat'),
                   ],
                 ),
               ),
@@ -161,6 +176,31 @@ class _AdminAnalyticsPageState extends ConsumerState<AdminAnalyticsPage> {
                               subtitle: Text(c['category']?.toString() ?? ''),
                               trailing: StatusBadge.warning('${asInt(c['total_saved'])} favorit'),
                             )).toList(),
+                      ),
+              ),
+            ),
+            SizedBox(
+              width: 340,
+              child: _card(
+                title: 'Profesi Paling Sering Dieksplorasi',
+                child: topViewedCareers.isEmpty
+                    ? const Text('Belum ada riwayat pembukaan detail profesi.', style: TextStyle(color: MajorFitColors.textMuted))
+                    : Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text(
+                            'Menunjukkan profesi yang pernah dilihat/dieksplorasi (bukan jaminan minat tetap).',
+                            style: TextStyle(fontSize: 11.5, color: MajorFitColors.textMuted),
+                          ),
+                          const SizedBox(height: 6),
+                          ...topViewedCareers.map((c) => ListTile(
+                                dense: true,
+                                contentPadding: EdgeInsets.zero,
+                                title: Text(c['title']?.toString() ?? '', style: const TextStyle(fontWeight: FontWeight.w600)),
+                                subtitle: Text('${c['category'] ?? ''} • ${asInt(c['unique_children'])} anak'),
+                                trailing: StatusBadge.info('${asInt(c['total_views'])}x dilihat'),
+                              )),
+                        ],
                       ),
               ),
             ),

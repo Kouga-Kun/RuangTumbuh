@@ -100,62 +100,19 @@ const List<ChildAvatarMeta> kChildAvatars = [
   ),
 ];
 
-const List<ChildThemePalette> kChildThemes = [
-  ChildThemePalette(
-    code: 'sky',
-    label: 'Biru Langit',
-    primary: Color(0xFF0284C7),
-    deep: Color(0xFF0C4A6E),
-    soft: Color(0xFFE0F2FE),
-    border: Color(0xFF7DD3FC),
-    canvas: Color(0xFFF0F9FF),
-  ),
-  ChildThemePalette(
-    code: 'violet',
-    label: 'Ungu Ceria',
-    primary: Color(0xFF7C3AED),
-    deep: Color(0xFF4C1D95),
-    soft: Color(0xFFEDE9FE),
-    border: Color(0xFFC4B5FD),
-    canvas: Color(0xFFFAF5FF),
-  ),
-  ChildThemePalette(
-    code: 'teal',
-    label: 'Tosca Alam',
-    primary: Color(0xFF0D9488),
-    deep: Color(0xFF134E4A),
-    soft: Color(0xFFCCFBF1),
-    border: Color(0xFF5EEAD4),
-    canvas: Color(0xFFF0FDFA),
-  ),
-  ChildThemePalette(
-    code: 'amber',
-    label: 'Kuning Mentari',
-    primary: Color(0xFFD97706),
-    deep: Color(0xFF78350F),
-    soft: Color(0xFFFEF3C7),
-    border: Color(0xFFFCD34D),
-    canvas: Color(0xFFFFFBEB),
-  ),
-  ChildThemePalette(
-    code: 'rose',
-    label: 'Merah Muda',
-    primary: Color(0xFFE11D48),
-    deep: Color(0xFF881337),
-    soft: Color(0xFFFFE4E6),
-    border: Color(0xFFFDA4AF),
-    canvas: Color(0xFFFFF1F2),
-  ),
-  ChildThemePalette(
-    code: 'emerald',
-    label: 'Hijau Segar',
-    primary: Color(0xFF059669),
-    deep: Color(0xFF064E3B),
-    soft: Color(0xFFD1FAE5),
-    border: Color(0xFF6EE7B7),
-    canvas: Color(0xFFECFDF5),
-  ),
-];
+final List<ChildThemePalette> kChildThemes = kChildThemeSpecs
+    .map(
+      (s) => ChildThemePalette(
+        code: s.code,
+        label: s.name,
+        primary: s.primary,
+        deep: s.deep,
+        soft: s.soft,
+        border: s.cardBorder,
+        canvas: s.canvasBase,
+      ),
+    )
+    .toList(growable: false);
 
 ChildAvatarMeta childAvatarMeta(String? code) {
   return kChildAvatars.firstWhere(
@@ -165,9 +122,15 @@ ChildAvatarMeta childAvatarMeta(String? code) {
 }
 
 ChildThemePalette childThemePalette(String? code) {
-  return kChildThemes.firstWhere(
-    (e) => e.code == code,
-    orElse: () => kChildThemes.first,
+  final spec = resolveChildThemeSpec(code);
+  return ChildThemePalette(
+    code: spec.code,
+    label: spec.name,
+    primary: spec.primary,
+    deep: spec.deep,
+    soft: spec.soft,
+    border: spec.cardBorder,
+    canvas: spec.canvasBase,
   );
 }
 
@@ -208,15 +171,31 @@ Color interestCategoryColor(String? code) {
 IconData illustrationIcon(String? key) {
   return switch (key?.toLowerCase()) {
     'nature' || 'leaf' || 'eco' => Icons.eco_rounded,
+    'ocean' || 'sea' || 'water' => Icons.waves_rounded,
+    'pet' || 'animal' || 'vet' => Icons.pets_rounded,
+    'farm' || 'plant' => Icons.agriculture_rounded,
     'art' || 'palette' || 'painter' => Icons.palette_rounded,
+    'camera' || 'photo' => Icons.photo_camera_rounded,
+    'film' || 'video' || 'movie' => Icons.movie_creation_rounded,
     'logic' || 'puzzle' || 'brain' => Icons.extension_rounded,
     'story' || 'book' || 'reader' => Icons.menu_book_rounded,
+    'language' || 'translate' => Icons.translate_rounded,
+    'museum' || 'history' || 'culture' => Icons.museum_rounded,
     'social' || 'people' || 'heart' => Icons.favorite_rounded,
     'maker' || 'build' || 'builder' => Icons.construction_rounded,
     'science' || 'scientist' => Icons.science_rounded,
     'doctor' || 'health' || 'medical' => Icons.medical_services_rounded,
-    'tech' || 'computer' || 'robot' => Icons.smart_toy_rounded,
+    'tech' || 'computer' => Icons.devices_rounded,
+    'code' || 'program' => Icons.code_rounded,
+    'robot' => Icons.smart_toy_rounded,
     'space' || 'astronaut' || 'rocket' => Icons.rocket_launch_rounded,
+    'plane' || 'flight' || 'drone' => Icons.flight_rounded,
+    'train' => Icons.train_rounded,
+    'ship' || 'boat' => Icons.directions_boat_rounded,
+    'cooking' || 'food' || 'chef' => Icons.restaurant_rounded,
+    'safety' || 'shield' || 'police' => Icons.shield_rounded,
+    'fire' => Icons.local_fire_department_rounded,
+    'business' || 'store' => Icons.storefront_rounded,
     'music' => Icons.music_note_rounded,
     'sport' => Icons.sports_soccer_rounded,
     'trophy' || 'medal' || 'badge' => Icons.emoji_events_rounded,
@@ -225,6 +204,80 @@ IconData illustrationIcon(String? key) {
     'teacher' || 'school' => Icons.school_rounded,
     _ => Icons.auto_awesome_rounded,
   };
+}
+
+(Color bg, Color fg) careerCategoryColors(String? category) {
+  return switch (category) {
+    'Kesehatan dan Kedokteran' => (const Color(0xFFFFE4E6), const Color(0xFFE11D48)),
+    'Sains dan Penelitian' => (const Color(0xFFE0F2FE), const Color(0xFF0284C7)),
+    'Teknologi dan Digital' => (const Color(0xFFE0E7FF), const Color(0xFF4338CA)),
+    'Seni dan Kreativitas' => (const Color(0xFFF3E8FF), const Color(0xFF9333EA)),
+    'Pendidikan dan Pengetahuan' => (const Color(0xFFDBEAFE), const Color(0xFF1D4ED8)),
+    'Alam dan Lingkungan' => (const Color(0xFFD1FAE5), const Color(0xFF059669)),
+    'Olahraga' => (const Color(0xFFE0F2FE), const Color(0xFF0369A1)),
+    'Transportasi dan Rekayasa' => (const Color(0xFFFEF3C7), const Color(0xFFB45309)),
+    'Kuliner dan Makanan' => (const Color(0xFFFFEDD5), const Color(0xFFEA580C)),
+    'Pertanian dan Peternakan' => (const Color(0xFFECFCCB), const Color(0xFF4D7C0F)),
+    'Sosial dan Kemanusiaan' => (const Color(0xFFFCE7F3), const Color(0xFFBE185D)),
+    'Keamanan dan Pelayanan Publik' => (const Color(0xFFFEE2E2), const Color(0xFFB91C1C)),
+    'Bisnis dan Kewirausahaan' => (const Color(0xFFF1F5F9), const Color(0xFF334155)),
+    'Budaya dan Bahasa' => (const Color(0xFFCCFBF1), const Color(0xFF0F766E)),
+    _ => (const Color(0xFFFFEDD5), const Color(0xFFEA580C)),
+  };
+}
+
+class CareerIllustrationBadge extends StatelessWidget {
+  final String? illustrationKey;
+  final String? category;
+  final String? imageUrl;
+  final double size;
+
+  const CareerIllustrationBadge({
+    super.key,
+    required this.illustrationKey,
+    this.category,
+    this.imageUrl,
+    this.size = 48,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final (bg, fg) = careerCategoryColors(category);
+    final fallback = Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(size * 0.28),
+        border: Border.all(color: fg.withValues(alpha: 0.22)),
+      ),
+      child: Icon(illustrationIcon(illustrationKey), color: fg, size: size * 0.56),
+    );
+
+    if (imageUrl != null && imageUrl!.trim().isNotEmpty) {
+      return ClipRRect(
+        borderRadius: BorderRadius.circular(size * 0.28),
+        child: Image.network(
+          imageUrl!.trim(),
+          width: size,
+          height: size,
+          fit: BoxFit.cover,
+          errorBuilder: (_, _, _) => fallback,
+        ),
+      );
+    }
+    return fallback;
+  }
+}
+
+Color parseHexColor(String? hex, {Color fallback = const Color(0xFF2563EB)}) {
+  if (hex == null || hex.isEmpty) return fallback;
+  final clean = hex.replaceFirst('#', '').trim();
+  if (clean.length == 6) {
+    final v = int.tryParse('FF$clean', radix: 16);
+    if (v != null) return Color(v);
+  }
+  return fallback;
 }
 
 class ChildAvatarBadge extends StatelessWidget {

@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/theme/majorfit_theme.dart';
 import '../../../core/providers/auth_provider.dart';
 import '../../../core/widgets/common_widgets.dart';
+import '../../../core/widgets/skeleton/skeleton.dart';
 
 class _OptionDraft {
   final int? id;
@@ -502,9 +503,15 @@ class _AdminPersonalityQuestionsPageState extends ConsumerState<AdminPersonality
             ],
           ),
           const SizedBox(height: 16),
-          if (_loading)
-            const LoadingView(message: 'Memuat bank pertanyaan kepribadian...')
-          else if (_error != null)
+          InlineRefreshBar(isRefreshing: _loading && _questions.isNotEmpty, label: 'Memperbarui bank pertanyaan kepribadian...'),
+          if (_loading && _questions.isEmpty)
+            const DelayedSkeletonView(
+              tone: SkeletonTone.neutral,
+              semanticLabel: 'Memuat bank pertanyaan kepribadian...',
+              minPlaceholderHeight: 360,
+              skeleton: SkeletonTable(columns: 7, rows: 7, columnFlexes: [4, 2, 1, 1, 1, 2, 1], showPagination: false),
+            )
+          else if (_error != null && _questions.isEmpty)
             ErrorStateView(message: _error!, onRetry: _load)
           else if (_questions.isEmpty)
             const EmptyStateView(

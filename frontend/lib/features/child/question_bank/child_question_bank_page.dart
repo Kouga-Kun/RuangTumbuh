@@ -7,6 +7,8 @@ import '../../../app/theme/majorfit_theme.dart';
 import '../../../core/providers/auth_provider.dart';
 import '../../../core/utils/speech_helper.dart';
 import '../../../core/widgets/common_widgets.dart';
+import '../../../core/widgets/skeleton/skeleton.dart';
+import '../layout/child_mode_shell.dart';
 import '../widgets/child_helpers.dart';
 
 class ChildQuestionBankPage extends ConsumerStatefulWidget {
@@ -57,6 +59,7 @@ class _ChildQuestionBankPageState extends ConsumerState<ChildQuestionBankPage> {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.childId != widget.childId) {
       SpeechHelper.stop();
+      _overview = null;
       _activeSession = null;
       _viewingResult = null;
       _selectedAnswers = {};
@@ -383,7 +386,17 @@ class _ChildQuestionBankPageState extends ConsumerState<ChildQuestionBankPage> {
   @override
   Widget build(BuildContext context) {
     if (_loading && _overview == null && _activeSession == null && _viewingResult == null) {
-      return const LoadingView(message: 'Menyiapkan Bank Soal Asah Kemampuanku...');
+      return DelayedSkeletonView(
+        tone: SkeletonTone.child,
+        semanticLabel: 'Menyiapkan Bank Soal Asah Kemampuanku...',
+        padding: const EdgeInsets.all(22),
+        skeleton: ChildExplorationOverviewSkeleton(
+          tintColor: _accentColor,
+          cardCount: 4,
+          showSubjectChips: true,
+          isLowerGrade: _isLower,
+        ),
+      );
     }
     if (_error != null && _overview == null && _activeSession == null && _viewingResult == null) {
       return ErrorStateView(message: _error!, onRetry: _loadOverview);
@@ -442,16 +455,18 @@ class _ChildQuestionBankPageState extends ConsumerState<ChildQuestionBankPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // Back link
-              Align(
-                alignment: Alignment.centerLeft,
-                child: TextButton.icon(
-                  onPressed: () => context.go('/child/${widget.childId}/asah-kemampuanku'),
-                  icon: const Icon(Icons.arrow_back_rounded, size: 18),
-                  label: const Text('Kembali ke Asah Kemampuanku'),
+              // Back link (hidden when ChildModeShell already renders the unified back button)
+              if (context.findAncestorWidgetOfExactType<ChildModeShell>() == null) ...[
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton.icon(
+                    onPressed: () => context.go('/child/${widget.childId}/asah-kemampuanku'),
+                    icon: const Icon(Icons.arrow_back_rounded, size: 18),
+                    label: const Text('Kembali ke Asah Kemampuanku'),
+                  ),
                 ),
-              ),
-              const SizedBox(height: 6),
+                const SizedBox(height: 6),
+              ],
 
               // Hero Header
               Container(

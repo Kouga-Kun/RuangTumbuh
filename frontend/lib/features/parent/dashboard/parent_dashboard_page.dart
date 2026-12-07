@@ -5,6 +5,8 @@ import 'package:go_router/go_router.dart';
 import '../../../app/theme/majorfit_theme.dart';
 import '../../../core/providers/auth_provider.dart';
 import '../../../core/widgets/common_widgets.dart';
+import '../../../core/widgets/majorfit_components.dart';
+import '../../../core/widgets/skeleton/skeleton.dart';
 import '../../child/widgets/child_helpers.dart';
 
 class ParentDashboardPage extends ConsumerStatefulWidget {
@@ -58,8 +60,15 @@ class _ParentDashboardPageState extends ConsumerState<ParentDashboardPage> {
 
   @override
   Widget build(BuildContext context) {
-    if (_loading) return const LoadingView(message: 'Memuat ringkasan perkembangan keluarga...');
-    if (_error != null) return ErrorStateView(message: _error!, onRetry: _load);
+    if (_loading && _data == null) {
+      return const DelayedSkeletonView(
+        tone: SkeletonTone.parent,
+        semanticLabel: 'Memuat ringkasan perkembangan keluarga...',
+        padding: EdgeInsets.all(24),
+        skeleton: ParentDashboardSkeleton(),
+      );
+    }
+    if (_error != null && _data == null) return ErrorStateView(message: _error!, onRetry: _load);
     if (_data == null) {
       return const EmptyStateView(
         icon: Icons.family_restroom_rounded,
@@ -83,54 +92,55 @@ class _ParentDashboardPageState extends ConsumerState<ParentDashboardPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // Welcome Hero Card
-            Container(
-              padding: const EdgeInsets.all(24),
-              decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  colors: [MajorFitColors.navy, Color(0xFF1E40AF)],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
-                borderRadius: BorderRadius.circular(18),
-                boxShadow: MajorFitTheme.subtleShadow,
-              ),
+            InlineRefreshBar(isRefreshing: _loading),
+            // Editorial Welcome Hero Banner (geometric arcs, zero illustrations)
+            GeometricHeroBanner(
+              gradientColors: const [ParentPalette.primary, Color(0xFF1D4164), Color(0xFF132D47)],
+              glowColor: const Color(0xFFF59E0B),
+              padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 26),
+              borderRadius: MajorFitRadius.xl,
               child: Wrap(
                 alignment: WrapAlignment.spaceBetween,
                 crossAxisAlignment: WrapCrossAlignment.center,
-                spacing: 16,
-                runSpacing: 16,
+                spacing: 18,
+                runSpacing: 18,
                 children: [
                   ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 640),
+                    constraints: const BoxConstraints(maxWidth: 660),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
                           decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.16),
+                            color: Colors.white.withValues(alpha: 0.14),
                             borderRadius: BorderRadius.circular(20),
+                            border: Border.all(color: Colors.white.withValues(alpha: 0.18)),
                           ),
                           child: const Text(
                             'MajorFit SD • Pendampingan Potensi Anak Kelas 1–6',
-                            style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600),
+                            style: TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600),
                           ),
                         ),
-                        const SizedBox(height: 12),
+                        const SizedBox(height: 14),
                         Text(
                           'Halo, ${parent['name'] ?? 'Orang Tua'}!',
                           style: const TextStyle(
                             color: Colors.white,
-                            fontSize: 26,
+                            fontSize: 29,
                             fontWeight: FontWeight.w800,
-                            letterSpacing: -0.4,
+                            letterSpacing: -0.45,
+                            height: 1.22,
                           ),
                         ),
-                        const SizedBox(height: 6),
-                        const Text(
-                          'Pilih profil anak di bawah untuk memulai Child Mode bersama buah hati, atau pantau perkembangan minat, kemampuan, dan rekomendasi belajar dari rumah.',
-                          style: TextStyle(color: Colors.white70, fontSize: 14, height: 1.5),
+                        const SizedBox(height: 8),
+                        Text(
+                          'Pilih profil anak di bawah untuk memulai Child Mode bersama buah hati, atur tema dunia belajarnya, atau pantau perkembangan minat, kemampuan, dan rekomendasi belajar dari rumah.',
+                          style: TextStyle(
+                            color: Colors.white.withValues(alpha: 0.88),
+                            fontSize: 15.8,
+                            height: 1.58,
+                          ),
                         ),
                       ],
                     ),
@@ -142,8 +152,8 @@ class _ParentDashboardPageState extends ConsumerState<ParentDashboardPage> {
                       ElevatedButton.icon(
                         onPressed: () => context.go('/parent/children'),
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: MajorFitColors.accent,
-                          foregroundColor: MajorFitColors.navyDark,
+                          backgroundColor: const Color(0xFFF59E0B),
+                          foregroundColor: const Color(0xFF0F172A),
                         ),
                         icon: const Icon(Icons.person_add_alt_1_rounded, size: 18),
                         label: const Text('Kelola Profil Anak'),
@@ -152,7 +162,7 @@ class _ParentDashboardPageState extends ConsumerState<ParentDashboardPage> {
                         onPressed: () => context.go('/parent/guides'),
                         style: OutlinedButton.styleFrom(
                           foregroundColor: Colors.white,
-                          side: const BorderSide(color: Colors.white38),
+                          side: const BorderSide(color: Colors.white54),
                         ),
                         icon: const Icon(Icons.menu_book_rounded, size: 18),
                         label: const Text('Panduan Orang Tua'),
@@ -294,6 +304,17 @@ class _ParentDashboardPageState extends ConsumerState<ParentDashboardPage> {
                           onEnterChildMode: () => _openChildMode(asInt(child['id'])),
                           onViewProgress: () => _openChildProgress(asInt(child['id'])),
                           onViewRecommendations: () => _openChildProgress(asInt(child['id']), route: '/parent/recommendations'),
+                          onCustomizeTheme: () async {
+                            final next = await showChildThemeStudioDialog(
+                              context: context,
+                              ref: ref,
+                              childId: asInt(child['id']),
+                              childNickname: child['nickname']?.toString() ?? 'Anak',
+                              gradeLevel: asInt(child['grade_level'], 3),
+                              currentThemeCode: child['theme_color']?.toString(),
+                            );
+                            if (next != null && mounted) _load();
+                          },
                         ),
                       );
                     }).toList(),
@@ -325,14 +346,16 @@ class _ParentDashboardPageState extends ConsumerState<ParentDashboardPage> {
 
   Widget _buildRecentActivitiesCard(List<Map<String, dynamic>> logs) {
     return Container(
-      padding: const EdgeInsets.all(20),
+      width: double.infinity,
+      padding: const EdgeInsets.all(22),
       decoration: BoxDecoration(
-        color: MajorFitColors.surface,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: MajorFitColors.border),
+        color: ParentPalette.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: ParentPalette.border),
+        boxShadow: MajorFitElevation.cardWarm,
       ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           SectionHeader(
             title: 'Aktivitas Keluarga Terbaru',
@@ -475,158 +498,200 @@ class _ChildOverviewCard extends StatelessWidget {
   final VoidCallback onEnterChildMode;
   final VoidCallback onViewProgress;
   final VoidCallback onViewRecommendations;
+  final VoidCallback onCustomizeTheme;
 
   const _ChildOverviewCard({
     required this.child,
     required this.onEnterChildMode,
     required this.onViewProgress,
     required this.onViewRecommendations,
+    required this.onCustomizeTheme,
   });
 
   @override
   Widget build(BuildContext context) {
-    final palette = childThemePalette(child['theme_color']?.toString());
+    final spec = resolveChildThemeSpec(child['theme_color']?.toString());
     final latestInterest = child['latest_interest'] as Map<String, dynamic>?;
     final latestAbility = child['latest_ability'] as Map<String, dynamic>?;
     final domCats = (latestInterest?['dominant_categories'] as List?)?.whereType<Map<String, dynamic>>().toList() ?? [];
 
-    return Container(
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: MajorFitColors.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: palette.border),
-        boxShadow: MajorFitTheme.subtleShadow,
-      ),
+    return InteractiveHoverCard(
+      borderRadius: MajorFitRadius.lg,
+      backgroundColor: ParentPalette.surface,
+      borderColor: ParentPalette.border,
+      hoverBorderColor: spec.borderStrong,
+      hoverShadowColor: spec.primary,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              ChildAvatarBadge(avatarCode: child['avatar_code']?.toString(), size: 52),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      child['nickname']?.toString() ?? 'Anak',
-                      style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: MajorFitColors.textPrimary),
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    Text(
-                      'Kelas ${child['grade_level']} SD • ${shortGradeBandLabel(child['grade_band']?.toString())}',
-                      style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: palette.primary),
-                    ),
-                    if ((child['school_name']?.toString() ?? '').isNotEmpty)
-                      Text(
-                        child['school_name'].toString(),
-                        style: const TextStyle(fontSize: 11.5, color: MajorFitColors.textMuted),
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                  ],
-                ),
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                decoration: BoxDecoration(
-                  color: MajorFitColors.accentSoft,
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(Icons.star_rounded, color: MajorFitColors.accentDark, size: 16),
-                    const SizedBox(width: 4),
-                    Text(
-                      '${asInt(child['total_stars'])}',
-                      style: const TextStyle(fontWeight: FontWeight.w800, color: MajorFitColors.amberDeep, fontSize: 13),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 14),
-          Wrap(
-            spacing: 8,
-            runSpacing: 6,
-            children: [
-              StatusBadge.neutral('${asInt(child['activities_completed'])} Aktivitas'),
-              StatusBadge.info('${asInt(child['achievements_count'])} Lencana'),
-              StatusBadge.warning('${asInt(child['favorite_careers_count'])} Cita-Cita'),
-            ],
-          ),
-          const SizedBox(height: 14),
+          // Subtle theme world accent bar (zero illustration)
           Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(12),
+            height: 7,
             decoration: BoxDecoration(
-              color: palette.canvas,
-              borderRadius: BorderRadius.circular(12),
+              gradient: LinearGradient(
+                colors: spec.isDarkCanvas ? spec.heroGradient : [spec.primary, spec.secondary],
+              ),
             ),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(20),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                if (domCats.isNotEmpty) ...[
-                  const Text('Minat Menonjol:', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: MajorFitColors.textSecondary)),
-                  const SizedBox(height: 6),
-                  Wrap(
-                    spacing: 6,
-                    runSpacing: 6,
-                    children: domCats.take(2).map((d) {
-                      final color = interestCategoryColor(d['code']?.toString());
-                      return StatusBadge(
-                        label: d['name']?.toString() ?? '',
-                        color: color,
-                      );
-                    }).toList(),
+                Row(
+                  children: [
+                    ChildAvatarBadge(avatarCode: child['avatar_code']?.toString(), size: 54),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            child['nickname']?.toString() ?? 'Anak',
+                            style: const TextStyle(
+                              fontSize: 19,
+                              fontWeight: FontWeight.w800,
+                              color: ParentPalette.textPrimary,
+                            ),
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            'Kelas ${child['grade_level']} SD • ${shortGradeBandLabel(child['grade_band']?.toString())}',
+                            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: spec.primary),
+                          ),
+                          if ((child['school_name']?.toString() ?? '').isNotEmpty)
+                            Text(
+                              child['school_name'].toString(),
+                              style: const TextStyle(fontSize: 13.5, color: ParentPalette.textMuted),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                        ],
+                      ),
+                    ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
+                      decoration: BoxDecoration(
+                        color: ParentPalette.accentSoft,
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(color: ParentPalette.accentBorder),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(Icons.star_rounded, color: ParentPalette.accentWarm, size: 17),
+                          const SizedBox(width: 4),
+                          Text(
+                            '${asInt(child['total_stars'])}',
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w800,
+                              color: ParentPalette.accent,
+                              fontSize: 14,
+                              fontFeatures: [FontFeature.tabularFigures()],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 14),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 6,
+                  children: [
+                    StatusBadge.neutral('${asInt(child['activities_completed'])} Aktivitas'),
+                    StatusBadge.info('${asInt(child['achievements_count'])} Lencana'),
+                    StatusBadge.warning('${asInt(child['favorite_careers_count'])} Cita-Cita'),
+                    StatusBadge(
+                      label: spec.name,
+                      color: spec.primary,
+                      icon: spec.icon,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 14),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    color: spec.soft.withValues(alpha: 0.45),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: spec.cardBorder.withValues(alpha: 0.7)),
                   ),
-                ] else
-                  const Text(
-                    'Belum menyelesaikan eksplorasi Kenali Diriku.',
-                    style: TextStyle(fontSize: 12, color: MajorFitColors.textMuted),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      if (domCats.isNotEmpty) ...[
+                        const Text(
+                          'Minat Menonjol:',
+                          style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: ParentPalette.textSecondary),
+                        ),
+                        const SizedBox(height: 7),
+                        Wrap(
+                          spacing: 6,
+                          runSpacing: 6,
+                          children: domCats.take(2).map((d) {
+                            final color = interestCategoryColor(d['code']?.toString());
+                            return StatusBadge(
+                              label: d['name']?.toString() ?? '',
+                              color: color,
+                            );
+                          }).toList(),
+                        ),
+                      ] else
+                        const Text(
+                          'Belum menyelesaikan eksplorasi Kenali Diriku.',
+                          style: TextStyle(fontSize: 14, color: ParentPalette.textMuted),
+                        ),
+                      const SizedBox(height: 8),
+                      if (latestAbility != null)
+                        Text(
+                          'Asah Kemampuanku terbaru: ${asDouble(latestAbility['overall_score']).toStringAsFixed(0)}%',
+                          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: ParentPalette.primary),
+                        )
+                      else
+                        const Text(
+                          'Belum mencoba tantangan Asah Kemampuanku.',
+                          style: TextStyle(fontSize: 14, color: ParentPalette.textMuted),
+                        ),
+                    ],
                   ),
-                const SizedBox(height: 8),
-                if (latestAbility != null)
-                  Text(
-                    'Asah Kemampuanku terbaru: ${asDouble(latestAbility['overall_score']).toStringAsFixed(0)}%',
-                    style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: MajorFitColors.navy),
-                  )
-                else
-                  const Text(
-                    'Belum mencoba tantangan Asah Kemampuanku.',
-                    style: TextStyle(fontSize: 12, color: MajorFitColors.textMuted),
+                ),
+                const SizedBox(height: 16),
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton.icon(
+                    onPressed: onEnterChildMode,
+                    style: FilledButton.styleFrom(backgroundColor: spec.primary),
+                    icon: const Icon(Icons.rocket_launch_rounded, size: 18),
+                    label: Text('Masuk Child Mode (${child['nickname']})'),
                   ),
+                ),
+                const SizedBox(height: 10),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    OutlinedButton.icon(
+                      onPressed: onViewProgress,
+                      icon: const Icon(Icons.insights_rounded, size: 16),
+                      label: const Text('Perkembangan'),
+                    ),
+                    OutlinedButton.icon(
+                      onPressed: onCustomizeTheme,
+                      icon: const Icon(Icons.palette_outlined, size: 16),
+                      label: const Text('Tema'),
+                    ),
+                    TextButton.icon(
+                      onPressed: onViewRecommendations,
+                      icon: const Icon(Icons.lightbulb_outline_rounded, size: 16),
+                      label: const Text('Pendampingan'),
+                    ),
+                  ],
+                ),
               ],
             ),
-          ),
-          const SizedBox(height: 14),
-          SizedBox(
-            width: double.infinity,
-            child: FilledButton.icon(
-              onPressed: onEnterChildMode,
-              style: FilledButton.styleFrom(backgroundColor: palette.primary),
-              icon: const Icon(Icons.rocket_launch_rounded, size: 18),
-              label: Text('Masuk Child Mode (${child['nickname']})'),
-            ),
-          ),
-          const SizedBox(height: 8),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              OutlinedButton.icon(
-                onPressed: onViewProgress,
-                icon: const Icon(Icons.insights_rounded, size: 16),
-                label: const Text('Perkembangan'),
-              ),
-              TextButton.icon(
-                onPressed: onViewRecommendations,
-                icon: const Icon(Icons.lightbulb_outline_rounded, size: 16),
-                label: const Text('Pendampingan'),
-              ),
-            ],
           ),
         ],
       ),

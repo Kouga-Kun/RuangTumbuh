@@ -9,6 +9,7 @@ use App\Models\Career;
 use App\Models\ChildActivityAttempt;
 use App\Models\ChildActivityResult;
 use App\Models\ChildActivityResultDetail;
+use App\Models\ChildCareerExploration;
 use App\Models\ChildProfile;
 use App\Models\HomeActivityTemplate;
 use App\Models\InterestExplorationQuestion;
@@ -124,6 +125,35 @@ class SdAnalyticsService
             ->when($since, fn ($q) => $q->where('completed_at', '>=', $since))
             ->count();
 
+        $topViewedCareers = DB::table('child_career_explorations')
+            ->join('careers', 'careers.id', '=', 'child_career_explorations.career_id')
+            ->select(
+                'careers.id',
+                DB::raw('COALESCE(careers.kid_friendly_title, careers.title) as title'),
+                'careers.category',
+                DB::raw('SUM(child_career_explorations.view_count) as total_views'),
+                DB::raw('COUNT(DISTINCT child_career_explorations.child_profile_id) as unique_children')
+            )
+            ->groupBy('careers.id', 'careers.kid_friendly_title', 'careers.title', 'careers.category')
+            ->orderByDesc('total_views')
+            ->limit(8)
+            ->get();
+
+        $topExploredCategories = DB::table('child_career_explorations')
+            ->join('careers', 'careers.id', '=', 'child_career_explorations.career_id')
+            ->select(
+                'careers.category',
+                DB::raw('SUM(child_career_explorations.view_count) as total_views'),
+                DB::raw('COUNT(DISTINCT careers.id) as unique_careers')
+            )
+            ->groupBy('careers.category')
+            ->orderByDesc('total_views')
+            ->limit(8)
+            ->get();
+
+        $totalCareerViews = (int) ChildCareerExploration::sum('view_count');
+        $careersMapped11 = Career::where('is_active', true)->whereHas('interestExplorationDomains')->count();
+
         return [
             'period' => $period,
             'kpis' => [
@@ -144,6 +174,8 @@ class SdAnalyticsService
                 'ability_bank_active_questions' => AbilityBankQuestion::where('status', AbilityBankQuestion::STATUS_ACTIVE)->count(),
                 'home_activity_templates' => HomeActivityTemplate::where('is_active', true)->count(),
                 'kid_visible_careers' => Career::where('is_active', true)->where('is_kid_visible', true)->count(),
+                'careers_mapped_11_domains' => $careersMapped11,
+                'total_career_views' => $totalCareerViews,
                 'completion_rate' => $completionRate,
                 'published_guides' => ParentGuide::where('is_published', true)->count(),
             ],
@@ -152,6 +184,8 @@ class SdAnalyticsService
             'interest_distribution' => $interestDistribution,
             'ability_averages' => $abilityAverages,
             'top_favorited_careers' => $topFavoritedCareers,
+            'top_viewed_careers' => $topViewedCareers,
+            'top_explored_categories' => $topExploredCategories,
             'activity_trend' => $this->getActivityTrend($period),
             'recent_admin_activities' => $recentAdminActivities,
         ];

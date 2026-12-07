@@ -6,6 +6,8 @@ import '../../../app/theme/majorfit_theme.dart';
 import '../../../core/providers/auth_provider.dart';
 import '../../../core/utils/speech_helper.dart';
 import '../../../core/widgets/common_widgets.dart';
+import '../../../core/widgets/skeleton/skeleton.dart';
+import '../layout/child_mode_shell.dart';
 import '../widgets/child_helpers.dart';
 
 class ChildInterestExplorationPage extends ConsumerStatefulWidget {
@@ -46,6 +48,7 @@ class _ChildInterestExplorationPageState extends ConsumerState<ChildInterestExpl
     super.didUpdateWidget(oldWidget);
     if (oldWidget.childId != widget.childId) {
       SpeechHelper.stop();
+      _overview = null;
       _activeSession = null;
       _viewingResult = null;
       _selectedResponses = {};
@@ -302,7 +305,16 @@ class _ChildInterestExplorationPageState extends ConsumerState<ChildInterestExpl
   @override
   Widget build(BuildContext context) {
     if (_loading && _overview == null && _activeSession == null && _viewingResult == null) {
-      return const LoadingView(message: 'Menyiapkan eksplorasi Kenali Minatku...');
+      return DelayedSkeletonView(
+        tone: SkeletonTone.child,
+        semanticLabel: 'Menyiapkan eksplorasi Kenali Minatku...',
+        padding: const EdgeInsets.all(22),
+        skeleton: ChildExplorationOverviewSkeleton(
+          tintColor: _accentColor,
+          cardCount: 4,
+          isLowerGrade: _isLower,
+        ),
+      );
     }
     if (_error != null && _overview == null && _activeSession == null && _viewingResult == null) {
       return ErrorStateView(message: _error!, onRetry: _loadOverview);
@@ -347,15 +359,17 @@ class _ChildInterestExplorationPageState extends ConsumerState<ChildInterestExpl
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Align(
-                alignment: Alignment.centerLeft,
-                child: TextButton.icon(
-                  onPressed: () => context.go('/child/${widget.childId}/kenali-diriku'),
-                  icon: const Icon(Icons.arrow_back_rounded, size: 18),
-                  label: const Text('Kembali ke Kenali Diriku'),
+              if (context.findAncestorWidgetOfExactType<ChildModeShell>() == null) ...[
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton.icon(
+                    onPressed: () => context.go('/child/${widget.childId}/kenali-diriku'),
+                    icon: const Icon(Icons.arrow_back_rounded, size: 18),
+                    label: const Text('Kembali ke Kenali Diriku'),
+                  ),
                 ),
-              ),
-              const SizedBox(height: 6),
+                const SizedBox(height: 6),
+              ],
 
               // Cheerful Hero Banner
               Container(

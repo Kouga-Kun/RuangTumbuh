@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/theme/majorfit_theme.dart';
 import '../../../core/providers/auth_provider.dart';
 import '../../../core/widgets/common_widgets.dart';
+import '../../../core/widgets/skeleton/skeleton.dart';
 import '../../child/widgets/child_helpers.dart';
 
 class AdminParentGuidesPage extends ConsumerStatefulWidget {
@@ -230,9 +231,15 @@ class _AdminParentGuidesPageState extends ConsumerState<AdminParentGuidesPage> {
             ],
           ),
           const SizedBox(height: 16),
-          if (_loading)
-            const LoadingView(message: 'Memuat daftar panduan orang tua...')
-          else if (_error != null)
+          InlineRefreshBar(isRefreshing: _loading && _guides.isNotEmpty, label: 'Memperbarui daftar panduan...'),
+          if (_loading && _guides.isEmpty)
+            const DelayedSkeletonView(
+              tone: SkeletonTone.neutral,
+              semanticLabel: 'Memuat daftar panduan orang tua...',
+              minPlaceholderHeight: 340,
+              skeleton: SkeletonTable(columns: 5, rows: 6, columnFlexes: [3, 2, 2, 2, 1], showPagination: false),
+            )
+          else if (_error != null && _guides.isEmpty)
             ErrorStateView(message: _error!, onRetry: _load)
           else if (_guides.isEmpty)
             const EmptyStateView(icon: Icons.menu_book_outlined, title: 'Belum Ada Panduan', description: 'Tambahkan panduan pendampingan baru.')

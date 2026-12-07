@@ -10,6 +10,7 @@ use App\Models\ChildProgressReport;
 use App\Models\ParentGuide;
 use App\Models\ParentRecommendation;
 use App\Models\SdActivity;
+use App\Services\CareerRecommendationService;
 use App\Services\ChildProgressReportService;
 use App\Services\ParentRecommendationService;
 use Illuminate\Http\JsonResponse;
@@ -21,6 +22,7 @@ class ParentDashboardController extends Controller
     public function __construct(
         private readonly ParentRecommendationService $recommendations,
         private readonly ChildProgressReportService $reports,
+        private readonly CareerRecommendationService $careerRecommendations,
     ) {
     }
 
@@ -192,6 +194,23 @@ class ParentDashboardController extends Controller
                 'activity_logs' => $logs,
                 'achievements' => $achievements,
                 'favorite_careers' => $favoriteCareers,
+                'career_exploration_stats' => $this->careerRecommendations->getExplorationSummary($child),
+            ],
+        ]);
+    }
+
+    public function careerExplorations(Request $request, ChildProfile $child): JsonResponse
+    {
+        Gate::authorize('view', $child);
+
+        $limit = max(3, min(12, (int) $request->query('limit', 6)));
+
+        return response()->json([
+            'success' => true,
+            'data' => [
+                'child' => $child->only(['id', 'nickname', 'grade_level', 'grade_band']),
+                'summary' => $this->careerRecommendations->getExplorationSummary($child),
+                'recommendations' => $this->careerRecommendations->recommendForChild($child, $limit),
             ],
         ]);
     }

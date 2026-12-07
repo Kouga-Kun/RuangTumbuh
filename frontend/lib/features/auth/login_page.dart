@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../app/theme/majorfit_theme.dart';
 import '../../core/providers/auth_provider.dart';
 import '../../core/widgets/common_widgets.dart';
+import '../../core/widgets/majorfit_components.dart';
 
 class LoginPage extends ConsumerStatefulWidget {
   const LoginPage({super.key});
@@ -56,8 +57,12 @@ class _LoginPageState extends ConsumerState<LoginPage> {
           if (isWide)
             Expanded(
               flex: 5,
-              child: Container(
-                color: MajorFitColors.navy,
+              child: GeometricHeroBanner(
+                borderRadius: 0,
+                border: Border.all(color: Colors.transparent, width: 0),
+                gradientColors: const [ParentPalette.primary, Color(0xFF1A3F64), Color(0xFF0D2137)],
+                glowColor: const Color(0xFFF59E0B),
+                boxShadow: MajorFitElevation.none,
                 padding: const EdgeInsets.symmetric(horizontal: 56, vertical: 44),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,

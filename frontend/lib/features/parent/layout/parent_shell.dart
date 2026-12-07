@@ -126,162 +126,198 @@ class ParentShell extends ConsumerWidget {
       },
     );
 
-    return Scaffold(
-      backgroundColor: MajorFitColors.dashboardCanvas,
-      drawer: isDesktop ? null : Drawer(width: 280, child: sidebar),
-      body: Row(
-        children: [
-          if (isDesktop) SizedBox(width: 268, child: sidebar),
-          Expanded(
-            child: Column(
-              children: [
-                Container(
-                  height: 70,
-                  padding: EdgeInsets.symmetric(horizontal: isDesktop ? 28 : 16),
-                  decoration: const BoxDecoration(
-                    color: MajorFitColors.surface,
-                    border: Border(bottom: BorderSide(color: MajorFitColors.border)),
-                  ),
-                  child: Row(
-                    children: [
-                      if (!isDesktop) ...[
-                        Builder(
-                          builder: (ctx) => IconButton(
-                            onPressed: () => Scaffold.of(ctx).openDrawer(),
-                            icon: const Icon(Icons.menu_rounded, color: MajorFitColors.navy),
-                            tooltip: 'Buka Menu Orang Tua',
-                          ),
-                        ),
-                        const SizedBox(width: 6),
-                      ],
-                      Expanded(
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              _currentPageTitle(),
-                              style: const TextStyle(
-                                fontSize: 18,
-                                fontWeight: FontWeight.w700,
-                                color: MajorFitColors.textPrimary,
-                              ),
-                              overflow: TextOverflow.ellipsis,
+    return Theme(
+      data: MajorFitTheme.buildParent(),
+      child: Scaffold(
+        backgroundColor: ParentPalette.canvas,
+        drawer: isDesktop ? null : Drawer(width: 288, child: sidebar),
+        body: Row(
+          children: [
+            if (isDesktop) SizedBox(width: 276, child: sidebar),
+            Expanded(
+              child: Column(
+                children: [
+                  Container(
+                    height: 74,
+                    padding: EdgeInsets.symmetric(horizontal: isDesktop ? 28 : 16),
+                    decoration: const BoxDecoration(
+                      color: ParentPalette.surface,
+                      border: Border(bottom: BorderSide(color: ParentPalette.border)),
+                    ),
+                    child: Row(
+                      children: [
+                        if (!isDesktop) ...[
+                          Builder(
+                            builder: (ctx) => IconButton(
+                              onPressed: () => Scaffold.of(ctx).openDrawer(),
+                              icon: const Icon(Icons.menu_rounded, color: ParentPalette.primary),
+                              tooltip: 'Buka Menu Orang Tua',
                             ),
-                            if (user != null)
+                          ),
+                          const SizedBox(width: 6),
+                        ],
+                        Expanded(
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
                               Text(
-                                'Akun Orang Tua • ${children.length} Profil Anak Terdaftar',
-                                style: const TextStyle(fontSize: 12, color: MajorFitColors.textMuted),
+                                _currentPageTitle(),
+                                style: const TextStyle(
+                                  fontSize: 19.5,
+                                  fontWeight: FontWeight.w800,
+                                  color: ParentPalette.textPrimary,
+                                  letterSpacing: -0.25,
+                                ),
                                 overflow: TextOverflow.ellipsis,
                               ),
-                          ],
+                              if (user != null)
+                                Text(
+                                  'Akun Orang Tua • ${children.length} Profil Anak Terdaftar',
+                                  style: const TextStyle(
+                                    fontSize: 13.5,
+                                    fontWeight: FontWeight.w500,
+                                    color: ParentPalette.textMuted,
+                                  ),
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                            ],
+                          ),
                         ),
-                      ),
-                      const SizedBox(width: 10),
-                      if (children.isNotEmpty)
-                        PopupMenuButton<ChildProfileModel>(
-                          tooltip: 'Masuk Child Mode',
-                          offset: const Offset(0, 48),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                          onSelected: (c) => _enterChildMode(context, ref, c),
-                          itemBuilder: (_) => children
-                              .map(
-                                (c) => PopupMenuItem<ChildProfileModel>(
-                                  value: c,
-                                  child: Row(
-                                    children: [
-                                      ChildAvatarBadge(avatarCode: c.avatarCode, size: 32),
-                                      const SizedBox(width: 10),
-                                      Expanded(
-                                        child: Column(
-                                          crossAxisAlignment: CrossAxisAlignment.start,
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: [
-                                            Text(c.nickname, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5)),
-                                            Text('Kelas ${c.gradeLevel} SD • ${c.totalStars} bintang',
-                                                style: const TextStyle(fontSize: 11.5, color: MajorFitColors.textMuted)),
-                                          ],
-                                        ),
+                        const SizedBox(width: 10),
+                        if (children.isNotEmpty)
+                          PopupMenuButton<ChildProfileModel>(
+                            tooltip: 'Masuk Child Mode',
+                            offset: const Offset(0, 50),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(14),
+                              side: const BorderSide(color: ParentPalette.border),
+                            ),
+                            onSelected: (c) => _enterChildMode(context, ref, c),
+                            itemBuilder: (_) => children
+                                .map(
+                                  (c) {
+                                    final spec = resolveChildThemeSpec(c.themeColor);
+                                    return PopupMenuItem<ChildProfileModel>(
+                                      value: c,
+                                      child: Row(
+                                        children: [
+                                          ChildAvatarBadge(avatarCode: c.avatarCode, size: 34),
+                                          const SizedBox(width: 10),
+                                          Expanded(
+                                            child: Column(
+                                              crossAxisAlignment: CrossAxisAlignment.start,
+                                              mainAxisSize: MainAxisSize.min,
+                                              children: [
+                                                Text(
+                                                  c.nickname,
+                                                  style: const TextStyle(
+                                                    fontWeight: FontWeight.w700,
+                                                    fontSize: 14.5,
+                                                    color: ParentPalette.textPrimary,
+                                                  ),
+                                                ),
+                                                Text(
+                                                  'Kelas ${c.gradeLevel} SD • ${spec.name}',
+                                                  style: const TextStyle(
+                                                    fontSize: 12.5,
+                                                    color: ParentPalette.textMuted,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                          Container(
+                                            width: 10,
+                                            height: 10,
+                                            margin: const EdgeInsets.only(right: 6),
+                                            decoration: BoxDecoration(
+                                              color: spec.primary,
+                                              shape: BoxShape.circle,
+                                            ),
+                                          ),
+                                          Icon(Icons.play_arrow_rounded, color: spec.primary),
+                                        ],
                                       ),
-                                      const Icon(Icons.play_arrow_rounded, color: MajorFitColors.blue),
-                                    ],
-                                  ),
-                                ),
-                              )
-                              .toList(),
-                          child: Container(
-                            padding: EdgeInsets.symmetric(horizontal: width >= 640 ? 14 : 10, vertical: 9),
-                            decoration: BoxDecoration(
-                              gradient: const LinearGradient(colors: [Color(0xFF2563EB), Color(0xFF0284C7)]),
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                const Icon(Icons.rocket_launch_rounded, color: Colors.white, size: 17),
-                                if (width >= 640) ...[
-                                  const SizedBox(width: 8),
-                                  const Text(
-                                    'Masuk Child Mode',
-                                    style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 13),
-                                  ),
-                                  const SizedBox(width: 2),
-                                  const Icon(Icons.arrow_drop_down_rounded, color: Colors.white, size: 20),
+                                    );
+                                  },
+                                )
+                                .toList(),
+                            child: Container(
+                              padding: EdgeInsets.symmetric(horizontal: width >= 640 ? 16 : 12, vertical: 10),
+                              decoration: BoxDecoration(
+                                color: ParentPalette.primary,
+                                borderRadius: BorderRadius.circular(11),
+                                boxShadow: MajorFitElevation.hairline,
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  const Icon(Icons.rocket_launch_rounded, color: Color(0xFFFBBF24), size: 18),
+                                  if (width >= 640) ...[
+                                    const SizedBox(width: 8),
+                                    const Text(
+                                      'Masuk Child Mode',
+                                      style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 14),
+                                    ),
+                                    const SizedBox(width: 2),
+                                    const Icon(Icons.arrow_drop_down_rounded, color: Colors.white, size: 20),
+                                  ],
                                 ],
-                              ],
+                              ),
                             ),
                           ),
-                        ),
-                      const SizedBox(width: 10),
-                      if (user != null)
-                        InkWell(
-                          onTap: () => context.go('/parent/settings'),
-                          borderRadius: BorderRadius.circular(24),
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                            decoration: BoxDecoration(
-                              color: MajorFitColors.blueLight,
-                              borderRadius: BorderRadius.circular(24),
-                              border: Border.all(color: MajorFitColors.blueSoft),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                CircleAvatar(
-                                  radius: 14,
-                                  backgroundColor: MajorFitColors.navy,
-                                  child: Text(
-                                    user.initials,
-                                    style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w700),
+                        const SizedBox(width: 10),
+                        if (user != null)
+                          InkWell(
+                            onTap: () => context.go('/parent/settings'),
+                            borderRadius: BorderRadius.circular(24),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
+                              decoration: BoxDecoration(
+                                color: ParentPalette.surfaceWarm,
+                                borderRadius: BorderRadius.circular(24),
+                                border: Border.all(color: ParentPalette.border),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  CircleAvatar(
+                                    radius: 15,
+                                    backgroundColor: ParentPalette.primary,
+                                    child: Text(
+                                      user.initials,
+                                      style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.w700),
+                                    ),
                                   ),
-                                ),
-                                if (width >= 760) ...[
-                                  const SizedBox(width: 8),
-                                  Text(
-                                    user.name,
-                                    style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: MajorFitColors.navy),
-                                  ),
+                                  if (width >= 760) ...[
+                                    const SizedBox(width: 8),
+                                    Text(
+                                      user.name,
+                                      style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: ParentPalette.primary),
+                                    ),
+                                  ],
                                 ],
-                              ],
+                              ),
                             ),
                           ),
-                        ),
-                    ],
-                  ),
-                ),
-                Expanded(
-                  child: Align(
-                    alignment: Alignment.topCenter,
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 1320),
-                      child: child,
+                      ],
                     ),
                   ),
-                ),
-              ],
+                  Expanded(
+                    child: Align(
+                      alignment: Alignment.topCenter,
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: MajorFitSpacing.maxContentParent),
+                        child: child,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -304,80 +340,42 @@ class _ParentSidebar extends ConsumerWidget {
 
     return Container(
       decoration: const BoxDecoration(
-        color: MajorFitColors.surface,
-        border: Border(right: BorderSide(color: MajorFitColors.border)),
+        color: ParentPalette.sidebarBg,
+        border: Border(right: BorderSide(color: ParentPalette.border)),
       ),
       child: Column(
         children: [
           Container(
-            height: 70,
+            height: 74,
             padding: const EdgeInsets.symmetric(horizontal: 20),
             alignment: Alignment.centerLeft,
             decoration: const BoxDecoration(
-              border: Border(bottom: BorderSide(color: MajorFitColors.border)),
+              border: Border(bottom: BorderSide(color: ParentPalette.border)),
             ),
             child: const MajorFitLogo(badgeText: 'ORANG TUA'),
           ),
           Expanded(
-            child: ListView.separated(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
-              itemCount: kParentNavItems.length,
-              separatorBuilder: (_, _) => const SizedBox(height: 3),
-              itemBuilder: (context, index) {
-                final item = kParentNavItems[index];
-                final isSelected = currentLocation == item.route || currentLocation.startsWith('${item.route}/');
-
-                return Material(
-                  color: isSelected ? MajorFitColors.blueLight : Colors.transparent,
-                  borderRadius: BorderRadius.circular(10),
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(10),
-                    onTap: () => onNavigate(item.route),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                      child: Row(
-                        children: [
-                          Icon(
-                            isSelected ? item.activeIcon : item.icon,
-                            size: 20,
-                            color: isSelected ? MajorFitColors.blue : MajorFitColors.textSecondary,
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Text(
-                              item.label,
-                              style: TextStyle(
-                                fontSize: 13.5,
-                                fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                                color: isSelected ? MajorFitColors.navy : MajorFitColors.textSecondary,
-                              ),
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                          if (isSelected)
-                            Container(
-                              width: 6,
-                              height: 6,
-                              decoration: const BoxDecoration(
-                                color: MajorFitColors.blue,
-                                shape: BoxShape.circle,
-                              ),
-                            ),
-                        ],
-                      ),
-                    ),
-                  ),
-                );
-              },
+            child: ListView(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
+              children: [
+                _groupLabel('UTAMA'),
+                ...kParentNavItems.take(2).map((item) => _navTile(context, item)),
+                const SizedBox(height: 12),
+                _groupLabel('PERKEMBANGAN ANAK'),
+                ...kParentNavItems.skip(2).take(4).map((item) => _navTile(context, item)),
+                const SizedBox(height: 12),
+                _groupLabel('PENDAMPINGAN & AKUN'),
+                ...kParentNavItems.skip(6).map((item) => _navTile(context, item)),
+              ],
             ),
           ),
           Container(
-            margin: const EdgeInsets.all(12),
-            padding: const EdgeInsets.all(12),
+            margin: const EdgeInsets.all(14),
+            padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              color: MajorFitColors.background,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: MajorFitColors.border),
+              color: ParentPalette.surfaceWarm,
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: ParentPalette.border),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -386,11 +384,11 @@ class _ParentSidebar extends ConsumerWidget {
                   Row(
                     children: [
                       CircleAvatar(
-                        radius: 18,
-                        backgroundColor: MajorFitColors.navy,
+                        radius: 19,
+                        backgroundColor: ParentPalette.primary,
                         child: Text(
                           user.initials,
-                          style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700),
+                          style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w700),
                         ),
                       ),
                       const SizedBox(width: 10),
@@ -400,12 +398,12 @@ class _ParentSidebar extends ConsumerWidget {
                           children: [
                             Text(
                               user.name,
-                              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
+                              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14, color: ParentPalette.textPrimary),
                               overflow: TextOverflow.ellipsis,
                             ),
                             Text(
                               user.email,
-                              style: const TextStyle(fontSize: 11, color: MajorFitColors.textMuted),
+                              style: const TextStyle(fontSize: 12, color: ParentPalette.textMuted),
                               overflow: TextOverflow.ellipsis,
                             ),
                           ],
@@ -413,21 +411,87 @@ class _ParentSidebar extends ConsumerWidget {
                       ),
                     ],
                   ),
-                const SizedBox(height: 10),
+                const SizedBox(height: 12),
                 OutlinedButton.icon(
                   onPressed: onLogout,
                   style: OutlinedButton.styleFrom(
                     foregroundColor: MajorFitColors.error,
-                    side: BorderSide(color: MajorFitColors.error.withValues(alpha: 0.3)),
+                    side: BorderSide(color: MajorFitColors.error.withValues(alpha: 0.35)),
+                    minimumSize: const Size(0, 40),
                     padding: const EdgeInsets.symmetric(vertical: 8),
                   ),
-                  icon: const Icon(Icons.logout_rounded, size: 16),
-                  label: const Text('Keluar', style: TextStyle(fontSize: 12.5)),
+                  icon: const Icon(Icons.logout_rounded, size: 17),
+                  label: const Text('Keluar', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600)),
                 ),
               ],
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _groupLabel(String text) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 4, 12, 6),
+      child: Text(
+        text,
+        style: const TextStyle(
+          fontSize: 11,
+          fontWeight: FontWeight.w700,
+          letterSpacing: 0.85,
+          color: ParentPalette.textMuted,
+        ),
+      ),
+    );
+  }
+
+  Widget _navTile(BuildContext context, ParentNavItem item) {
+    final isSelected = currentLocation == item.route || currentLocation.startsWith('${item.route}/');
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 3),
+      child: Material(
+        color: isSelected ? ParentPalette.sidebarActiveBg : Colors.transparent,
+        borderRadius: BorderRadius.circular(11),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(11),
+          hoverColor: ParentPalette.surfaceWarm,
+          onTap: () => onNavigate(item.route),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+            child: Row(
+              children: [
+                AnimatedContainer(
+                  duration: MajorFitMotion.resolve(context, MajorFitMotion.fast),
+                  width: 3.5,
+                  height: isSelected ? 20 : 0,
+                  margin: EdgeInsets.only(right: isSelected ? 8 : 0),
+                  decoration: BoxDecoration(
+                    color: ParentPalette.primary,
+                    borderRadius: BorderRadius.circular(99),
+                  ),
+                ),
+                Icon(
+                  isSelected ? item.activeIcon : item.icon,
+                  size: 21,
+                  color: isSelected ? ParentPalette.primary : ParentPalette.textMuted,
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    item.label,
+                    style: TextStyle(
+                      fontSize: 14.5,
+                      fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                      color: isSelected ? ParentPalette.primary : ParentPalette.textSecondary,
+                    ),
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }

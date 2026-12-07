@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/theme/majorfit_theme.dart';
 import '../../../core/providers/auth_provider.dart';
 import '../../../core/widgets/common_widgets.dart';
+import '../../../core/widgets/skeleton/skeleton.dart';
 import '../../child/widgets/child_helpers.dart';
 
 class AdminParentsPage extends ConsumerStatefulWidget {
@@ -80,10 +81,32 @@ class _AdminParentsPageState extends ConsumerState<AdminParentsPage> {
   }
 
   Future<void> _openDetail(int id) async {
+    var loaderOpen = true;
+    showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => const AlertDialog(
+        title: SkeletonShimmerScope(
+          semanticLabel: 'Memuat detail akun orang tua...',
+          child: SkeletonBox(width: 220, height: 18, borderRadius: 6),
+        ),
+        content: SizedBox(
+          width: 560,
+          child: DelayedSkeletonView(
+            semanticLabel: 'Memuat detail akun orang tua...',
+            minPlaceholderHeight: 240,
+            skeleton: AdminDetailDialogSkeleton(sections: 3),
+          ),
+        ),
+      ),
+    );
     try {
       final res = await ref.read(apiClientProvider).get('/admin/parents/$id');
+      if (!mounted) return;
+      loaderOpen = false;
+      Navigator.of(context).pop();
       final p = res['data'] as Map<String, dynamic>?;
-      if (p == null || !mounted) return;
+      if (p == null) return;
       final children = (p['child_profiles'] as List?)?.whereType<Map<String, dynamic>>().toList() ?? [];
       final consents = (p['parental_consents'] as List?)?.whereType<Map<String, dynamic>>().toList() ?? [];
       final prof = p['parent_profile'] as Map<String, dynamic>?;
@@ -132,6 +155,7 @@ class _AdminParentsPageState extends ConsumerState<AdminParentsPage> {
         ),
       );
     } catch (e) {
+      if (mounted && loaderOpen) Navigator.of(context).pop();
       if (mounted) showAppSnack(context, e.toString(), isError: true);
     }
   }
@@ -191,9 +215,15 @@ class _AdminParentsPageState extends ConsumerState<AdminParentsPage> {
             ],
           ),
           const SizedBox(height: 16),
-          if (_loading)
-            const LoadingView(message: 'Memuat daftar akun orang tua...')
-          else if (_error != null)
+          InlineRefreshBar(isRefreshing: _loading && _parents.isNotEmpty, label: 'Memperbarui daftar orang tua...'),
+          if (_loading && _parents.isEmpty)
+            const DelayedSkeletonView(
+              tone: SkeletonTone.neutral,
+              semanticLabel: 'Memuat daftar akun orang tua...',
+              minPlaceholderHeight: 340,
+              skeleton: SkeletonTable(columns: 6, rows: 6, columnFlexes: [3, 3, 2, 2, 2, 1]),
+            )
+          else if (_error != null && _parents.isEmpty)
             ErrorStateView(message: _error!, onRetry: _load)
           else if (_parents.isEmpty)
             const EmptyStateView(icon: Icons.family_restroom_outlined, title: 'Belum Ada Akun Orang Tua', description: 'Tidak ada data yang cocok dengan filter.')
