@@ -8,6 +8,38 @@ final apiClientProvider = Provider<ApiClient>((ref) {
   return ApiClient();
 });
 
+final selectedChildIdProvider = StateProvider<int?>((ref) => null);
+final childModeLockedProvider = StateProvider<bool>((ref) => false);
+
+const String kSelectedChildPrefsKey = 'majorfit_selected_child_id';
+const String kChildModeLockedPrefsKey = 'majorfit_child_mode_locked';
+
+Future<void> enterChildModeSession(WidgetRef ref, int childId) async {
+  ref.read(selectedChildIdProvider.notifier).state = childId;
+  ref.read(childModeLockedProvider.notifier).state = true;
+  try {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt(kSelectedChildPrefsKey, childId);
+    await prefs.setBool(kChildModeLockedPrefsKey, true);
+  } catch (_) {}
+}
+
+Future<void> exitChildModeSession(WidgetRef ref) async {
+  ref.read(childModeLockedProvider.notifier).state = false;
+  try {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(kChildModeLockedPrefsKey, false);
+  } catch (_) {}
+}
+
+Future<void> clearChildModeSessionStorage() async {
+  try {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove(kSelectedChildPrefsKey);
+    await prefs.remove(kChildModeLockedPrefsKey);
+  } catch (_) {}
+}
+
 class AuthState {
   final bool isInitialized;
   final bool isLoading;
@@ -24,10 +56,13 @@ class AuthState {
   });
 
   bool get isAuthenticated => user != null && token != null && token!.isNotEmpty;
-  bool get isStudent => user?.isStudent ?? false;
   bool get isAdmin => user?.isAdmin ?? false;
+  bool get isParent => user?.isParent ?? false;
 
-  String get homeRoute => isAdmin ? '/admin/dashboard' : '/student/dashboard';
+  String get homeRoute {
+    if (isAdmin) return '/admin/dashboard';
+    return '/parent/dashboard';
+  }
 
   AuthState copyWith({
     bool? isInitialized,
@@ -52,8 +87,9 @@ class AuthState {
 class AuthNotifier extends StateNotifier<AuthState> {
   static const _tokenKey = 'majorfit_auth_token';
   final ApiClient _api;
+  final void Function(int? childId, bool locked)? onChildSessionSynced;
 
-  AuthNotifier(this._api) : super(const AuthState()) {
+  AuthNotifier(this._api, {this.onChildSessionSynced}) : super(const AuthState()) {
     _api.onUnauthorized = () {
       _clearSessionLocal();
     };
@@ -65,6 +101,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
       final prefs = await SharedPreferences.getInstance();
       final savedToken = prefs.getString(_tokenKey);
       if (savedToken == null || savedToken.isEmpty) {
+        onChildSessionSynced?.call(null, false);
         state = state.copyWith(isInitialized: true, clearUser: true, clearToken: true);
         return;
       }
@@ -72,10 +109,22 @@ class AuthNotifier extends StateNotifier<AuthState> {
       _api.setToken(savedToken);
       final res = await _api.get('/auth/me');
       final userJson = (res['data'] as Map<String, dynamic>)['user'] as Map<String, dynamic>;
+      final user = UserModel.fromJson(userJson);
+
+      final savedLocked = prefs.getBool(kChildModeLockedPrefsKey) ?? false;
+      final savedChildId = prefs.getInt(kSelectedChildPrefsKey);
+      final ownsSavedChild = user.isParent && savedChildId != null && user.children.any((c) => c.id == savedChildId);
+      if (ownsSavedChild) {
+        onChildSessionSynced?.call(savedChildId, savedLocked);
+      } else {
+        await clearChildModeSessionStorage();
+        onChildSessionSynced?.call(null, false);
+      }
+
       state = AuthState(
         isInitialized: true,
         isLoading: false,
-        user: UserModel.fromJson(userJson),
+        user: user,
         token: savedToken,
       );
     } catch (_) {
@@ -98,6 +147,8 @@ class AuthNotifier extends StateNotifier<AuthState> {
       _api.setToken(token);
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString(_tokenKey, token);
+      await clearChildModeSessionStorage();
+      onChildSessionSynced?.call(null, false);
 
       state = AuthState(
         isInitialized: true,
@@ -115,27 +166,31 @@ class AuthNotifier extends StateNotifier<AuthState> {
     }
   }
 
-  Future<UserModel> register({
+  Future<UserModel> registerParent({
     required String name,
     required String email,
     required String password,
     required String passwordConfirmation,
-    required String educationLevel,
-    required String gradeLevel,
-    required String schoolName,
-    String? majorTrack,
+    required String relationshipType,
+    String? phone,
+    String? city,
+    String? parentPin,
+    required bool consentAccepted,
+    Map<String, dynamic>? firstChild,
   }) async {
     state = state.copyWith(isLoading: true, clearError: true);
     try {
-      final res = await _api.post('/auth/register', data: {
+      final res = await _api.post('/auth/register-parent', data: {
         'name': name.trim(),
         'email': email.trim(),
         'password': password,
         'password_confirmation': passwordConfirmation,
-        'education_level': educationLevel,
-        'grade_level': gradeLevel,
-        'school_name': schoolName.trim(),
-        'major_track': majorTrack?.trim(),
+        'relationship_type': relationshipType,
+        if (phone != null && phone.trim().isNotEmpty) 'phone': phone.trim(),
+        if (city != null && city.trim().isNotEmpty) 'city': city.trim(),
+        if (parentPin != null && parentPin.trim().isNotEmpty) 'parent_pin': parentPin.trim(),
+        'consent_accepted': consentAccepted,
+        'first_child': ?firstChild,
       });
 
       final data = res['data'] as Map<String, dynamic>;
@@ -145,6 +200,8 @@ class AuthNotifier extends StateNotifier<AuthState> {
       _api.setToken(token);
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString(_tokenKey, token);
+      await clearChildModeSessionStorage();
+      onChildSessionSynced?.call(null, false);
 
       state = AuthState(
         isInitialized: true,
@@ -191,10 +248,18 @@ class AuthNotifier extends StateNotifier<AuthState> {
       final prefs = await SharedPreferences.getInstance();
       await prefs.remove(_tokenKey);
     } catch (_) {}
+    await clearChildModeSessionStorage();
+    onChildSessionSynced?.call(null, false);
     state = const AuthState(isInitialized: true, isLoading: false);
   }
 }
 
 final authProvider = StateNotifierProvider<AuthNotifier, AuthState>((ref) {
-  return AuthNotifier(ref.watch(apiClientProvider));
+  return AuthNotifier(
+    ref.watch(apiClientProvider),
+    onChildSessionSynced: (childId, locked) {
+      ref.read(selectedChildIdProvider.notifier).state = childId;
+      ref.read(childModeLockedProvider.notifier).state = locked;
+    },
+  );
 });

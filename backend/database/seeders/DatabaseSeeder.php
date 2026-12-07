@@ -8,13 +8,21 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        $this->call([
+        $seeders = [
             UserSeeder::class,
-            AssessmentSeeder::class,
-            CatalogSeeder::class,
-            ExtendedMajorsAndCareersSeeder::class,
-            ComprehensiveCareersSeeder::class,
-            SampleStudentJourneySeeder::class,
-        ]);
+            SdPlatformSeeder::class,
+            SdCareersCatalogSeeder::class,
+            HomeActivityBankSeeder::class,
+            PersonalityExplorationSeeder::class,
+            PersonalityEducationSeeder::class,
+            InterestExploration132Seeder::class,
+        ];
+
+        // Akun keluarga demo hanya di-seed pada environment local/testing
+        if (app()->environment(['local', 'testing'])) {
+            $seeders[] = SampleFamilySeeder::class;
+        }
+
+        $this->call($seeders);
     }
 }

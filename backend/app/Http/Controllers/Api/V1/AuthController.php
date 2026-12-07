@@ -5,9 +5,10 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\ForgotPasswordRequest;
 use App\Http\Requests\Auth\LoginRequest;
-use App\Http\Requests\Auth\RegisterRequest;
 use App\Http\Requests\Auth\ResetPasswordRequest;
-use App\Models\StudentProfile;
+use App\Models\ChildProfile;
+use App\Models\ParentalConsent;
+use App\Models\ParentProfile;
 use App\Models\SystemSetting;
 use App\Models\User;
 use App\Services\AuditLogService;
@@ -17,6 +18,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 
 class AuthController extends Controller
 {
@@ -24,49 +26,112 @@ class AuthController extends Controller
     {
     }
 
-    public function register(RegisterRequest $request): JsonResponse
+    public function registerParent(Request $request): JsonResponse
     {
-        $regSetting = SystemSetting::where('key', 'allow_student_registration')->first();
+        $regSetting = SystemSetting::where('key', 'allow_parent_registration')->first();
         if ($regSetting && (($regSetting->value['enabled'] ?? true) === false)) {
             return response()->json([
                 'success' => false,
-                'message' => 'Pendaftaran siswa baru sedang ditutup sementara oleh administrator.',
+                'message' => 'Pendaftaran akun orang tua baru sedang ditutup sementara oleh administrator.',
             ], 403);
         }
 
-        $validated = $request->validated();
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'min:2', 'max:150'],
+            'email' => ['required', 'string', 'email', 'max:180', 'unique:users,email'],
+            'password' => ['required', 'string', 'min:8', 'confirmed'],
+            'relationship_type' => ['nullable', Rule::in(['ibu', 'ayah', 'wali', 'orang_tua'])],
+            'phone' => ['nullable', 'string', 'max:30'],
+            'city' => ['nullable', 'string', 'max:120'],
+            'province' => ['nullable', 'string', 'max:120'],
+            'parent_pin' => ['nullable', 'digits_between:4,6'],
+            'consent_accepted' => ['required', 'accepted'],
+            'first_child' => ['nullable', 'array'],
+            'first_child.nickname' => ['required_with:first_child', 'string', 'min:2', 'max:60'],
+            'first_child.grade_level' => ['required_with:first_child', 'integer', 'min:1', 'max:6'],
+            'first_child.school_name' => ['nullable', 'string', 'max:180'],
+            'first_child.avatar_code' => ['nullable', Rule::in(['astronaut', 'painter', 'explorer', 'scientist', 'doctor', 'builder', 'reader', 'star'])],
+        ]);
 
-        $user = DB::transaction(function () use ($validated): User {
-            // Security: Never trust role from frontend; registration always creates a student account.
+        $policyVersion = SystemSetting::where('key', 'parent_consent_policy_version')->value('value')['version'] ?? '1.0';
+
+        $user = DB::transaction(function () use ($validated, $policyVersion, $request): User {
+            // Security: Never trust role from frontend; registration always assigns parent role.
             $created = User::create([
-                'name' => $validated['name'],
+                'name' => trim($validated['name']),
                 'email' => strtolower(trim($validated['email'])),
                 'password' => $validated['password'],
-                'role' => User::ROLE_STUDENT,
+                'role' => User::ROLE_PARENT,
                 'status' => User::STATUS_ACTIVE,
                 'last_login_at' => now(),
             ]);
 
-            StudentProfile::create([
+            ParentProfile::create([
                 'user_id' => $created->id,
-                'education_level' => $validated['education_level'],
-                'grade_level' => $validated['grade_level'],
-                'school_name' => $validated['school_name'],
-                'major_track' => $validated['major_track'] ?? null,
+                'relationship_type' => $validated['relationship_type'] ?? 'orang_tua',
+                'phone' => $validated['phone'] ?? null,
+                'city' => $validated['city'] ?? null,
+                'province' => $validated['province'] ?? null,
+                'parent_pin_hash' => ! empty($validated['parent_pin']) ? Hash::make($validated['parent_pin']) : null,
+                'notification_preferences' => [
+                    'weekly_summary' => true,
+                    'activity_completed' => true,
+                    'new_parent_guides' => true,
+                ],
+                'privacy_preferences' => [
+                    'minimize_child_name' => true,
+                    'require_pin_to_exit_child_mode' => ! empty($validated['parent_pin']),
+                ],
             ]);
 
-            return $created->load('studentProfile');
+            ParentalConsent::create([
+                'parent_user_id' => $created->id,
+                'child_profile_id' => null,
+                'consent_type' => 'account_terms',
+                'policy_version' => $policyVersion,
+                'accepted_at' => now(),
+                'ip_address' => $request->ip(),
+                'user_agent' => $request->userAgent(),
+            ]);
+
+            if (! empty($validated['first_child'])) {
+                $fc = $validated['first_child'];
+                $grade = (int) $fc['grade_level'];
+                $child = ChildProfile::create([
+                    'parent_user_id' => $created->id,
+                    'nickname' => trim($fc['nickname']),
+                    'grade_level' => $grade,
+                    'grade_band' => ChildProfile::resolveGradeBand($grade),
+                    'school_name' => $fc['school_name'] ?? null,
+                    'avatar_code' => $fc['avatar_code'] ?? 'astronaut',
+                    'theme_color' => 'sky',
+                    'audio_enabled' => $grade <= 2,
+                    'is_active' => true,
+                ]);
+
+                ParentalConsent::create([
+                    'parent_user_id' => $created->id,
+                    'child_profile_id' => $child->id,
+                    'consent_type' => 'child_data_processing',
+                    'policy_version' => $policyVersion,
+                    'accepted_at' => now(),
+                    'ip_address' => $request->ip(),
+                    'user_agent' => $request->userAgent(),
+                ]);
+            }
+
+            return $created->load(['parentProfile', 'childProfiles' => fn ($q) => $q->where('is_active', true)->orderBy('id')]);
         });
 
         $token = $user->createToken('majorfit-web')->plainTextToken;
 
         return response()->json([
             'success' => true,
-            'message' => 'Registrasi berhasil. Selamat datang di MajorFit!',
+            'message' => 'Akun orang tua berhasil dibuat. Selamat datang di MajorFit!',
             'data' => [
                 'token' => $token,
                 'token_type' => 'Bearer',
-                'redirect_path' => '/student/dashboard',
+                'redirect_path' => '/parent/dashboard',
                 'user' => $this->formatUser($user),
             ],
         ], 201);
@@ -77,13 +142,22 @@ class AuthController extends Controller
         $validated = $request->validated();
         $email = strtolower(trim($validated['email']));
 
-        $user = User::where('email', $email)->with('studentProfile')->first();
+        $user = User::where('email', $email)
+            ->with(['parentProfile', 'childProfiles' => fn ($q) => $q->where('is_active', true)->orderBy('id')])
+            ->first();
 
         if (! $user || ! Hash::check($validated['password'], $user->password)) {
             return response()->json([
                 'success' => false,
                 'message' => 'Email atau kata sandi tidak sesuai.',
             ], 401);
+        }
+
+        if (! $user->isAdmin() && ! $user->isParent()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Tipe akun tidak lagi didukung pada MajorFit versi SD. Silakan gunakan akun orang tua/wali atau administrator.',
+            ], 403);
         }
 
         if (! $user->isActive()) {
@@ -115,7 +189,7 @@ class AuthController extends Controller
             'data' => [
                 'token' => $token,
                 'token_type' => 'Bearer',
-                'redirect_path' => $user->isAdmin() ? '/admin/dashboard' : '/student/dashboard',
+                'redirect_path' => $this->resolveRedirectPath($user),
                 'user' => $this->formatUser($user),
             ],
         ]);
@@ -148,13 +222,16 @@ class AuthController extends Controller
 
     public function me(Request $request): JsonResponse
     {
-        $user = $request->user()->load('studentProfile');
+        $user = $request->user()->load([
+            'parentProfile',
+            'childProfiles' => fn ($q) => $q->where('is_active', true)->orderBy('id'),
+        ]);
 
         return response()->json([
             'success' => true,
             'data' => [
                 'user' => $this->formatUser($user),
-                'redirect_path' => $user->isAdmin() ? '/admin/dashboard' : '/student/dashboard',
+                'redirect_path' => $this->resolveRedirectPath($user),
             ],
         ]);
     }
@@ -175,12 +252,10 @@ class AuthController extends Controller
                 ]
             );
 
-            Log::info('MajorFit password reset token generated', [
-                'email' => $email,
-                'reset_token' => $plainToken,
-            ]);
-
             if (app()->environment(['local', 'testing'])) {
+                Log::info('MajorFit password reset token generated (local/testing only)', [
+                    'email' => $email,
+                ]);
                 $debugToken = $plainToken;
             }
         }
@@ -242,6 +317,15 @@ class AuthController extends Controller
         ]);
     }
 
+    private function resolveRedirectPath(User $user): string
+    {
+        if ($user->isAdmin()) {
+            return '/admin/dashboard';
+        }
+
+        return '/parent/dashboard';
+    }
+
     private function formatUser(User $user): array
     {
         return [
@@ -253,18 +337,29 @@ class AuthController extends Controller
             'avatar_url' => $user->avatar_url,
             'last_login_at' => $user->last_login_at?->toIso8601String(),
             'created_at' => $user->created_at?->toIso8601String(),
-            'student_profile' => $user->studentProfile ? [
-                'education_level' => $user->studentProfile->education_level,
-                'school_name' => $user->studentProfile->school_name,
-                'grade_level' => $user->studentProfile->grade_level,
-                'major_track' => $user->studentProfile->major_track,
-                'phone' => $user->studentProfile->phone,
-                'city' => $user->studentProfile->city,
-                'province' => $user->studentProfile->province,
-                'birth_date' => $user->studentProfile->birth_date?->format('Y-m-d'),
-                'target_graduation_year' => $user->studentProfile->target_graduation_year,
-                'bio' => $user->studentProfile->bio,
+            'parent_profile' => $user->parentProfile ? [
+                'relationship_type' => $user->parentProfile->relationship_type,
+                'phone' => $user->parentProfile->phone,
+                'city' => $user->parentProfile->city,
+                'province' => $user->parentProfile->province,
+                'has_pin' => $user->parentProfile->has_pin,
+                'notification_preferences' => $user->parentProfile->notification_preferences ?? [],
+                'privacy_preferences' => $user->parentProfile->privacy_preferences ?? [],
             ] : null,
+            'children' => $user->isParent()
+                ? $user->childProfiles->map(static fn (ChildProfile $c) => [
+                    'id' => $c->id,
+                    'nickname' => $c->nickname,
+                    'full_name' => $c->full_name,
+                    'grade_level' => $c->grade_level,
+                    'grade_band' => $c->grade_band,
+                    'school_name' => $c->school_name,
+                    'avatar_code' => $c->avatar_code,
+                    'theme_color' => $c->theme_color,
+                    'audio_enabled' => $c->audio_enabled,
+                    'total_stars' => $c->total_stars,
+                ])->values()
+                : [],
         ];
     }
 }

@@ -31,12 +31,13 @@ class _LoginPageState extends ConsumerState<LoginPage> {
     if (!_formKey.currentState!.validate()) return;
     setState(() => _error = null);
     try {
-      final user = await ref.read(authProvider.notifier).login(
+      await ref.read(authProvider.notifier).login(
             email: _emailCtrl.text,
             password: _passwordCtrl.text,
           );
       if (!mounted) return;
-      context.go(user.isAdmin ? '/admin/dashboard' : '/student/dashboard');
+      ref.read(childModeLockedProvider.notifier).state = false;
+      context.go(ref.read(authProvider).homeRoute);
     } catch (e) {
       if (!mounted) return;
       setState(() => _error = e.toString());
@@ -57,11 +58,22 @@ class _LoginPageState extends ConsumerState<LoginPage> {
               flex: 5,
               child: Container(
                 color: MajorFitColors.navy,
-                padding: const EdgeInsets.symmetric(horizontal: 56, vertical: 48),
+                padding: const EdgeInsets.symmetric(horizontal: 56, vertical: 44),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const MajorFitLogo(darkSurface: true, showSubtitle: true, iconSize: 42),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const MajorFitLogo(darkSurface: true, showSubtitle: true, iconSize: 42),
+                        TextButton.icon(
+                          onPressed: () => context.go('/'),
+                          style: TextButton.styleFrom(foregroundColor: Colors.white70),
+                          icon: const Icon(Icons.arrow_back_rounded, size: 16),
+                          label: const Text('Beranda'),
+                        ),
+                      ],
+                    ),
                     const Spacer(),
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
@@ -71,47 +83,47 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                         border: Border.all(color: Colors.white24),
                       ),
                       child: const Text(
-                        'Platform Bimbingan Siswa SMA/SMK Kelas 10–12',
+                        'Platform Minat, Bakat & Pendampingan Anak SD Kelas 1–6',
                         style: TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w600),
                       ),
                     ),
                     const SizedBox(height: 20),
                     const Text(
-                      'Temukan Jurusan Kuliah & Arah Karier yang Selaras dengan Potensimu.',
+                      'Kenali Potensi Buah Hati Sejak Dini dengan Cara Menyenangkan.',
                       style: TextStyle(
                         color: Colors.white,
-                        fontSize: 34,
+                        fontSize: 33,
                         fontWeight: FontWeight.w800,
                         height: 1.2,
                         letterSpacing: -0.6,
                       ),
                     ),
-                    const SizedBox(height: 18),
+                    const SizedBox(height: 16),
                     const Text(
-                      'MajorFit menggabungkan asesmen minat RIASEC dan tes kemampuan akademik untuk menghasilkan indeks kecocokan jurusan yang objektif, transparan, dan terstruktur.',
+                      'Satu akun orang tua untuk mengelola banyak profil anak SD kelas 1–6. Anak belajar dan bermain melalui Child Mode yang ramah usia, tanpa perlu email dan kata sandi sendiri.',
                       style: TextStyle(color: Colors.white70, fontSize: 15, height: 1.6),
                     ),
-                    const SizedBox(height: 36),
-                    _FeatureBullet(
-                      icon: Icons.psychology_outlined,
-                      title: 'Tes Minat RIASEC 6 Dimensi',
-                      subtitle: 'Kenali tiga kategori minat dominan dan lingkungan kerja idealmu.',
+                    const SizedBox(height: 32),
+                    const _FeatureBullet(
+                      icon: Icons.child_care_rounded,
+                      title: 'Child Mode Adaptif Kelas 1–6 SD',
+                      subtitle: 'Audio & kartu besar untuk Kelas 1–2, permainan teka-teki Kelas 3–4, hingga eksplorasi cita-cita Kelas 5–6.',
                     ),
-                    const SizedBox(height: 16),
-                    _FeatureBullet(
-                      icon: Icons.calculate_outlined,
-                      title: 'Tes Kemampuan Akademik Terstandar',
-                      subtitle: 'Evaluasi Numerik, Verbal, Logika, dan Spasial secara objektif.',
+                    const SizedBox(height: 14),
+                    const _FeatureBullet(
+                      icon: Icons.family_restroom_rounded,
+                      title: 'Dashboard Orang Tua & Multi-Profil Anak',
+                      subtitle: 'Pantau profil minat, kemampuan, laporan berkala, dan ide kegiatan belajar di rumah.',
                     ),
-                    const SizedBox(height: 16),
-                    _FeatureBullet(
-                      icon: Icons.auto_awesome_outlined,
-                      title: 'Rekomendasi Jurusan & Career Planner',
-                      subtitle: 'Jelajahi universitas, profesi, beasiswa, dan susun target belajarmu.',
+                    const SizedBox(height: 14),
+                    const _FeatureBullet(
+                      icon: Icons.shield_outlined,
+                      title: 'Privasi Anak Terlindungi & PIN Orang Tua',
+                      subtitle: 'Akses keluar Child Mode terkunci PIN orang tua dan data tiap keluarga terisolasi aman.',
                     ),
                     const Spacer(),
                     const Text(
-                      '© 2026 MajorFit Education Platform • Satu Portal Masuk untuk Siswa & Administrator',
+                      '© 2026 MajorFit Education Platform • Portal Orang Tua & Administrator',
                       style: TextStyle(color: Colors.white54, fontSize: 12),
                     ),
                   ],
@@ -124,13 +136,22 @@ class _LoginPageState extends ConsumerState<LoginPage> {
               child: SingleChildScrollView(
                 padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 36),
                 child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 420),
+                  constraints: const BoxConstraints(maxWidth: 430),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       if (!isWide) ...[
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: TextButton.icon(
+                            onPressed: () => context.go('/'),
+                            icon: const Icon(Icons.arrow_back_rounded, size: 16),
+                            label: const Text('Kembali ke Beranda'),
+                          ),
+                        ),
+                        const SizedBox(height: 8),
                         const Center(child: MajorFitLogo(showSubtitle: true, iconSize: 40)),
-                        const SizedBox(height: 28),
+                        const SizedBox(height: 24),
                       ],
                       Text(
                         'Masuk ke MajorFit',
@@ -138,10 +159,10 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                       ),
                       const SizedBox(height: 6),
                       const Text(
-                        'Gunakan akun siswa atau administrator Anda. Sistem akan mengarahkan ke dashboard sesuai hak akses.',
-                        style: TextStyle(color: MajorFitColors.textSecondary, fontSize: 13.5),
+                        'Gunakan akun Orang Tua/Wali atau Administrator Anda. Anak masuk ke Child Mode melalui akun orang tua.',
+                        style: TextStyle(color: MajorFitColors.textSecondary, fontSize: 13.5, height: 1.45),
                       ),
-                      const SizedBox(height: 24),
+                      const SizedBox(height: 22),
                       if (_error != null) ...[
                         Container(
                           padding: const EdgeInsets.all(12),
@@ -184,7 +205,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                                 textInputAction: TextInputAction.next,
                                 decoration: const InputDecoration(
                                   labelText: 'Email',
-                                  hintText: 'nama@email.com',
+                                  hintText: 'orangtua@email.com',
                                   prefixIcon: Icon(Icons.mail_outline_rounded, size: 20),
                                 ),
                                 validator: (v) {
@@ -247,7 +268,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                         alignment: WrapAlignment.center,
                         crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
-                          const Text('Belum memiliki akun siswa?', style: TextStyle(color: MajorFitColors.textSecondary)),
+                          const Text('Belum memiliki akun Orang Tua?', style: TextStyle(color: MajorFitColors.textSecondary)),
                           TextButton(
                             onPressed: () => context.go('/register'),
                             child: const Text('Daftar Sekarang', style: TextStyle(fontWeight: FontWeight.w700)),

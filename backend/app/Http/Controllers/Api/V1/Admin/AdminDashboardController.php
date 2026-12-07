@@ -4,13 +4,13 @@ namespace App\Http\Controllers\Api\V1\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\AdminAuditLog;
-use App\Services\AnalyticsService;
+use App\Services\SdAnalyticsService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class AdminDashboardController extends Controller
 {
-    public function __construct(private readonly AnalyticsService $analytics)
+    public function __construct(private readonly SdAnalyticsService $analytics)
     {
     }
 
@@ -36,7 +36,7 @@ class AdminDashboardController extends Controller
 
         return response()->json([
             'success' => true,
-            'data' => $this->analytics->getComprehensiveReport($period),
+            'data' => $this->analytics->getDashboardStats($period),
         ]);
     }
 

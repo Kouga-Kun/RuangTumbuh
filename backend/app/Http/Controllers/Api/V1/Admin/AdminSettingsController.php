@@ -32,11 +32,20 @@ class AdminSettingsController extends Controller
         ]);
     }
 
+    private const ALLOWED_SETTING_KEYS = [
+        'platform_name',
+        'support_email',
+        'allow_parent_registration',
+        'require_parent_pin_for_exit',
+        'parent_consent_policy_version',
+        'recommendation_disclaimer',
+    ];
+
     public function update(Request $request): JsonResponse
     {
         $validated = $request->validate([
             'settings' => ['required', 'array', 'min:1'],
-            'settings.*.key' => ['required', 'string', 'max:100'],
+            'settings.*.key' => ['required', 'string', 'max:100', Rule::in(self::ALLOWED_SETTING_KEYS)],
             'settings.*.value' => ['required', 'array'],
         ]);
 

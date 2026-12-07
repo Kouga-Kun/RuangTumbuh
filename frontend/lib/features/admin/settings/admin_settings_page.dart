@@ -16,9 +16,10 @@ class _AdminSettingsPageState extends ConsumerState<AdminSettingsPage> {
   List<Map<String, dynamic>> _admins = [];
   final _platformNameCtrl = TextEditingController();
   final _supportEmailCtrl = TextEditingController();
-  final _durationCtrl = TextEditingController();
+  final _consentVersionCtrl = TextEditingController();
   final _disclaimerCtrl = TextEditingController();
-  bool _allowRegistration = true;
+  bool _allowParentRegistration = true;
+  bool _requirePinForExit = true;
   bool _loading = true;
   bool _saving = false;
   String? _error;
@@ -33,7 +34,7 @@ class _AdminSettingsPageState extends ConsumerState<AdminSettingsPage> {
   void dispose() {
     _platformNameCtrl.dispose();
     _supportEmailCtrl.dispose();
-    _durationCtrl.dispose();
+    _consentVersionCtrl.dispose();
     _disclaimerCtrl.dispose();
     super.dispose();
   }
@@ -50,9 +51,10 @@ class _AdminSettingsPageState extends ConsumerState<AdminSettingsPage> {
       final settingsMap = {for (final s in settingsList) s['key']?.toString() ?? '': s['value']};
 
       _platformNameCtrl.text = (settingsMap['platform_name'] as Map?)?['text']?.toString() ?? 'MajorFit';
-      _supportEmailCtrl.text = (settingsMap['support_email'] as Map?)?['text']?.toString() ?? 'support@majorfit.id';
-      _allowRegistration = (settingsMap['allow_student_registration'] as Map?)?['enabled'] != false;
-      _durationCtrl.text = ((settingsMap['academic_test_default_duration'] as Map?)?['minutes'] ?? 30).toString();
+      _supportEmailCtrl.text = (settingsMap['support_email'] as Map?)?['text']?.toString() ?? 'dukungan@majorfit.id';
+      _consentVersionCtrl.text = (settingsMap['parent_consent_policy_version'] as Map?)?['version']?.toString() ?? '1.0';
+      _allowParentRegistration = (settingsMap['allow_parent_registration'] as Map?)?['enabled'] != false;
+      _requirePinForExit = (settingsMap['require_parent_pin_for_exit'] as Map?)?['enabled'] != false;
       _disclaimerCtrl.text = (settingsMap['recommendation_disclaimer'] as Map?)?['text']?.toString() ?? '';
 
       if (!mounted) return;
@@ -76,12 +78,13 @@ class _AdminSettingsPageState extends ConsumerState<AdminSettingsPage> {
         'settings': [
           {'key': 'platform_name', 'value': {'text': _platformNameCtrl.text.trim()}},
           {'key': 'support_email', 'value': {'text': _supportEmailCtrl.text.trim()}},
-          {'key': 'allow_student_registration', 'value': {'enabled': _allowRegistration}},
-          {'key': 'academic_test_default_duration', 'value': {'minutes': int.tryParse(_durationCtrl.text.trim()) ?? 30}},
+          {'key': 'allow_parent_registration', 'value': {'enabled': _allowParentRegistration}},
+          {'key': 'require_parent_pin_for_exit', 'value': {'enabled': _requirePinForExit}},
+          {'key': 'parent_consent_policy_version', 'value': {'version': _consentVersionCtrl.text.trim().isEmpty ? '1.0' : _consentVersionCtrl.text.trim()}},
           {'key': 'recommendation_disclaimer', 'value': {'text': _disclaimerCtrl.text.trim()}},
         ],
       });
-      if (mounted) showAppSnack(context, 'Pengaturan platform disimpan dan dicatat ke Audit Log.');
+      if (mounted) showAppSnack(context, 'Pengaturan platform MajorFit SD disimpan & dicatat ke Audit Log.');
     } catch (e) {
       if (mounted) showAppSnack(context, e.toString(), isError: true);
     } finally {
@@ -161,8 +164,8 @@ class _AdminSettingsPageState extends ConsumerState<AdminSettingsPage> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           const SectionHeader(
-            title: 'Pengaturan Sistem & Akun Administrator',
-            subtitle: 'Konfigurasi kebijakan platform MajorFit serta manajemen akses akun administrator',
+            title: 'Pengaturan Platform MajorFit SD & Akun Administrator',
+            subtitle: 'Konfigurasi kebijakan privasi anak, pendaftaran orang tua, disclaimer edukatif, serta manajemen akun admin',
           ),
           const SizedBox(height: 18),
 
@@ -173,43 +176,53 @@ class _AdminSettingsPageState extends ConsumerState<AdminSettingsPage> {
               borderRadius: BorderRadius.circular(12),
               border: Border.all(color: MajorFitColors.border),
             ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text('Konfigurasi Platform', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
-                const SizedBox(height: 16),
-                Wrap(
-                  spacing: 16,
-                  runSpacing: 14,
-                  children: [
-                    SizedBox(width: 280, child: TextField(controller: _platformNameCtrl, decoration: const InputDecoration(labelText: 'Nama Platform'))),
-                    SizedBox(width: 280, child: TextField(controller: _supportEmailCtrl, decoration: const InputDecoration(labelText: 'Email Dukungan'))),
-                    SizedBox(width: 220, child: TextField(controller: _durationCtrl, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'Durasi Default Tes Akademik (menit)'))),
-                  ],
-                ),
-                const SizedBox(height: 14),
-                SwitchListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: const Text('Izinkan Pendaftaran Mandiri Siswa'),
-                  subtitle: const Text('Jika dinonaktifkan, halaman registrasi siswa baru tidak akan menerima akun baru.'),
-                  value: _allowRegistration,
-                  onChanged: (v) => setState(() => _allowRegistration = v),
-                ),
-                const SizedBox(height: 10),
-                TextField(
-                  controller: _disclaimerCtrl,
-                  maxLines: 2,
-                  decoration: const InputDecoration(labelText: 'Disclaimer Indeks Kecocokan Rekomendasi'),
-                ),
-                const SizedBox(height: 18),
-                ElevatedButton.icon(
-                  onPressed: _saving ? null : _saveSettings,
-                  icon: _saving
-                      ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                      : const Icon(Icons.save_outlined, size: 18),
-                  label: const Text('Simpan Pengaturan Sistem'),
-                ),
-              ],
+            child: Material(
+              type: MaterialType.transparency,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text('Konfigurasi Platform SD & Privasi Anak', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+                  const SizedBox(height: 16),
+                  Wrap(
+                    spacing: 16,
+                    runSpacing: 14,
+                    children: [
+                      SizedBox(width: 260, child: TextField(controller: _platformNameCtrl, decoration: const InputDecoration(labelText: 'Nama Platform'))),
+                      SizedBox(width: 260, child: TextField(controller: _supportEmailCtrl, decoration: const InputDecoration(labelText: 'Email Dukungan'))),
+                      SizedBox(width: 200, child: TextField(controller: _consentVersionCtrl, decoration: const InputDecoration(labelText: 'Versi Kebijakan Consent'))),
+                    ],
+                  ),
+                  const SizedBox(height: 14),
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: const Text('Izinkan Pendaftaran Akun Orang Tua Baru'),
+                    subtitle: const Text('Mengaktifkan halaman registrasi orang tua & multi-profil anak SD.'),
+                    value: _allowParentRegistration,
+                    onChanged: (v) => setState(() => _allowParentRegistration = v),
+                  ),
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: const Text('Wajibkan Verifikasi Orang Tua untuk Keluar Child Mode'),
+                    subtitle: const Text('Memastikan anak tetap aman berada di dalam Child Mode hingga orang tua memasukkan PIN/sandi.'),
+                    value: _requirePinForExit,
+                    onChanged: (v) => setState(() => _requirePinForExit = v),
+                  ),
+                  const SizedBox(height: 10),
+                  TextField(
+                    controller: _disclaimerCtrl,
+                    maxLines: 2,
+                    decoration: const InputDecoration(labelText: 'Catatan Disclaimer Rekomendasi'),
+                  ),
+                  const SizedBox(height: 18),
+                  ElevatedButton.icon(
+                    onPressed: _saving ? null : _saveSettings,
+                    icon: _saving
+                        ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                        : const Icon(Icons.save_outlined, size: 18),
+                    label: const Text('Simpan Pengaturan Platform'),
+                  ),
+                ],
+              ),
             ),
           ),
           const SizedBox(height: 20),

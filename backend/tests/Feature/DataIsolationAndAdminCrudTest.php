@@ -2,9 +2,9 @@
 
 namespace Tests\Feature;
 
-use App\Models\AssessmentAttempt;
-use App\Models\CareerPlan;
-use App\Models\Major;
+use App\Models\Career;
+use App\Models\ChildProfile;
+use App\Models\InterestCategory;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -20,145 +20,121 @@ class DataIsolationAndAdminCrudTest extends TestCase
         $this->seed(DatabaseSeeder::class);
     }
 
-    public function test_student_cannot_access_or_modify_another_students_private_data(): void
+    public function test_parent_cannot_access_or_modify_another_familys_child_data(): void
     {
-        $budi = User::where('email', 'budi.santoso@student.majorfit.id')->firstOrFail();
-        $siti = User::where('email', 'siti.rahma@student.majorfit.id')->firstOrFail();
+        $nadia = User::where('email', 'ibu.nadia@parent.majorfit.id')->firstOrFail();
+        $rendi = User::where('email', 'ayah.rendi@parent.majorfit.id')->firstOrFail();
 
-        $budiAttempt = AssessmentAttempt::where('user_id', $budi->id)->firstOrFail();
-        $budiPlan = CareerPlan::where('user_id', $budi->id)->firstOrFail();
-        $budiTask = $budiPlan->tasks()->firstOrFail();
+        $rafi = ChildProfile::where('parent_user_id', $nadia->id)->firstOrFail();
 
-        // Siti cannot view Budi's attempt or result
-        $this->actingAs($siti, 'sanctum')
-            ->getJson("/api/v1/attempts/{$budiAttempt->id}")
+        // Ayah Rendi cannot view, update, delete, or enter Child Mode for Ibu Nadia's child
+        $this->actingAs($rendi, 'sanctum')
+            ->getJson("/api/v1/parent/children/{$rafi->id}")
             ->assertForbidden();
 
-        $this->actingAs($siti, 'sanctum')
-            ->getJson("/api/v1/attempts/{$budiAttempt->id}/result")
+        $this->actingAs($rendi, 'sanctum')
+            ->putJson("/api/v1/parent/children/{$rafi->id}", ['nickname' => 'Hijacked'])
             ->assertForbidden();
 
-        // Siti cannot update or delete Budi's career plan or task
-        $this->actingAs($siti, 'sanctum')
-            ->putJson("/api/v1/career-plans/{$budiPlan->id}", ['title' => 'Hijacked'])
+        $this->actingAs($rendi, 'sanctum')
+            ->deleteJson("/api/v1/parent/children/{$rafi->id}")
             ->assertForbidden();
 
-        $this->actingAs($siti, 'sanctum')
-            ->deleteJson("/api/v1/career-plans/{$budiPlan->id}")
+        $this->actingAs($rendi, 'sanctum')
+            ->getJson("/api/v1/parent/children/{$rafi->id}/summary")
             ->assertForbidden();
 
-        $this->actingAs($siti, 'sanctum')
-            ->putJson("/api/v1/career-plan-tasks/{$budiTask->id}", ['status' => 'done'])
+        $this->actingAs($rendi, 'sanctum')
+            ->getJson("/api/v1/parent/children/{$rafi->id}/home-activities")
+            ->assertForbidden();
+
+        $this->actingAs($rendi, 'sanctum')
+            ->getJson("/api/v1/children/{$rafi->id}/dashboard")
+            ->assertForbidden();
+
+        $this->actingAs($rendi, 'sanctum')
+            ->getJson("/api/v1/children/{$rafi->id}/careers")
             ->assertForbidden();
     }
 
-    public function test_admin_crud_analytics_and_audit_logging_work_end_to_end(): void
+    public function test_admin_sd_crud_analytics_and_audit_logging_work_end_to_end(): void
     {
         $admin = User::where('email', 'admin@majorfit.id')->firstOrFail();
-        $siti = User::where('email', 'siti.rahma@student.majorfit.id')->firstOrFail();
+        $rendi = User::where('email', 'ayah.rendi@parent.majorfit.id')->firstOrFail();
+        $natureCat = InterestCategory::where('code', 'NATURE')->firstOrFail();
 
-        // Admin dashboard returns real DB statistics
+        // Both /admin/dashboard and /admin/analytics return pure SD DB statistics
         $dash = $this->actingAs($admin, 'sanctum')
             ->getJson('/api/v1/admin/dashboard?period=30d')
             ->assertOk();
 
-        $this->assertEquals(3, $dash->json('data.kpis.total_students'));
-        $this->assertGreaterThanOrEqual(1, $dash->json('data.kpis.riasec_attempts'));
+        $this->assertEquals(2, $dash->json('data.kpis.total_parents'));
+        $this->assertGreaterThanOrEqual(4, $dash->json('data.kpis.total_children'));
+        $this->assertEquals(108, $dash->json('data.kpis.kid_visible_careers'));
+        $this->assertEquals(132, $dash->json('data.kpis.interest_132_questions'));
+        $this->assertEquals(36, $dash->json('data.kpis.personality_questions'));
+        $this->assertEquals(42, $dash->json('data.kpis.home_activity_templates'));
 
-        // Admin creates a new Major with RIASEC & Academic profiles
-        $majorRes = $this->actingAs($admin, 'sanctum')
-            ->postJson('/api/v1/admin/majors', [
-                'name' => 'Teknik Biomedis',
-                'category' => 'SAINTEK',
-                'field_of_study' => 'Kesehatan & Rekayasa',
-                'description' => 'Memadukan prinsip rekayasa dan ilmu kedokteran untuk teknologi alat kesehatan.',
-                'riasec_profile' => ['R' => 75, 'I' => 95, 'A' => 35, 'S' => 70, 'E' => 40, 'C' => 60],
-                'academic_profile' => ['NUM' => 85, 'VER' => 70, 'LOG' => 88, 'SPA' => 80],
-            ])
-            ->assertCreated();
-
-        $majorId = $majorRes->json('data.id');
-
-        // Admin updates major profile
         $this->actingAs($admin, 'sanctum')
-            ->putJson("/api/v1/admin/majors/{$majorId}/profiles", [
-                'riasec_profile' => ['R' => 80, 'I' => 95, 'A' => 35, 'S' => 70, 'E' => 45, 'C' => 60],
-                'academic_profile' => ['NUM' => 85, 'VER' => 72, 'LOG' => 90, 'SPA' => 82],
-            ])
-            ->assertOk();
+            ->getJson('/api/v1/admin/analytics?period=all')
+            ->assertOk()
+            ->assertJsonPath('data.kpis.total_parents', 2);
 
-        // Admin creates a Career linked to the new major
-        $this->actingAs($admin, 'sanctum')
+        // Admin creates, filters, updates, and archives an SD Career linked to InterestCategory (no legacy majors)
+        $careerRes = $this->actingAs($admin, 'sanctum')
             ->postJson('/api/v1/admin/careers', [
-                'title' => 'Biomedical Engineer',
-                'category' => 'Kesehatan & Rekayasa',
-                'description' => 'Merancang dan memelihara peralatan medis modern.',
-                'major_ids' => [$majorId],
+                'title' => 'Peneliti Terumbu Karang',
+                'kid_friendly_title' => 'Penjaga Terumbu Karang',
+                'category' => 'Alam & Sains',
+                'description' => 'Meneliti dan menjaga kesehatan terumbu karang di lautan Indonesia.',
+                'kid_friendly_description' => 'Menyelam seru sambil membantu ikan dan terumbu karang tetap sehat!',
+                'min_grade_level' => 2,
+                'is_kid_visible' => true,
+                'interest_category_ids' => [$natureCat->id],
             ])
-            ->assertCreated();
+            ->assertCreated()
+            ->assertJsonMissingPath('data.majors');
 
-        // Admin creates a University and a nested Study Program
-        $univRes = $this->actingAs($admin, 'sanctum')
-            ->postJson('/api/v1/admin/universities', [
-                'name' => 'Universitas Airlangga',
-                'short_name' => 'UNAIR',
-                'location_city' => 'Surabaya',
-                'location_province' => 'Jawa Timur',
-                'type' => 'PTN',
-                'description' => 'Perguruan tinggi negeri di Surabaya.',
-                'official_website' => 'https://unair.ac.id',
-            ])
-            ->assertCreated();
-
-        $univId = $univRes->json('data.id');
+        $careerId = $careerRes->json('data.id');
 
         $this->actingAs($admin, 'sanctum')
-            ->postJson("/api/v1/admin/universities/{$univId}/programs", [
-                'name' => 'Teknik Biomedis',
-                'major_id' => $majorId,
-                'degree_level' => 'S1',
-                'faculty' => 'Fakultas Sains dan Teknologi',
-            ])
-            ->assertCreated();
+            ->getJson("/api/v1/admin/careers?interest_category_id={$natureCat->id}&search=Terumbu")
+            ->assertOk()
+            ->assertJsonPath('meta.total', 1);
 
-        // Admin creates a Scholarship
         $this->actingAs($admin, 'sanctum')
-            ->postJson('/api/v1/admin/scholarships', [
-                'name' => 'Beasiswa Riset Kesehatan Nasional',
-                'provider' => 'Yayasan Sains Indonesia',
-                'category' => 'Swasta',
-                'education_level' => 'S1',
-                'description' => 'Bantuan pendidikan bagi calon mahasiswa teknik biomedis.',
-                'status' => 'open',
-                'major_ids' => [$majorId],
+            ->putJson("/api/v1/admin/careers/{$careerId}", [
+                'kid_friendly_title' => 'Sahabat Terumbu Karang',
+                'min_grade_level' => 1,
             ])
-            ->assertCreated();
+            ->assertOk()
+            ->assertJsonPath('data.kid_friendly_title', 'Sahabat Terumbu Karang');
 
-        // Admin suspends and reactivates student
+        // Admin suspends and reactivates a parent account
         $this->actingAs($admin, 'sanctum')
-            ->patchJson("/api/v1/admin/students/{$siti->id}/status", ['status' => 'suspended'])
+            ->patchJson("/api/v1/admin/parents/{$rendi->id}/status", ['status' => 'suspended'])
             ->assertOk();
 
         $this->postJson('/api/v1/auth/login', [
-            'email' => 'siti.rahma@student.majorfit.id',
-            'password' => 'StudentMajorFit123!',
+            'email' => 'ayah.rendi@parent.majorfit.id',
+            'password' => 'ParentMajorFit123!',
         ])->assertForbidden();
 
         $this->actingAs($admin, 'sanctum')
-            ->patchJson("/api/v1/admin/students/{$siti->id}/status", ['status' => 'active'])
+            ->patchJson("/api/v1/admin/parents/{$rendi->id}/status", ['status' => 'active'])
             ->assertOk();
+
+        // Admin archives the test career (soft delete)
+        $this->actingAs($admin, 'sanctum')
+            ->deleteJson("/api/v1/admin/careers/{$careerId}")
+            ->assertOk();
+        $this->assertSoftDeleted(Career::class, ['id' => $careerId]);
 
         // Audit logs captured all admin actions
         $logs = $this->actingAs($admin, 'sanctum')
             ->getJson('/api/v1/admin/audit-logs')
             ->assertOk();
 
-        $this->assertGreaterThanOrEqual(6, $logs->json('meta.total'));
-
-        // Clean archive check
-        $this->actingAs($admin, 'sanctum')
-            ->deleteJson("/api/v1/admin/majors/{$majorId}")
-            ->assertOk();
-        $this->assertSoftDeleted(Major::class, ['id' => $majorId]);
+        $this->assertGreaterThanOrEqual(5, $logs->json('meta.total'));
     }
 }

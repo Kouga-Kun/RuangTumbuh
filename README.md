@@ -1,8 +1,8 @@
-# MajorFit — Platform Bimbingan Pendidikan & Perencanaan Karier SMA/SMK
+# MajorFit — Platform Eksplorasi Minat, Kemampuan & Kepribadian Siswa SD (Kelas 1–6)
 
-**MajorFit** adalah platform web fungsional untuk membantu siswa SMA/SMK kelas 10–12 mengenali minat melalui **Tes Minat RIASEC**, mengukur kesiapan akademik melalui **Tes Kemampuan Akademik**, menghasilkan **Rekomendasi Jurusan (Indeks Kecocokan MajorFit)** berbasis kombinasi kedua tes, mengeksplorasi jurusan/profesi/universitas/beasiswa, serta menyusun **Career Planner**.
+**MajorFit** adalah platform pendidikan berbasis web untuk membantu **siswa Sekolah Dasar (SD) kelas 1–6** bersama **orang tua/wali** mengenali minat, mengasah kemampuan akademik dasar, memahami kecenderungan kepribadian, menjelajahi cita-cita ramah anak, serta mendapatkan rekomendasi ide kegiatan menyenangkan di rumah.
 
-Aplikasi ini mengimplementasikan **pemisahan penuh antara Student Portal dan Admin Enterprise Console** — berbeda dari sisi layout, sidebar, navigasi, konten, route guard Flutter Web, dan proteksi middleware role Laravel API — dengan tetap memakai **satu identitas visual MajorFit**, **satu sistem autentikasi Laravel Sanctum**, dan **satu database MySQL**.
+Seluruh sistem terintegrasi dengan **satu autentikasi Laravel Sanctum** dan **satu database MySQL**, dengan pemisahan peran tegas antara **Parent Portal + Child Mode** (`role: parent`, satu akun orang tua mengelola beberapa profil anak dengan isolasi kepemilikan ketat dan kunci PIN) dan **Admin Console SD** (`role: admin`).
 
 ---
 
@@ -12,203 +12,104 @@ Lokasi project: `C:\Users\ACER\.gemini\antigravity\scratch\majorfit`
 
 ```text
 majorfit/
-├── backend/                     # Laravel 13 REST API + Sanctum + MySQL
+├── backend/                     # Laravel REST API + Sanctum + MySQL (52 tabel aktif SD)
 │   ├── app/
+│   │   ├── Console/Commands/    # ImportAbilityQuestionBankCommand (CSV 600 soal)
 │   │   ├── Http/
 │   │   │   ├── Controllers/Api/V1/
-│   │   │   │   ├── AuthController.php
-│   │   │   │   ├── StudentDashboardController.php
-│   │   │   │   ├── ProfileController.php
-│   │   │   │   ├── AssessmentController.php
-│   │   │   │   ├── RecommendationController.php
-│   │   │   │   ├── CatalogController.php
-│   │   │   │   ├── FavoriteController.php
-│   │   │   │   ├── CareerPlannerController.php
-│   │   │   │   └── Admin/       # 10 Admin Enterprise Controllers
-│   │   │   ├── Middleware/      # EnsureRole, EnsureActiveUser
-│   │   │   └── Requests/Auth/   # Form Request Validation
-│   │   ├── Models/              # 22 Eloquent Models & Relasi
-│   │   ├── Policies/            # AssessmentAttemptPolicy, CareerPlanPolicy
-│   │   └── Services/            # RiasecScoringService, AcademicScoringService,
-│   │                            # RecommendationService, AnalyticsService, AuditLogService
+│   │   │   │   ├── AuthController.php        # Login, Register Parent, Logout, Forgot/Reset Password
+│   │   │   │   ├── ProfileController.php     # Profil, avatar, ubah kata sandi
+│   │   │   │   ├── Parent/                   # Dashboard, Multi-Child CRUD, Rekomendasi, Kepribadian, Minatku, Bank Soal, Settings
+│   │   │   │   ├── Child/                    # Child Mode (Aktivitas SD, Kenali Minatku 132, Kepribadianku, Bank Soal 600, Cita-Citaku)
+│   │   │   │   └── Admin/                    # Admin Console SD (Statistik, Orang Tua, Anak, Aktivitas, Bank Soal/Pertanyaan, Profesi, Panduan, Audit Log, Settings)
+│   │   │   ├── Middleware/                   # EnsureRole, EnsureActiveUser, EnsureChildOwnership
+│   │   │   └── Requests/Auth/                # Login, ForgotPassword, ResetPassword
+│   │   ├── Models/                           # Model Eloquent MajorFit SD
+│   │   ├── Policies/                         # ChildProfilePolicy, ChildActivityAttemptPolicy, ChildProgressReportPolicy
+│   │   └── Services/                         # SdScoringService, InterestExplorationService, PersonalityInterpretationService,
+│   │                                         # AbilityQuestionBankService, ParentRecommendationService, ChildProgressReportService,
+│   │                                         # AchievementService, SdAnalyticsService, AuditLogService, QuestionBankCsvImportService
 │   ├── database/
-│   │   ├── migrations/          # Skema relasional MySQL + FK + index + unique + soft deletes
-│   │   └── seeders/             # UserSeeder, AssessmentSeeder, CatalogSeeder, SampleStudentJourneySeeder
-│   ├── routes/api.php           # Prefix /api/v1/ (Public Auth, Student RBAC, Admin RBAC)
-│   └── tests/                   # PHPUnit Feature & Unit Tests
+│   │   ├── data/                             # sd_careers_catalog.json (108), kenali_minatku_132_questions.json (132), majorfit_bank_soal_600_soal.csv (600)
+│   │   ├── migrations/                       # Skema relasional MySQL + migration cleanup legacy SMA/SMK
+│   │   └── seeders/                          # UserSeeder, SdPlatformSeeder, SdCareersCatalogSeeder, HomeActivityBankSeeder,
+│   │                                         # PersonalityExplorationSeeder, PersonalityEducationSeeder, InterestExploration132Seeder, SampleFamilySeeder
+│   ├── routes/api.php                        # Prefix /api/v1/ (Auth, Parent RBAC, Child Mode RBAC, Admin RBAC)
+│   └── tests/                                # PHPUnit Feature & Unit Tests
 └── frontend/                    # Flutter Web (Riverpod + GoRouter + Dio + fl_chart)
     ├── lib/
     │   ├── app/
     │   │   ├── theme/           # MajorFit Design System (Navy, Modern Blue, Plus Jakarta Sans)
-    │   │   ├── network/         # ApiClient (Dio + Sanctum Bearer Interceptor)
-    │   │   └── router/          # GoRouter dengan Auth & Role Route Guards
-    │   ├── core/                # Models, AuthNotifier, Shared Widgets
+    │   │   ├── network/         # ApiClient (Dio + Sanctum Bearer Interceptor, auto-host LAN)
+    │   │   └── router/          # GoRouter dengan Auth, Role, Ownership & Child Mode Lock Guards + 404 fallback
+    │   ├── core/                # UserModel, ChildProfileModel, AuthNotifier, Shared Widgets
     │   └── features/
-    │       ├── auth/            # Login terpadu, Register, Forgot/Reset Password, 403 Forbidden
-    │       ├── student/         # StudentShell (11 menu) + 11 halaman fitur siswa
-    │       └── admin/           # AdminShell Enterprise (6 grup, 14 menu) + 14 halaman admin
-    └── test/widget_test.dart    # Pengujian widget layout, responsivitas, dan route guard
+    │       ├── landing/         # Halaman beranda MajorFit SD
+    │       ├── auth/            # Login terpadu, Register Orang Tua, Forgot/Reset Password, 403 Forbidden
+    │       ├── parent/          # ParentShell & halaman monitoring perkembangan multi-anak
+    │       ├── child/           # ChildModeShell adaptif kelas 1–2, 3–4, 5–6
+    │       └── admin/           # AdminShell SD (6 grup, 16 menu) tanpa menu legacy SMA/SMK
+    └── test/                    # Pengujian widget, responsivitas, integrasi fungsional & route guard
 ```
 
 ---
 
-## 2. Konfigurasi Database MySQL & `.env`
+## 2. Modul Utama MajorFit SD
 
-### A. Menyiapkan Database MySQL (Laragon / MySQL 8.4)
-1. Jalankan layanan **MySQL** (misalnya melalui Laragon → klik **Start All**).
-2. Buat database `majorfit`:
-   ```sql
-   CREATE DATABASE IF NOT EXISTS majorfit CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-   ```
-
-### B. Konfigurasi `backend/.env`
-Salin `backend/.env.example` ke `backend/.env` jika belum tersedia, lalu sesuaikan koneksi MySQL:
-
-```env
-APP_NAME=MajorFit
-APP_ENV=local
-APP_DEBUG=true
-APP_URL=http://127.0.0.1:8000
-FRONTEND_URL=http://localhost:5500
-
-DB_CONNECTION=mysql
-DB_HOST=127.0.0.1
-DB_PORT=3306
-DB_DATABASE=majorfit
-DB_USERNAME=root
-DB_PASSWORD=
-
-SANCTUM_STATEFUL_DOMAINS=localhost,localhost:5500,127.0.0.1,127.0.0.1:8000
-CORS_ALLOWED_ORIGINS=http://localhost:5500,http://127.0.0.1:5500
-```
-
-> **Catatan Keamanan:** Jangan pernah menyimpan kredensial atau `APP_KEY` production di repositori publik.
+- **Akun Orang Tua & Multi-Profil Anak**: Pendaftaran orang tua/wali dengan *parental consent*, pengelolaan banyak profil anak kelas 1–6 SD, dan perlindungan keluar Child Mode menggunakan PIN orang tua.
+- **Kenali Minatku (132 Pertanyaan)**: 11 bidang eksplorasi (6 domain RIASEC adaptif anak + 5 domain konteks), 44 pertanyaan per kelompok kelas (`1-2`, `3-4`, `5-6`), siklus 4 sesi × 11 pertanyaan, penilaian *NULL-safe*.
+- **Kenali Kepribadianku**: 6 dimensi perilaku ramah anak (36 pertanyaan), catatan observasi terpisah bagi orang tua, serta 10 materi edukasi spektrum karakter.
+- **Asah Kemampuanku (Bank Soal 600 Butir)**: 600 soal pilihan ganda SD kelas 1–6 (impor CSV idempoten dengan workflow review `draft` / `needs_revision` / `active` / `archived`), pengacakan per kelas, penilaian server-side, dan pembahasan.
+- **Jelajahi Cita-Citaku (108 Profesi)**: Katalog 108 profesi ramah anak SD lengkap dengan nama ceria, deskripsi, fakta seru, aktivitas harian, dan fitur favorit anak.
+- **Rekomendasi Ide Kegiatan di Rumah**: 42 template terkurasi pada 7 kategori kegiatan utama × 3 kelompok kelas, menyajikan tepat 7 rekomendasi personal lengkap dengan alasan, potensi, alat/bahan, dan langkah pelaksanaan.
+- **Laporan Perkembangan, Pencapaian & Panduan Orang Tua**: Lencana (*achievements*), bintang, riwayat aktivitas, laporan perkembangan anak, serta artikel panduan orang tua.
+- **Admin Console SD**: 6 grup navigasi (`DASHBOARD`, `MANAJEMEN PENGGUNA`, `KONTEN ANAK SD`, `BANK PERTANYAAN`, `REKOMENDASI & PANDUAN`, `ANALITIK & KEAMANAN`) dengan *audit log*.
 
 ---
 
-## 3. Cara Menjalankan Backend Laravel
+## 3. Menjalankan Backend Laravel
 
 ```powershell
 cd C:\Users\ACER\.gemini\antigravity\scratch\majorfit\backend
 
-# 1. Jalankan migration dan seeder data awal MajorFit
-php artisan migrate:fresh --seed
+# 1. Jalankan migration aman (tanpa menghapus data aktif)
+php artisan migrate
 
-# 2. Pastikan symlink storage aktif (untuk upload foto profil)
+# 2. Seed data katalog SD (idempoten, hanya jika database kosong)
+php artisan db:seed
+
+# 3. Pastikan symlink storage aktif
 php artisan storage:link
 
-# 3. Jalankan server REST API Laravel
-php artisan serve --host=127.0.0.1 --port=8000
+# 4. Jalankan server REST API Laravel
+php artisan serve --host=0.0.0.0 --port=8000
 ```
-
-API aktif di `http://127.0.0.1:8000/api/v1`.
 
 ---
 
-## 4. Cara Menjalankan Frontend Flutter Web
+## 4. Menjalankan Frontend Flutter Web
 
 ```powershell
 cd C:\Users\ACER\.gemini\antigravity\scratch\majorfit\frontend
 
-# 1. Pastikan dependency terpasang
-C:\flutter\bin\flutter.bat pub get
+flutter pub get
+flutter run -d chrome --web-port=5500
 
-# 2. Jalankan Flutter Web pada Chrome (terhubung ke Laravel API lokal)
-C:\flutter\bin\flutter.bat run -d chrome --web-port=5500 --dart-define=API_BASE_URL=http://127.0.0.1:8000/api/v1
-```
-
-Untuk build produksi web:
-```powershell
-C:\flutter\bin\flutter.bat build web --release --dart-define=API_BASE_URL=http://127.0.0.1:8000/api/v1
+# Build produksi:
+flutter build web --release
 ```
 
 ---
 
-## 5. Akun Pengujian (Seeder Pengembangan Lokal)
+## 5. Pengujian
 
-Akun berikut dibuat oleh `UserSeeder` & `SampleStudentJourneySeeder` untuk pengujian lokal:
-
-| Role | Email | Kata Sandi Lokal | Kondisi Data Awal |
-|---|---|---|---|
-| **Admin** | `admin@majorfit.id` | `AdminMajorFit123!` | Akses penuh Console Admin Enterprise |
-| **Student (Lengkap)** | `budi.santoso@student.majorfit.id` | `StudentMajorFit123!` | Sudah menyelesaikan RIASEC + Akademik, memiliki rekomendasi v1, favorit, dan Career Plan |
-| **Student (Baru/Kosong)** | `siti.rahma@student.majorfit.id` | `StudentMajorFit123!` | Belum mengikuti tes (ideal untuk menguji empty state & pengerjaan tes dari awal) |
-| **Student (Kelas 10)** | `dimas.pratama@student.majorfit.id` | `StudentMajorFit123!` | Akun siswa kelas 10 IPS untuk pengujian filter manajemen siswa |
-
----
-
-## 6. Alur Autentikasi, RBAC, dan Pemisahan Dashboard
-
-1. **Satu Sistem Login:** Seluruh pengguna masuk melalui `/login` (`POST /api/v1/auth/login`).
-2. **Verifikasi Role Server-Side:** Backend Laravel memeriksa kolom `role` dan `status` di database (tidak pernah mempercayai `role` dari payload registrasi/frontend) lalu menerbitkan token **Laravel Sanctum**.
-3. **Redirect Otomatis:**
-   - `student` → `/student/dashboard` (`StudentShell`: sidebar putih ramah siswa, 11 menu, header sapaan & notifikasi).
-   - `admin` → `/admin/dashboard` (`AdminShell`: sidebar enterprise Deep Navy dengan 6 grup / 14 menu, header breadcrumb, dan tombol Logout).
-4. **Proteksi Berlapis:**
-   - **Frontend Route Guard (`GoRouter`):** Pengguna belum login diarahkan ke `/login`. Student yang mengakses `/admin/*` diarahkan ke halaman `403 — Akses Ditolak` (`/forbidden`). Admin yang mengakses `/student/*` diarahkan ke `/forbidden`.
-   - **Backend Middleware (`auth:sanctum`, `active`, `role:student`, `role:admin`) & Policies:** Request tanpa login → `HTTP 401`; role tidak berhak atau mengakses data siswa lain → `HTTP 403`.
-   - **Keamanan Tes Akademik:** Field `is_correct` dan `score_value` disembunyikan pada model `AssessmentOption` sehingga kunci jawaban tidak pernah dikirim ke frontend siswa; seluruh penilaian dilakukan di backend (`AcademicScoringService` & `RiasecScoringService`).
-
----
-
-## 7. Daftar Endpoint REST API (`/api/v1`)
-
-### Autentikasi & Profil
-- `POST /auth/register` — Registrasi akun siswa baru
-- `POST /auth/login` — Login tunggal Student & Admin
-- `POST /auth/logout` — Revoke token Sanctum
-- `GET /auth/me` — Data pengguna terautentikasi
-- `POST /auth/forgot-password`, `POST /auth/reset-password` — Pemulihan kata sandi
-- `GET /profile`, `PUT /profile`, `POST /profile/avatar`, `PUT /profile/password`
-
-### Student Portal (`middleware: role:student`)
-- `GET /student/dashboard` — Ringkasan dashboard personal siswa
-- `GET /assessments`, `GET /assessments/{id}`, `GET /assessments/{id}/questions`
-- `POST /assessments/{id}/attempts`, `GET /attempts/{id}`, `PUT /attempts/{id}/answers`, `POST /attempts/{id}/submit`, `GET /attempts/{id}/result`
-- `GET /assessment-history`, `GET /assessment-history/{id}`
-- `POST /recommendations/generate`, `GET /recommendations/latest`, `GET /recommendations/history`, `GET /recommendations/history/{id}`
-- `GET /majors`, `GET /majors/{id}`, `GET /careers`, `GET /careers/{id}`
-- `GET /universities`, `GET /universities/{id}`, `GET /universities/{id}/programs`
-- `GET /scholarships`, `GET /scholarships/{id}`
-- `GET /favorites`, CRUD `/favorites/majors`, `/favorites/careers`, `/favorites/scholarships`
-- CRUD `/career-plans`, `/career-plans/{plan}/tasks`, `/career-plan-tasks/{task}`
-
-### Admin Console (`prefix: /admin`, `middleware: role:admin`)
-- `GET /admin/dashboard`, `GET /admin/analytics`, `GET /admin/audit-logs`
-- `GET /admin/students`, `GET /admin/students/{id}`, `PATCH /admin/students/{id}/status`
-- `GET/POST/PUT /admin/assessments`, `POST /admin/assessments/{id}/archive`, `POST /admin/assessments/{id}/new-version`, `POST /admin/assessments/{id}/domains`, `PUT /admin/domains/{id}`
-- `GET/POST/PUT/DELETE /admin/questions`
-- `GET/POST/PUT/DELETE /admin/majors`, `PUT /admin/majors/{id}/profiles`
-- `GET/POST/PUT/DELETE /admin/careers`
-- `GET/POST/PUT/DELETE /admin/universities`, `POST /admin/universities/{id}/programs`, `PUT/DELETE /admin/study-programs/{id}`
-- `GET/POST/PUT/DELETE /admin/scholarships`
-- `GET/PUT /admin/recommendation-config`, `GET /admin/major-profiles`
-- `GET/PUT /admin/settings`, `POST /admin/admins`, `PATCH /admin/admins/{id}/status`
-
----
-
-## 8. Algoritma Rekomendasi & Versioning
-
-- **Interest Fit (0–100):** Dihitung menggunakan **Cosine Similarity** antara vektor 6 dimensi RIASEC siswa (`R, I, A, S, E, C`) dan profil RIASEC target setiap jurusan.
-- **Academic Fit (0–100):** Dihitung menggunakan **Weighted Target Proficiency Attainment** pada 4 dimensi akademik (`NUM, VER, LOG, SPA`).
-- **Indeks Kecocokan MajorFit (Compatibility Index):**
-  $$\text{Final Score} = \left(\frac{W_{\text{interest}}}{100} \times \text{Interest Fit}\right) + \left(\frac{W_{\text{academic}}}{100} \times \text{Academic Fit}\right)$$
-  dengan bobot awal **70% Minat** dan **30% Akademik** yang dapat dikonfigurasi admin (validasi total tepat 100%).
-- **Snapshot Immutability:** Setiap pembaruan bobot membuat versi baru di `recommendation_configs` dan dicatat ke `admin_audit_logs` tanpa mengubah hasil rekomendasi historis pada `recommendation_runs` dan `recommendation_items`.
-
----
-
-## 9. Menjalankan Pengujian Otomatis
-
-### Backend Laravel (Unit & Feature Tests)
 ```powershell
+# Backend PHPUnit
 cd C:\Users\ACER\.gemini\antigravity\scratch\majorfit\backend
 php artisan test
-```
 
-### Frontend Flutter Web (Static Analysis & Widget Tests)
-```powershell
+# Frontend Analyzer & Widget Tests
 cd C:\Users\ACER\.gemini\antigravity\scratch\majorfit\frontend
-C:\flutter\bin\flutter.bat analyze
-C:\flutter\bin\flutter.bat test
+flutter analyze
+flutter test
 ```

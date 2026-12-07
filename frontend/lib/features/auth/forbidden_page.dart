@@ -12,6 +12,18 @@ class ForbiddenPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final auth = ref.watch(authProvider);
 
+    final description = auth.isParent
+        ? 'Halaman yang Anda tuju bukan bagian dari portal Orang Tua & Child Mode. Silakan kembali ke Dashboard Orang Tua.'
+        : auth.isAdmin
+            ? 'Halaman yang Anda tuju merupakan portal keluarga & Child Mode. Silakan kembali ke Console Administrator MajorFit.'
+            : 'Anda tidak memiliki hak akses untuk membuka halaman ini.';
+
+    final buttonLabel = auth.isAdmin
+        ? 'Kembali ke Admin Dashboard'
+        : auth.isParent
+            ? 'Kembali ke Dashboard Orang Tua'
+            : 'Kembali ke Login';
+
     return Scaffold(
       backgroundColor: MajorFitColors.background,
       body: Center(
@@ -43,11 +55,7 @@ class ForbiddenPage extends ConsumerWidget {
               ),
               const SizedBox(height: 8),
               Text(
-                auth.isStudent
-                    ? 'Halaman yang Anda tuju khusus untuk Administrator MajorFit. Sebagai siswa, Anda hanya dapat mengakses portal Student.'
-                    : auth.isAdmin
-                        ? 'Halaman yang Anda tuju merupakan portal khusus Siswa. Silakan kembali ke Console Administrator MajorFit.'
-                        : 'Anda tidak memiliki hak akses untuk membuka halaman ini.',
+                description,
                 textAlign: TextAlign.center,
                 style: const TextStyle(color: MajorFitColors.textSecondary, height: 1.5),
               ),
@@ -55,13 +63,7 @@ class ForbiddenPage extends ConsumerWidget {
               ElevatedButton.icon(
                 onPressed: () => context.go(auth.isAuthenticated ? auth.homeRoute : '/login'),
                 icon: const Icon(Icons.arrow_back_rounded, size: 18),
-                label: Text(
-                  auth.isAdmin
-                      ? 'Kembali ke Admin Dashboard'
-                      : auth.isStudent
-                          ? 'Kembali ke Student Dashboard'
-                          : 'Kembali ke Login',
-                ),
+                label: Text(buttonLabel),
               ),
             ],
           ),

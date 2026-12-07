@@ -3,18 +3,16 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
-use App\Models\StudentProfile;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Validation\Rule;
 
 class ProfileController extends Controller
 {
     public function show(Request $request): JsonResponse
     {
-        $user = $request->user()->load('studentProfile');
+        $user = $request->user()->load('parentProfile');
 
         return response()->json([
             'success' => true,
@@ -27,7 +25,13 @@ class ProfileController extends Controller
                 'avatar_url' => $user->avatar_url,
                 'last_login_at' => $user->last_login_at?->toIso8601String(),
                 'created_at' => $user->created_at?->toIso8601String(),
-                'student_profile' => $user->studentProfile,
+                'parent_profile' => $user->parentProfile ? [
+                    'relationship_type' => $user->parentProfile->relationship_type,
+                    'phone' => $user->parentProfile->phone,
+                    'city' => $user->parentProfile->city,
+                    'province' => $user->parentProfile->province,
+                    'has_pin' => $user->parentProfile->has_pin,
+                ] : null,
             ],
         ]);
     }
@@ -38,39 +42,10 @@ class ProfileController extends Controller
 
         $validated = $request->validate([
             'name' => ['required', 'string', 'min:2', 'max:150'],
-            'education_level' => ['nullable', Rule::in(['SMA', 'SMK'])],
-            'school_name' => ['nullable', 'string', 'max:180'],
-            'grade_level' => ['nullable', Rule::in(['10', '11', '12'])],
-            'major_track' => ['nullable', 'string', 'max:100'],
-            'phone' => ['nullable', 'string', 'max:30'],
-            'city' => ['nullable', 'string', 'max:120'],
-            'province' => ['nullable', 'string', 'max:120'],
-            'birth_date' => ['nullable', 'date', 'before:today'],
-            'target_graduation_year' => ['nullable', 'integer', 'min:2024', 'max:2035'],
-            'bio' => ['nullable', 'string', 'max:1000'],
         ]);
 
-        $user->update(['name' => $validated['name']]);
-
-        if ($user->isStudent()) {
-            StudentProfile::updateOrCreate(
-                ['user_id' => $user->id],
-                [
-                    'education_level' => $validated['education_level'] ?? ($user->studentProfile?->education_level ?? 'SMA'),
-                    'school_name' => $validated['school_name'] ?? $user->studentProfile?->school_name,
-                    'grade_level' => $validated['grade_level'] ?? ($user->studentProfile?->grade_level ?? '12'),
-                    'major_track' => $validated['major_track'] ?? null,
-                    'phone' => $validated['phone'] ?? null,
-                    'city' => $validated['city'] ?? null,
-                    'province' => $validated['province'] ?? null,
-                    'birth_date' => $validated['birth_date'] ?? null,
-                    'target_graduation_year' => $validated['target_graduation_year'] ?? null,
-                    'bio' => $validated['bio'] ?? null,
-                ]
-            );
-        }
-
-        $user->load('studentProfile');
+        $user->update(['name' => trim($validated['name'])]);
+        $user->load('parentProfile');
 
         return response()->json([
             'success' => true,
@@ -82,7 +57,13 @@ class ProfileController extends Controller
                 'role' => $user->role,
                 'status' => $user->status,
                 'avatar_url' => $user->avatar_url,
-                'student_profile' => $user->studentProfile,
+                'parent_profile' => $user->parentProfile ? [
+                    'relationship_type' => $user->parentProfile->relationship_type,
+                    'phone' => $user->parentProfile->phone,
+                    'city' => $user->parentProfile->city,
+                    'province' => $user->parentProfile->province,
+                    'has_pin' => $user->parentProfile->has_pin,
+                ] : null,
             ],
         ]);
     }
@@ -129,6 +110,12 @@ class ProfileController extends Controller
         }
 
         $user->update(['password' => $validated['password']]);
+
+        // Security: Revoke other active Sanctum tokens when password changes
+        $currentTokenId = $user->currentAccessToken()?->id;
+        if ($currentTokenId) {
+            $user->tokens()->where('id', '!=', $currentTokenId)->delete();
+        }
 
         return response()->json([
             'success' => true,

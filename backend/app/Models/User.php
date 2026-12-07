@@ -3,7 +3,6 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -15,7 +14,7 @@ class User extends Authenticatable
 {
     use HasApiTokens, HasFactory, Notifiable;
 
-    public const ROLE_STUDENT = 'student';
+    public const ROLE_PARENT = 'parent';
     public const ROLE_ADMIN = 'admin';
 
     public const STATUS_ACTIVE = 'active';
@@ -54,9 +53,9 @@ class User extends Authenticatable
         return $this->role === self::ROLE_ADMIN;
     }
 
-    public function isStudent(): bool
+    public function isParent(): bool
     {
-        return $this->role === self::ROLE_STUDENT;
+        return $this->role === self::ROLE_PARENT;
     }
 
     public function isActive(): bool
@@ -77,44 +76,19 @@ class User extends Authenticatable
         return url(Storage::url($this->avatar_path));
     }
 
-    public function studentProfile(): HasOne
+    public function parentProfile(): HasOne
     {
-        return $this->hasOne(StudentProfile::class);
+        return $this->hasOne(ParentProfile::class);
     }
 
-    public function assessmentAttempts(): HasMany
+    public function childProfiles(): HasMany
     {
-        return $this->hasMany(AssessmentAttempt::class);
+        return $this->hasMany(ChildProfile::class, 'parent_user_id');
     }
 
-    public function assessmentResults(): HasMany
+    public function parentalConsents(): HasMany
     {
-        return $this->hasMany(AssessmentResult::class);
-    }
-
-    public function recommendationRuns(): HasMany
-    {
-        return $this->hasMany(RecommendationRun::class);
-    }
-
-    public function savedMajors(): BelongsToMany
-    {
-        return $this->belongsToMany(Major::class, 'saved_majors')->withTimestamps();
-    }
-
-    public function savedCareers(): BelongsToMany
-    {
-        return $this->belongsToMany(Career::class, 'saved_careers')->withTimestamps();
-    }
-
-    public function savedScholarships(): BelongsToMany
-    {
-        return $this->belongsToMany(Scholarship::class, 'saved_scholarships')->withTimestamps();
-    }
-
-    public function careerPlans(): HasMany
-    {
-        return $this->hasMany(CareerPlan::class);
+        return $this->hasMany(ParentalConsent::class, 'parent_user_id');
     }
 
     public function auditLogs(): HasMany

@@ -32,7 +32,7 @@ const List<AdminNavGroup> kAdminNavGroups = [
     title: 'DASHBOARD',
     items: [
       AdminNavItem(
-        label: 'Dashboard Admin',
+        label: 'Dashboard Statistik SD',
         group: 'Dashboard',
         route: '/admin/dashboard',
         icon: Icons.space_dashboard_outlined,
@@ -43,100 +43,112 @@ const List<AdminNavGroup> kAdminNavGroups = [
     title: 'MANAJEMEN PENGGUNA',
     items: [
       AdminNavItem(
-        label: 'Manajemen Siswa',
+        label: 'Akun Orang Tua',
         group: 'Manajemen Pengguna',
-        route: '/admin/students',
-        icon: Icons.groups_outlined,
+        route: '/admin/parents',
+        icon: Icons.family_restroom_outlined,
+      ),
+      AdminNavItem(
+        label: 'Profil Anak SD',
+        group: 'Manajemen Pengguna',
+        route: '/admin/children',
+        icon: Icons.child_care_outlined,
       ),
     ],
   ),
   AdminNavGroup(
-    title: 'MANAJEMEN TES',
+    title: 'KONTEN ANAK SD',
     items: [
       AdminNavItem(
-        label: 'Manajemen Tes RIASEC',
-        group: 'Manajemen Tes',
-        route: '/admin/riasec',
-        icon: Icons.psychology_alt_outlined,
+        label: 'Manajemen Aktivitas SD',
+        group: 'Konten Anak SD',
+        route: '/admin/sd-activities',
+        icon: Icons.extension_outlined,
       ),
       AdminNavItem(
-        label: 'Manajemen Tes Akademik',
-        group: 'Manajemen Tes',
-        route: '/admin/academic-tests',
+        label: 'Kategori & Soal Minat',
+        group: 'Konten Anak SD',
+        route: '/admin/sd-interests',
+        icon: Icons.favorite_border_rounded,
+      ),
+      AdminNavItem(
+        label: 'Tantangan Kemampuan',
+        group: 'Konten Anak SD',
+        route: '/admin/sd-challenges',
         icon: Icons.quiz_outlined,
       ),
       AdminNavItem(
-        label: 'Manajemen Pertanyaan',
-        group: 'Manajemen Tes',
-        route: '/admin/questions',
-        icon: Icons.list_alt_rounded,
-      ),
-    ],
-  ),
-  AdminNavGroup(
-    title: 'MANAJEMEN PENDIDIKAN & KARIER',
-    items: [
-      AdminNavItem(
-        label: 'Manajemen Jurusan',
-        group: 'Pendidikan & Karier',
-        route: '/admin/majors',
-        icon: Icons.school_outlined,
-      ),
-      AdminNavItem(
-        label: 'Manajemen Profesi',
-        group: 'Pendidikan & Karier',
+        label: 'Katalog Profesi',
+        group: 'Konten Anak SD',
         route: '/admin/careers',
         icon: Icons.work_history_outlined,
       ),
+    ],
+  ),
+  AdminNavGroup(
+    title: 'BANK PERTANYAAN',
+    items: [
       AdminNavItem(
-        label: 'Manajemen Universitas',
-        group: 'Pendidikan & Karier',
-        route: '/admin/universities',
-        icon: Icons.account_balance_outlined,
+        label: 'Bank Minatku (132)',
+        group: 'Bank Pertanyaan',
+        route: '/admin/interest-bank',
+        icon: Icons.explore_outlined,
       ),
       AdminNavItem(
-        label: 'Manajemen Beasiswa',
-        group: 'Pendidikan & Karier',
-        route: '/admin/scholarships',
-        icon: Icons.workspace_premium_outlined,
+        label: 'Bank Soal Asah (600)',
+        group: 'Bank Pertanyaan',
+        route: '/admin/question-bank',
+        icon: Icons.library_books_outlined,
+      ),
+      AdminNavItem(
+        label: 'Bank Soal Kepribadian',
+        group: 'Bank Pertanyaan',
+        route: '/admin/personality-questions',
+        icon: Icons.psychology_outlined,
+      ),
+      AdminNavItem(
+        label: 'Edukasi Kepribadian',
+        group: 'Bank Pertanyaan',
+        route: '/admin/personality-education',
+        icon: Icons.auto_stories_outlined,
       ),
     ],
   ),
   AdminNavGroup(
-    title: 'SISTEM REKOMENDASI',
+    title: 'REKOMENDASI & PANDUAN',
     items: [
       AdminNavItem(
-        label: 'Konfigurasi Algoritma',
-        group: 'Sistem Rekomendasi',
-        route: '/admin/recommendation-settings',
-        icon: Icons.tune_rounded,
+        label: 'Bank Kegiatan Rumah',
+        group: 'Rekomendasi & Panduan',
+        route: '/admin/home-activities',
+        icon: Icons.home_work_outlined,
       ),
       AdminNavItem(
-        label: 'Profil Kecocokan Jurusan',
-        group: 'Sistem Rekomendasi',
-        route: '/admin/major-profiles',
-        icon: Icons.grid_view_rounded,
+        label: 'Panduan Orang Tua',
+        group: 'Rekomendasi & Panduan',
+        route: '/admin/parent-guides',
+        icon: Icons.menu_book_outlined,
       ),
     ],
   ),
   AdminNavGroup(
-    title: 'ANALITIK DAN SISTEM',
+    title: 'ANALITIK & KEAMANAN',
     items: [
       AdminNavItem(
-        label: 'Laporan & Analitik',
-        group: 'Analitik & Sistem',
+        label: 'Analitik & Laporan',
+        group: 'Analitik & Keamanan',
         route: '/admin/analytics',
         icon: Icons.analytics_outlined,
       ),
       AdminNavItem(
         label: 'Audit Log',
-        group: 'Analitik & Sistem',
+        group: 'Analitik & Keamanan',
         route: '/admin/audit-logs',
         icon: Icons.receipt_long_outlined,
       ),
       AdminNavItem(
-        label: 'Pengaturan',
-        group: 'Analitik & Sistem',
+        label: 'Pengaturan Platform',
+        group: 'Analitik & Keamanan',
         route: '/admin/settings',
         icon: Icons.settings_outlined,
       ),
@@ -196,7 +208,6 @@ class AdminShell extends ConsumerWidget {
           Expanded(
             child: Column(
               children: [
-                // Enterprise Admin Top Bar with Breadcrumb & Quick Logout
                 Container(
                   height: 64,
                   padding: EdgeInsets.symmetric(horizontal: isDesktop ? 24 : 14),
@@ -216,7 +227,6 @@ class AdminShell extends ConsumerWidget {
                         ),
                         const SizedBox(width: 4),
                       ],
-                      // Enterprise Breadcrumb
                       Expanded(
                         child: Row(
                           children: [
@@ -264,7 +274,6 @@ class AdminShell extends ConsumerWidget {
                           ],
                         ),
                       ),
-                      // Admin account chip
                       if (user != null && width >= 640) ...[
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
@@ -301,7 +310,6 @@ class AdminShell extends ConsumerWidget {
                         ),
                         const SizedBox(width: 12),
                       ],
-                      // Explicit Enterprise Logout Button
                       OutlinedButton.icon(
                         onPressed: handleLogout,
                         style: OutlinedButton.styleFrom(
@@ -315,7 +323,6 @@ class AdminShell extends ConsumerWidget {
                     ],
                   ),
                 ),
-                // Enterprise Data-Driven Main Workspace
                 Expanded(child: child),
               ],
             ),
@@ -341,7 +348,6 @@ class _AdminEnterpriseSidebar extends StatelessWidget {
       color: MajorFitColors.navyDark,
       child: Column(
         children: [
-          // Enterprise Console Brand Header
           Container(
             height: 64,
             padding: const EdgeInsets.symmetric(horizontal: 18),
@@ -351,7 +357,6 @@ class _AdminEnterpriseSidebar extends StatelessWidget {
             ),
             child: const MajorFitLogo(darkSurface: true, badgeText: 'ADMIN', iconSize: 34),
           ),
-          // Grouped Navigation Tree
           Expanded(
             child: ListView.builder(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
@@ -377,14 +382,11 @@ class _AdminEnterpriseSidebar extends StatelessWidget {
                       ),
                       const SizedBox(height: 4),
                       ...group.items.map((item) {
-                        final selected = currentLocation == item.route ||
-                            currentLocation.startsWith('${item.route}/');
+                        final selected = currentLocation == item.route || currentLocation.startsWith('${item.route}/');
                         return Padding(
                           padding: const EdgeInsets.only(bottom: 2),
                           child: Material(
-                            color: selected
-                                ? MajorFitColors.blue.withValues(alpha: 0.22)
-                                : Colors.transparent,
+                            color: selected ? MajorFitColors.blue.withValues(alpha: 0.22) : Colors.transparent,
                             borderRadius: BorderRadius.circular(8),
                             child: InkWell(
                               borderRadius: BorderRadius.circular(8),
@@ -393,7 +395,7 @@ class _AdminEnterpriseSidebar extends StatelessWidget {
                                 decoration: BoxDecoration(
                                   borderRadius: BorderRadius.circular(8),
                                   border: selected
-                                      ? Border(
+                                      ? const Border(
                                           left: BorderSide(color: MajorFitColors.accent, width: 3),
                                         )
                                       : null,
@@ -431,7 +433,6 @@ class _AdminEnterpriseSidebar extends StatelessWidget {
               },
             ),
           ),
-          // Console Footer Info
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             decoration: BoxDecoration(
@@ -447,7 +448,7 @@ class _AdminEnterpriseSidebar extends StatelessWidget {
                 const SizedBox(width: 8),
                 const Expanded(
                   child: Text(
-                    'MajorFit Enterprise v1.0',
+                    'MajorFit SD Platform v2.0',
                     style: TextStyle(color: Colors.white54, fontSize: 11.5),
                     overflow: TextOverflow.ellipsis,
                   ),

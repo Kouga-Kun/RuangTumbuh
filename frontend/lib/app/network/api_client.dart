@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 
 class ApiException implements Exception {
   final String message;
@@ -25,10 +26,20 @@ class ApiException implements Exception {
 }
 
 class ApiClient {
-  static const String baseUrl = String.fromEnvironment(
+  static const String _configuredBaseUrl = String.fromEnvironment(
     'API_BASE_URL',
-    defaultValue: 'http://127.0.0.1:8000/api/v1',
+    defaultValue: '',
   );
+
+  static String get baseUrl {
+    if (_configuredBaseUrl.isNotEmpty) {
+      return _configuredBaseUrl;
+    }
+    if (kIsWeb && Uri.base.host.isNotEmpty) {
+      return '${Uri.base.scheme}://${Uri.base.host}:8000/api/v1';
+    }
+    return 'http://127.0.0.1:8000/api/v1';
+  }
 
   late final Dio dio;
   String? _token;
@@ -140,6 +151,14 @@ class ApiClient {
   ApiException _handleError(DioException e) {
     final status = e.response?.statusCode;
     final data = e.response?.data;
+
+    if (status == 429) {
+      final serverMsg = (data is Map<String, dynamic>) ? data['message']?.toString() : null;
+      final friendly = (serverMsg != null && serverMsg.isNotEmpty && serverMsg != 'Too Many Requests.')
+          ? serverMsg
+          : 'Terlalu banyak percobaan dalam waktu singkat. Silakan tunggu 1 menit lalu coba kembali.';
+      return ApiException(friendly, statusCode: status);
+    }
 
     if (data is Map<String, dynamic>) {
       final message = data['message']?.toString() ?? 'Permintaan gagal diproses.';

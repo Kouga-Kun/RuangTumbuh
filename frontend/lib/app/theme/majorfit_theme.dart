@@ -25,7 +25,7 @@ class MajorFitColors {
   static const Color border = Color(0xFFE2E8F0);
   static const Color borderStrong = Color(0xFFCBD5E1);
 
-  // Student Dashboard Themed Card Palettes (Soft Tints + Crisp Accents)
+  // Child & Parent Dashboard Themed Card Palettes (Soft Tints + Crisp Accents)
   static const Color amberSurface = Color(0xFFFFFDF5);
   static const Color amberSurfaceEnd = Color(0xFFFEF3C7);
   static const Color amberBorder = Color(0xFFFCD34D);
@@ -66,23 +66,6 @@ class MajorFitColors {
   static const Color errorSoft = Color(0xFFFEE2E2);
   static const Color info = Color(0xFF0284C7);
   static const Color infoSoft = Color(0xFFE0F2FE);
-
-  // RIASEC Dimension Colors (harmonious professional palette)
-  static const Map<String, Color> riasecColors = {
-    'R': Color(0xFF0F766E),
-    'I': Color(0xFF2563EB),
-    'A': Color(0xFF9333EA),
-    'S': Color(0xFF10B981),
-    'E': Color(0xFFD97706),
-    'C': Color(0xFF475569),
-  };
-
-  static const Map<String, Color> academicColors = {
-    'NUM': Color(0xFF2563EB),
-    'VER': Color(0xFF0F766E),
-    'LOG': Color(0xFF7C3AED),
-    'SPA': Color(0xFFD97706),
-  };
 }
 
 class MajorFitTheme {

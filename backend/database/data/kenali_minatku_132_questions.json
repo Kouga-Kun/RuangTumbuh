@@ -1,0 +1,394 @@
+{
+  "version": "PDF_V1_132",
+  "source_document": "MajorFit_Bank_Pertanyaan_Kenali_Minatku_132.pdf",
+  "title": "Bank Pertanyaan Kenali Minatku (Versi 1.0)",
+  "disclaimer": "Dokumen kerja untuk membantu anak mengenali kegiatan yang menarik untuk dicoba. Hasilnya merupakan gambaran eksplorasi awal, bukan tes psikologi, diagnosis, atau penentu bakat dan cita-cita.",
+  "domains": [
+    {
+      "code": "REA",
+      "sort_order": 1,
+      "name": "Realistic - Praktik dan Keterampilan",
+      "short_name": "Praktik & Keterampilan",
+      "kid_label": "Membuat & Merakit",
+      "domain_group": "riasec",
+      "related_riasec_codes": [],
+      "mapped_home_interest_code": "MAKER",
+      "mapped_home_category_codes": ["BUILD_DESIGN", "INDEPENDENCE"],
+      "icon_key": "construction",
+      "color_hex": "#D97706",
+      "description": "Kegiatan membuat, merakit, memperbaiki, menggunakan alat, dan belajar melalui praktik langsung.",
+      "parent_guidance": "Ketertarikan pada bidang ini mencerminkan kenyamanan anak belajar dengan tangan secara langsung—merakit, membangun, dan menguji benda nyata. Dampingi anak dengan proyek aman sesuai usia.",
+      "sample_activities": {
+        "1-2": ["Menyusun menara dari balok susun atau LEGO", "Membuat mobil-mobilan atau rumah dari kardus dan gulungan kertas", "Merakit puzzle kayu atau mainan sesuai gambar"],
+        "3-4": ["Membuat jembatan mini dari stik es krim dan menguji kekuatannya", "Mengubah botol plastik/kardus bekas menjadi tempat pensil", "Merakit model kendaraan sederhana bersama orang tua"],
+        "5-6": ["Merancang prototipe organizer meja belajar dari bahan daur ulang", "Membuat alat penyaring air sederhana untuk eksperimen", "Memeriksa dan merawat sepeda atau peralatan sederhana dengan pendampingan"]
+      }
+    },
+    {
+      "code": "INV",
+      "sort_order": 2,
+      "name": "Investigative - Penelitian dan Penemuan",
+      "short_name": "Penelitian & Penemuan",
+      "kid_label": "Mengamati & Meneliti",
+      "domain_group": "riasec",
+      "related_riasec_codes": [],
+      "mapped_home_interest_code": "LOGIC",
+      "mapped_home_category_codes": ["SCIENCE_NATURE", "DAILY_MATH"],
+      "icon_key": "science",
+      "color_hex": "#2563EB",
+      "description": "Kegiatan bertanya, mengamati, mencoba, membandingkan, mencari pola, dan memahami sebab-akibat.",
+      "parent_guidance": "Ketertarikan pada bidang ini menunjukkan rasa ingin tahu anak terhadap alasan di balik suatu fenomena. Ajak anak bertanya, memprediksi, dan mencoba percobaan sederhana di rumah.",
+      "sample_activities": {
+        "1-2": ["Percobaan benda mengapung dan tenggelam di baskom air", "Mengamati es batu mencair di tempat teduh vs panas", "Bermain tebak perubahan bayangan dengan senter"],
+        "3-4": ["Menguji benda di rumah dengan magnet dan mencatat hasilnya", "Percobaan membandingkan bahan yang paling cepat menyerap air", "Permainan teka-teki pola angka dan bentuk"],
+        "5-6": ["Membuat tabel/grafik pertumbuhan tanaman mingguan", "Menyelidiki gerak benda di permukaan licin vs kasar", "Membaca sumber tepercaya tentang cuaca dan fenomena alam"]
+      }
+    },
+    {
+      "code": "ART",
+      "sort_order": 3,
+      "name": "Artistic - Seni dan Kreativitas",
+      "short_name": "Seni & Kreativitas",
+      "kid_label": "Menggambar & Berkarya",
+      "domain_group": "riasec",
+      "related_riasec_codes": [],
+      "mapped_home_interest_code": "ART",
+      "mapped_home_category_codes": ["ART_STUDIO", "STORY_ROLEPLAY"],
+      "icon_key": "palette",
+      "color_hex": "#9333EA",
+      "description": "Kegiatan menggambar, merancang, menciptakan cerita, musik, gerak, dan berbagai bentuk ekspresi.",
+      "parent_guidance": "Ketertarikan pada bidang ini memperlihatkan keinginan anak mengekspresikan ide melalui warna, bentuk, cerita, musik, atau gerak. Fokus pada kebebasan berkarya, bukan kesempurnaan hasil.",
+      "sample_activities": {
+        "1-2": ["Menggambar bebas dengan krayon atau cat air di kanvas/buku gambar", "Membuat cerita bergambar tentang hewan favorit", "Membuat kolase dan hiasan dari kertas warna"],
+        "3-4": ["Membuat komik pendek dengan tokoh dan dialog ciptaan sendiri", "Merancang poster kebersihan dengan warna dan ilustrasi menarik", "Mencoba alat musik sederhana untuk membuat irama"],
+        "5-6": ["Menulis cerita pendek dengan alur dan akhir cerita sendiri", "Merancang ilustrasi/poster bertema lingkungan bergaya khas", "Menyusun video pendek atau pameran karya mini di rumah"]
+      }
+    },
+    {
+      "code": "SOC",
+      "sort_order": 4,
+      "name": "Social - Sosial dan Membantu",
+      "short_name": "Sosial & Membantu",
+      "kid_label": "Bekerja Sama & Membantu",
+      "domain_group": "riasec",
+      "related_riasec_codes": [],
+      "mapped_home_interest_code": "SOCIAL",
+      "mapped_home_category_codes": ["COOP_GAMES", "STORY_ROLEPLAY"],
+      "icon_key": "diversity_3",
+      "color_hex": "#10B981",
+      "description": "Kegiatan bekerja bersama, mendengarkan, menjelaskan, membantu, dan memperhatikan kebutuhan orang lain.",
+      "parent_guidance": "Ketertarikan pada bidang ini mencerminkan kepedulian dan kenyamanan anak saat berinteraksi, mendengarkan, serta membantu sesama. Berikan pengalaman kerja sama yang hangat.",
+      "sample_activities": {
+        "1-2": ["Merapikan mainan bersama keluarga sebagai tim", "Bermain peran menolong teman atau anggota keluarga", "Menjelaskan aturan permainan papan sederhana kepada adik/orang tua"],
+        "3-4": ["Menyiapkan paket berbagi buku atau alat tulis layak pakai", "Permainan papan kooperatif yang mengutamakan diskusi", "Belajar bersama dengan saling menjelaskan satu langkah yang dipahami"],
+        "5-6": ["Mendampingi adik atau anak lebih muda membaca cerita", "Merencanakan kegiatan sosial kecil bersama keluarga/lingkungan", "Berlatih menjadi moderator diskusi keluarga agar semua didengar"]
+      }
+    },
+    {
+      "code": "ENT",
+      "sort_order": 5,
+      "name": "Enterprising - Kepemimpinan dan Inisiatif",
+      "short_name": "Kepemimpinan & Inisiatif",
+      "kid_label": "Mengusulkan Ide & Mengajak",
+      "domain_group": "riasec",
+      "related_riasec_codes": [],
+      "mapped_home_interest_code": "STORY",
+      "mapped_home_category_codes": ["COOP_GAMES", "INDEPENDENCE"],
+      "icon_key": "campaign",
+      "color_hex": "#EA580C",
+      "description": "Kegiatan mengusulkan ide, mengajak orang lain, mengatur kegiatan, mengambil inisiatif, dan menyampaikan gagasan.",
+      "parent_guidance": "Ketertarikan pada bidang ini tampak saat anak senang mengusulkan ide, mengoordinasikan aktivitas, atau berbicara di depan kelompok. Dukung keberanian berpendapat sambil melatih sikap mendengarkan.",
+      "sample_activities": {
+        "1-2": ["Memilih dan mengusulkan permainan akhir pekan bersama keluarga", "Bermain peran sebagai pemandu aturan permainan", "Menceritakan usul kegiatan di depan anggota keluarga"],
+        "3-4": ["Simulasi bazar kecil di rumah dengan rencana sederhana", "Merancang ide menata pojok baca agar lebih nyaman", "Membagi peran tugas kecil saat piknik atau memasak bersama"],
+        "5-6": ["Merencanakan presentasi mini tentang topik favorit", "Membuat konsep produk kerajinan sederhana untuk proyek kewirausahaan", "Menyusun rencana langkah kegiatan keluarga dari awal hingga selesai"]
+      }
+    },
+    {
+      "code": "CON",
+      "sort_order": 6,
+      "name": "Conventional - Keteraturan dan Pengelolaan",
+      "short_name": "Keteraturan & Pengelolaan",
+      "kid_label": "Menata & Mencatat Rapi",
+      "domain_group": "riasec",
+      "related_riasec_codes": [],
+      "mapped_home_interest_code": "LOGIC",
+      "mapped_home_category_codes": ["INDEPENDENCE", "DAILY_MATH"],
+      "icon_key": "checklist",
+      "color_hex": "#475569",
+      "description": "Kegiatan mengelompokkan, menyusun jadwal, mencatat, memeriksa, dan menjaga informasi atau barang tetap teratur.",
+      "parent_guidance": "Ketertarikan pada bidang ini mencerminkan kesenangan anak pada struktur, ketelitian, pencatatan, dan kerapian. Beri ruang anak mencoba membuat daftar atau tabel sederhana.",
+      "sample_activities": {
+        "1-2": ["Mengelompokkan pensil warna dan mainan berdasarkan jenis/ukuran", "Menata buku cerita di rak dengan urutan pilihan sendiri", "Mencentang daftar periksa barang bawaan sekolah"],
+        "3-4": ["Membuat daftar tugas mingguan dengan warna/stiker", "Menjadi pencatat skor saat permainan keluarga", "Mengelompokkan buku bacaan rumah berdasarkan tema"],
+        "5-6": ["Membuat jadwal belajar dan mengevaluasinya setiap akhir pekan", "Mengolah hasil survei kecil keluarga dalam tabel rapi", "Menyusun daftar perlengkapan sebelum bepergian bersama keluarga"]
+      }
+    },
+    {
+      "code": "ALM",
+      "sort_order": 7,
+      "name": "Alam dan Lingkungan",
+      "short_name": "Alam & Lingkungan",
+      "kid_label": "Mencintai Alam",
+      "domain_group": "context_extension",
+      "related_riasec_codes": ["REA", "INV"],
+      "mapped_home_interest_code": "NATURE",
+      "mapped_home_category_codes": ["SCIENCE_NATURE"],
+      "icon_key": "eco",
+      "color_hex": "#059669",
+      "description": "Kegiatan mengenal makhluk hidup, merawat alam, mengamati lingkungan, dan memahami keberlanjutan.",
+      "parent_guidance": "Bidang ini merupakan konteks eksplorasi tambahan (bukan tipe RIASEC baru) yang sering beririsan dengan Realistic dan Investigative. Ajak anak berinteraksi aman dengan alam sekitar.",
+      "sample_activities": {
+        "1-2": ["Menanam biji kacang hijau atau benih tanaman di pot kecil", "Mengamati kupu-kupu, semut, dan perbedaan bentuk daun di taman", "Belajar memilah sampah organik dan anorganik di rumah"],
+        "3-4": ["Membuat jurnal pertumbuhan tanaman selama 2–4 minggu", "Mencatat hewan yang berkunjung ke halaman tanpa mengganggunya", "Tantangan keluarga mengurangi plastik sekali pakai"],
+        "5-6": ["Memetakan jenis tanaman dan kebutuhan perawatannya di sekitar rumah", "Mencatat dan membandingkan kebiasaan hemat air harian", "Membuat poster/kampanye mini menjaga keanekaragaman hayati lokal"]
+      }
+    },
+    {
+      "code": "OLA",
+      "sort_order": 8,
+      "name": "Olahraga dan Aktivitas Fisik",
+      "short_name": "Olahraga & Gerak",
+      "kid_label": "Bergerak & Berolahraga",
+      "domain_group": "context_extension",
+      "related_riasec_codes": ["REA", "SOC"],
+      "mapped_home_interest_code": "SOCIAL",
+      "mapped_home_category_codes": ["COOP_GAMES", "INDEPENDENCE"],
+      "icon_key": "sports_soccer",
+      "color_hex": "#0284C7",
+      "description": "Kegiatan bergerak, melatih koordinasi, mencoba olahraga, bermain aktif, dan menyusun strategi gerak.",
+      "parent_guidance": "Bidang ini merupakan konteks eksplorasi tambahan (bukan tipe RIASEC baru) yang dapat beririsan dengan Realistic dan Social. Fasilitasi gerak aktif yang aman dan menyenangkan.",
+      "sample_activities": {
+        "1-2": ["Bermain lempar tangkap bola ringan di halaman", "Membuat lintasan rintangan sederhana yang aman di rumah/taman", "Menari bebas mengikuti irama lagu anak"],
+        "3-4": ["Mencoba latihan dasar bulu tangkis, sepak bola, atau renang dengan pengawasan", "Permainan estafet dan keseimbangan bersama keluarga/teman", "Berlatih rangkaian gerak senam ceria"],
+        "5-6": ["Menyusun target olahraga ringan mingguan dan mencatat progresnya", "Berdiskusi strategi permainan beregu saat bermain bersama", "Mempelajari permainan tradisional yang melatih kelincahan dan kerja sama"]
+      }
+    },
+    {
+      "code": "DIG",
+      "sort_order": 9,
+      "name": "Teknologi dan Digital",
+      "short_name": "Teknologi & Digital",
+      "kid_label": "Teknologi & Karya Digital",
+      "domain_group": "context_extension",
+      "related_riasec_codes": ["REA", "INV", "ART"],
+      "mapped_home_interest_code": "LOGIC",
+      "mapped_home_category_codes": ["BUILD_DESIGN", "DAILY_MATH", "ART_STUDIO"],
+      "icon_key": "devices",
+      "color_hex": "#4F46E5",
+      "description": "Kegiatan menggunakan teknologi secara aman untuk membuat karya, memecahkan masalah, dan memahami cara kerja perangkat.",
+      "parent_guidance": "Bidang ini merupakan konteks eksplorasi tambahan (bukan tipe RIASEC baru) yang dapat beririsan dengan Realistic, Investigative, dan Artistic. Pastikan penggunaan gawai aman, terarah, dan didampingi.",
+      "sample_activities": {
+        "1-2": ["Menggambar digital sederhana dengan pendampingan orang tua", "Permainan edukasi menyusun urutan langkah (coding unplugged/visual)", "Merekam suara cerita pendek bersama orang tua"],
+        "3-4": ["Membuat animasi sederhana dari rangkaian gambar (flipbook/aplikasi anak)", "Mencoba pemrograman visual berbasis blok (misalnya ScratchJr/Scratch)", "Membuat poster digital untuk kegiatan belajar"],
+        "5-6": ["Merancang prototipe permainan digital sederhana sesuai usia", "Membuat slide presentasi digital yang memadukan teks dan gambar", "Diskusi keamanan digital dan kebiasaan melindungi data pribadi"]
+      }
+    },
+    {
+      "code": "KES",
+      "sort_order": 10,
+      "name": "Kesehatan dan Kepedulian",
+      "short_name": "Kesehatan & Kepedulian",
+      "kid_label": "Hidup Sehat & Peduli",
+      "domain_group": "context_extension",
+      "related_riasec_codes": ["INV", "SOC"],
+      "mapped_home_interest_code": "SOCIAL",
+      "mapped_home_category_codes": ["INDEPENDENCE", "SCIENCE_NATURE"],
+      "icon_key": "health_and_safety",
+      "color_hex": "#E11D48",
+      "description": "Kegiatan mengenal tubuh, kebiasaan sehat, keselamatan, kebersihan, dan kepedulian terhadap kesejahteraan.",
+      "parent_guidance": "Bidang ini merupakan konteks eksplorasi tambahan (bukan tipe RIASEC baru) yang beririsan dengan Investigative dan Social. Libatkan anak dalam kebiasaan sehat sehari-hari tanpa paksaan.",
+      "sample_activities": {
+        "1-2": ["Menyiapkan camilan buah sehat bersama orang tua", "Mempraktikkan langkah cuci tangan yang benar sambil bernyanyi", "Mengenal bagian tubuh dan kegunaannya lewat buku bergambar"],
+        "3-4": ["Menyusun kolase 'piring makan sehat' dari gambar makanan", "Mencatat kebiasaan tidur, minum air, dan gerak sehat selama seminggu", "Simulasi cara meminta bantuan orang dewasa dalam situasi darurat"],
+        "5-6": ["Membuat poster/kampanye kebiasaan hidup bersih dan sehat", "Mencari informasi tepercaya tentang gizi, tidur, dan kesehatan tubuh", "Mengenal cara mengelola emosi dan menjaga kesehatan mental harian"]
+      }
+    },
+    {
+      "code": "BUD",
+      "sort_order": 11,
+      "name": "Budaya dan Bahasa",
+      "short_name": "Budaya & Bahasa",
+      "kid_label": "Cerita, Bahasa & Budaya",
+      "domain_group": "context_extension",
+      "related_riasec_codes": ["ART", "SOC"],
+      "mapped_home_interest_code": "STORY",
+      "mapped_home_category_codes": ["STORY_ROLEPLAY", "ART_STUDIO"],
+      "icon_key": "translate",
+      "color_hex": "#0D9488",
+      "description": "Kegiatan mengenal bahasa, cerita, tradisi, seni budaya, dan keberagaman masyarakat.",
+      "parent_guidance": "Bidang ini merupakan konteks eksplorasi tambahan (bukan tipe RIASEC baru) yang beririsan dengan Artistic dan Social. Perkenalkan kekayaan bahasa daerah, cerita rakyat, dan bahasa asing secara santai.",
+      "sample_activities": {
+        "1-2": ["Belajar kata sapaan sederhana dalam beberapa bahasa daerah", "Membaca atau mendengarkan cerita rakyat bersama sebelum tidur", "Mengenal motif kain/pakaian tradisional dan mencoba gerak tari ringan"],
+        "3-4": ["Berlatih perkenalan diri singkat dalam bahasa daerah/asing", "Membandingkan tokoh dan pesan dari dua cerita rakyat berbeda", "Mengenal bunyi alat musik tradisional atau kuliner Nusantara"],
+        "5-6": ["Membuat kamus mini bergambar berisi kosakata bahasa daerah/asing", "Mewawancarai kakek/nenek atau orang tua tentang tradisi keluarga", "Membaca cerita lintas budaya dan mendiskusikan nilai-nilainya"]
+      }
+    }
+  ],
+  "questions": [
+    {"code": "MF-MIN-G12-REA-01", "grade_band": "1-2", "domain_code": "REA", "item_number": 1, "question_text": "Kamu mendapat balok susun. Seberapa tertarik kamu mencoba membuat menara yang tinggi dan kokoh?"},
+    {"code": "MF-MIN-G12-REA-02", "grade_band": "1-2", "domain_code": "REA", "item_number": 2, "question_text": "Ada mainan yang perlu dirakit mengikuti gambar. Seberapa tertarik kamu mencoba menyusunnya sendiri?"},
+    {"code": "MF-MIN-G12-REA-03", "grade_band": "1-2", "domain_code": "REA", "item_number": 3, "question_text": "Kamu memiliki kardus dan gulungan kertas. Seberapa tertarik kamu membuat benda sederhana dari bahan itu?"},
+    {"code": "MF-MIN-G12-REA-04", "grade_band": "1-2", "domain_code": "REA", "item_number": 4, "question_text": "Saat melihat sepeda atau mainan yang perlu diperiksa bersama orang dewasa, seberapa tertarik kamu membantu mencari bagian yang perlu diperbaiki?"},
+
+    {"code": "MF-MIN-G12-INV-01", "grade_band": "1-2", "domain_code": "INV", "item_number": 1, "question_text": "Kamu melihat es batu mencair. Seberapa tertarik kamu mengamati apa yang terjadi jika es diletakkan di tempat berbeda?"},
+    {"code": "MF-MIN-G12-INV-02", "grade_band": "1-2", "domain_code": "INV", "item_number": 2, "question_text": "Ada beberapa biji tanaman. Seberapa tertarik kamu melihat perubahan yang terjadi setelah biji ditanam dan disiram?"},
+    {"code": "MF-MIN-G12-INV-03", "grade_band": "1-2", "domain_code": "INV", "item_number": 3, "question_text": "Kamu menemukan benda yang dapat mengapung dan tenggelam. Seberapa tertarik kamu mencoba benda lain untuk membandingkannya?"},
+    {"code": "MF-MIN-G12-INV-04", "grade_band": "1-2", "domain_code": "INV", "item_number": 4, "question_text": "Kamu melihat bayangan tubuhmu berubah saat berpindah tempat. Seberapa tertarik kamu mencari tahu mengapa hal itu terjadi?"},
+
+    {"code": "MF-MIN-G12-ART-01", "grade_band": "1-2", "domain_code": "ART", "item_number": 1, "question_text": "Kamu mendapat kertas dan krayon untuk membuat gambar bebas. Seberapa tertarik kamu membuat gambar dengan idemu sendiri?"},
+    {"code": "MF-MIN-G12-ART-02", "grade_band": "1-2", "domain_code": "ART", "item_number": 2, "question_text": "Kamu boleh membuat cerita bergambar tentang hewan. Seberapa tertarik kamu menggambar tokoh dan jalan ceritanya?"},
+    {"code": "MF-MIN-G12-ART-03", "grade_band": "1-2", "domain_code": "ART", "item_number": 3, "question_text": "Ada musik yang sedang diputar. Seberapa tertarik kamu bergerak atau menari mengikuti iramanya?"},
+    {"code": "MF-MIN-G12-ART-04", "grade_band": "1-2", "domain_code": "ART", "item_number": 4, "question_text": "Kamu memiliki kertas warna dan bahan kerajinan. Seberapa tertarik kamu membuat hiasan sederhana?"},
+
+    {"code": "MF-MIN-G12-SOC-01", "grade_band": "1-2", "domain_code": "SOC", "item_number": 1, "question_text": "Temanmu kesulitan membawa beberapa buku. Seberapa tertarik kamu menawarkan bantuan?"},
+    {"code": "MF-MIN-G12-SOC-02", "grade_band": "1-2", "domain_code": "SOC", "item_number": 2, "question_text": "Ada teman baru yang belum memiliki teman bermain. Seberapa tertarik kamu mengajaknya bermain bersama?"},
+    {"code": "MF-MIN-G12-SOC-03", "grade_band": "1-2", "domain_code": "SOC", "item_number": 3, "question_text": "Adik atau teman belum memahami aturan permainan. Seberapa tertarik kamu menjelaskan aturan dengan sabar?"},
+    {"code": "MF-MIN-G12-SOC-04", "grade_band": "1-2", "domain_code": "SOC", "item_number": 4, "question_text": "Kamu dan teman-teman diminta merapikan alat bermain bersama. Seberapa tertarik kamu bekerja sama menyelesaikannya?"},
+
+    {"code": "MF-MIN-G12-ENT-01", "grade_band": "1-2", "domain_code": "ENT", "item_number": 1, "question_text": "Kamu dan teman-teman ingin bermain bersama. Seberapa tertarik kamu mengusulkan permainan yang bisa dilakukan semua orang?"},
+    {"code": "MF-MIN-G12-ENT-02", "grade_band": "1-2", "domain_code": "ENT", "item_number": 2, "question_text": "Kelompokmu akan membuat karya bersama. Seberapa tertarik kamu mengajak teman menentukan apa yang akan dibuat?"},
+    {"code": "MF-MIN-G12-ENT-03", "grade_band": "1-2", "domain_code": "ENT", "item_number": 3, "question_text": "Saat bermain peran, seberapa tertarik kamu mencoba menjadi orang yang menjelaskan aturan permainan?"},
+    {"code": "MF-MIN-G12-ENT-04", "grade_band": "1-2", "domain_code": "ENT", "item_number": 4, "question_text": "Kelasmu akan memilih kegiatan menyenangkan. Seberapa tertarik kamu menyampaikan usul di depan teman-teman?"},
+
+    {"code": "MF-MIN-G12-CON-01", "grade_band": "1-2", "domain_code": "CON", "item_number": 1, "question_text": "Kamu memiliki pensil dengan beberapa warna. Seberapa tertarik kamu mengelompokkannya agar mudah ditemukan?"},
+    {"code": "MF-MIN-G12-CON-02", "grade_band": "1-2", "domain_code": "CON", "item_number": 2, "question_text": "Mainanmu perlu disimpan setelah bermain. Seberapa tertarik kamu menyusunnya berdasarkan jenis atau ukuran?"},
+    {"code": "MF-MIN-G12-CON-03", "grade_band": "1-2", "domain_code": "CON", "item_number": 3, "question_text": "Kamu memiliki beberapa buku cerita. Seberapa tertarik kamu menatanya di rak dengan urutan tertentu?"},
+    {"code": "MF-MIN-G12-CON-04", "grade_band": "1-2", "domain_code": "CON", "item_number": 4, "question_text": "Ada daftar sederhana tentang barang yang perlu dibawa ke sekolah. Seberapa tertarik kamu memeriksa barang satu per satu?"},
+
+    {"code": "MF-MIN-G12-ALM-01", "grade_band": "1-2", "domain_code": "ALM", "item_number": 1, "question_text": "Kamu memiliki pot kecil dan benih tanaman. Seberapa tertarik kamu menanam dan merawatnya bersama orang dewasa?"},
+    {"code": "MF-MIN-G12-ALM-02", "grade_band": "1-2", "domain_code": "ALM", "item_number": 2, "question_text": "Saat berjalan di taman, kamu melihat kupu-kupu dan semut. Seberapa tertarik kamu mengamati hewan-hewan itu dari jarak aman?"},
+    {"code": "MF-MIN-G12-ALM-03", "grade_band": "1-2", "domain_code": "ALM", "item_number": 3, "question_text": "Kamu menemukan daun dengan bentuk dan warna berbeda. Seberapa tertarik kamu mengumpulkan pengamatan tentang perbedaannya?"},
+    {"code": "MF-MIN-G12-ALM-04", "grade_band": "1-2", "domain_code": "ALM", "item_number": 4, "question_text": "Ada sampah yang perlu dipilah di rumah. Seberapa tertarik kamu belajar memisahkan sampah sesuai jenisnya?"},
+
+    {"code": "MF-MIN-G12-OLA-01", "grade_band": "1-2", "domain_code": "OLA", "item_number": 1, "question_text": "Kamu diajak bermain lempar tangkap bola ringan. Seberapa tertarik kamu mencoba permainan itu?"},
+    {"code": "MF-MIN-G12-OLA-02", "grade_band": "1-2", "domain_code": "OLA", "item_number": 2, "question_text": "Ada kegiatan menari mengikuti lagu anak. Seberapa tertarik kamu mencoba mengikuti gerakannya?"},
+    {"code": "MF-MIN-G12-OLA-03", "grade_band": "1-2", "domain_code": "OLA", "item_number": 3, "question_text": "Kamu melihat lintasan rintangan sederhana yang aman. Seberapa tertarik kamu mencoba melewati rintangan bersama pendamping?"},
+    {"code": "MF-MIN-G12-OLA-04", "grade_band": "1-2", "domain_code": "OLA", "item_number": 4, "question_text": "Teman-teman mengajak bermain permainan gerak di halaman. Seberapa tertarik kamu ikut bergerak dan bermain bersama?"},
+
+    {"code": "MF-MIN-G12-DIG-01", "grade_band": "1-2", "domain_code": "DIG", "item_number": 1, "question_text": "Kamu menggunakan aplikasi menggambar sederhana dengan pendampingan. Seberapa tertarik kamu membuat gambar digital?"},
+    {"code": "MF-MIN-G12-DIG-02", "grade_band": "1-2", "domain_code": "DIG", "item_number": 2, "question_text": "Ada permainan edukasi yang mengajakmu menyusun urutan langkah. Seberapa tertarik kamu mencoba menyelesaikan tantangannya?"},
+    {"code": "MF-MIN-G12-DIG-03", "grade_band": "1-2", "domain_code": "DIG", "item_number": 3, "question_text": "Kamu melihat robot mainan bergerak mengikuti tombol. Seberapa tertarik kamu mencoba memahami cara mengendalikannya?"},
+    {"code": "MF-MIN-G12-DIG-04", "grade_band": "1-2", "domain_code": "DIG", "item_number": 4, "question_text": "Kamu dapat merekam suara untuk membuat cerita pendek. Seberapa tertarik kamu mencoba membuat rekaman ceritamu?"},
+
+    {"code": "MF-MIN-G12-KES-01", "grade_band": "1-2", "domain_code": "KES", "item_number": 1, "question_text": "Kamu diajak mengenal bagian tubuh melalui gambar atau permainan. Seberapa tertarik kamu mempelajari nama dan kegunaannya?"},
+    {"code": "MF-MIN-G12-KES-02", "grade_band": "1-2", "domain_code": "KES", "item_number": 2, "question_text": "Kamu membantu menyiapkan buah untuk camilan sehat bersama orang dewasa. Seberapa tertarik kamu mencoba kegiatan itu?"},
+    {"code": "MF-MIN-G12-KES-03", "grade_band": "1-2", "domain_code": "KES", "item_number": 3, "question_text": "Kamu belajar langkah mencuci tangan yang benar. Seberapa tertarik kamu mempraktikkannya sampai hafal?"},
+    {"code": "MF-MIN-G12-KES-04", "grade_band": "1-2", "domain_code": "KES", "item_number": 4, "question_text": "Boneka atau mainanmu terlihat perlu dirawat. Seberapa tertarik kamu membersihkannya agar tetap bersih dan nyaman digunakan?"},
+
+    {"code": "MF-MIN-G12-BUD-01", "grade_band": "1-2", "domain_code": "BUD", "item_number": 1, "question_text": "Kamu mendengar kata sapaan dalam bahasa daerah yang berbeda. Seberapa tertarik kamu belajar mengucapkan kata-kata itu?"},
+    {"code": "MF-MIN-G12-BUD-02", "grade_band": "1-2", "domain_code": "BUD", "item_number": 2, "question_text": "Ada cerita rakyat dengan tokoh yang menarik. Seberapa tertarik kamu mendengarkan atau membaca ceritanya?"},
+    {"code": "MF-MIN-G12-BUD-03", "grade_band": "1-2", "domain_code": "BUD", "item_number": 3, "question_text": "Kamu melihat pakaian tradisional dengan motif unik. Seberapa tertarik kamu mengenal asal dan makna motifnya?"},
+    {"code": "MF-MIN-G12-BUD-04", "grade_band": "1-2", "domain_code": "BUD", "item_number": 4, "question_text": "Kamu diajak mencoba gerakan tari tradisional sederhana. Seberapa tertarik kamu mengikuti gerakannya?"},
+
+    {"code": "MF-MIN-G34-REA-01", "grade_band": "3-4", "domain_code": "REA", "item_number": 1, "question_text": "Kamu diminta membuat jembatan kecil dari stik es krim yang dapat menahan beberapa benda ringan. Seberapa tertarik kamu mencoba tantangan itu?"},
+    {"code": "MF-MIN-G34-REA-02", "grade_band": "3-4", "domain_code": "REA", "item_number": 2, "question_text": "Sebuah model kendaraan perlu dirakit dari beberapa bagian. Seberapa tertarik kamu mengikuti petunjuk dan merakitnya?"},
+    {"code": "MF-MIN-G34-REA-03", "grade_band": "3-4", "domain_code": "REA", "item_number": 3, "question_text": "Kamu mendapat bahan bekas yang aman seperti kardus, tutup botol, dan sedotan. Seberapa tertarik kamu mengubahnya menjadi karya yang bisa digunakan?"},
+    {"code": "MF-MIN-G34-REA-04", "grade_band": "3-4", "domain_code": "REA", "item_number": 4, "question_text": "Ada benda sederhana di rumah yang tidak berfungsi dengan baik. Dengan pendampingan orang dewasa, seberapa tertarik kamu mengamati dan mencari bagian yang bermasalah?"},
+
+    {"code": "MF-MIN-G34-INV-01", "grade_band": "3-4", "domain_code": "INV", "item_number": 1, "question_text": "Dua tanaman tumbuh di tempat dengan jumlah cahaya berbeda. Seberapa tertarik kamu mengamati dan mencatat perbedaannya?"},
+    {"code": "MF-MIN-G34-INV-02", "grade_band": "3-4", "domain_code": "INV", "item_number": 2, "question_text": "Kamu diberi magnet dan beberapa benda. Seberapa tertarik kamu menguji benda mana yang dapat ditarik magnet?"},
+    {"code": "MF-MIN-G34-INV-03", "grade_band": "3-4", "domain_code": "INV", "item_number": 3, "question_text": "Ada teka-teki tentang pola angka atau bentuk. Seberapa tertarik kamu mencari aturan yang digunakan dalam pola tersebut?"},
+    {"code": "MF-MIN-G34-INV-04", "grade_band": "3-4", "domain_code": "INV", "item_number": 4, "question_text": "Kamu ingin tahu bahan mana yang paling cepat menyerap air. Seberapa tertarik kamu merancang percobaan sederhana untuk membandingkannya?"},
+
+    {"code": "MF-MIN-G34-ART-01", "grade_band": "3-4", "domain_code": "ART", "item_number": 1, "question_text": "Kelasmu akan membuat poster tentang menjaga kebersihan. Seberapa tertarik kamu menentukan gambar, warna, dan susunan posternya?"},
+    {"code": "MF-MIN-G34-ART-02", "grade_band": "3-4", "domain_code": "ART", "item_number": 2, "question_text": "Kamu diminta membuat komik pendek dengan tokoh ciptaan sendiri. Seberapa tertarik kamu merancang tokoh dan dialognya?"},
+    {"code": "MF-MIN-G34-ART-03", "grade_band": "3-4", "domain_code": "ART", "item_number": 3, "question_text": "Kamu mendapat kesempatan mencoba alat musik sederhana. Seberapa tertarik kamu belajar membuat irama atau melodi?"},
+    {"code": "MF-MIN-G34-ART-04", "grade_band": "3-4", "domain_code": "ART", "item_number": 4, "question_text": "Ada pertunjukan kelas yang membutuhkan gerakan atau drama singkat. Seberapa tertarik kamu ikut menyusun dan menampilkannya?"},
+
+    {"code": "MF-MIN-G34-SOC-01", "grade_band": "3-4", "domain_code": "SOC", "item_number": 1, "question_text": "Temanmu belum memahami cara mengerjakan tugas. Seberapa tertarik kamu membantu menjelaskan langkah yang kamu pahami?"},
+    {"code": "MF-MIN-G34-SOC-02", "grade_band": "3-4", "domain_code": "SOC", "item_number": 2, "question_text": "Kelompokmu memiliki anggota dengan ide yang berbeda. Seberapa tertarik kamu mendengarkan pendapat mereka dan mencari kesepakatan?"},
+    {"code": "MF-MIN-G34-SOC-03", "grade_band": "3-4", "domain_code": "SOC", "item_number": 3, "question_text": "Ada kegiatan berbagi buku atau alat tulis di kelas. Seberapa tertarik kamu membantu menyiapkan dan membagikannya?"},
+    {"code": "MF-MIN-G34-SOC-04", "grade_band": "3-4", "domain_code": "SOC", "item_number": 4, "question_text": "Seorang teman terlihat sedih setelah mengalami kesulitan. Seberapa tertarik kamu menemaninya dan mendengarkan ceritanya?"},
+
+    {"code": "MF-MIN-G34-ENT-01", "grade_band": "3-4", "domain_code": "ENT", "item_number": 1, "question_text": "Kelompokmu mendapat tugas membuat bazar kecil di kelas. Seberapa tertarik kamu mengusulkan ide dan membantu menyusun rencana?"},
+    {"code": "MF-MIN-G34-ENT-02", "grade_band": "3-4", "domain_code": "ENT", "item_number": 2, "question_text": "Teman-teman belum menentukan permainan untuk acara kelas. Seberapa tertarik kamu mengajak mereka berdiskusi dan memilih bersama?"},
+    {"code": "MF-MIN-G34-ENT-03", "grade_band": "3-4", "domain_code": "ENT", "item_number": 3, "question_text": "Kamu memiliki ide untuk membuat pojok baca lebih menarik. Seberapa tertarik kamu menyampaikan idemu dan mengajak teman membantu?"},
+    {"code": "MF-MIN-G34-ENT-04", "grade_band": "3-4", "domain_code": "ENT", "item_number": 4, "question_text": "Dalam proyek kelompok, seberapa tertarik kamu membantu membagi tugas sesuai kesepakatan bersama?"},
+
+    {"code": "MF-MIN-G34-CON-01", "grade_band": "3-4", "domain_code": "CON", "item_number": 1, "question_text": "Kamu diminta membantu mengatur buku perpustakaan kelas. Seberapa tertarik kamu mengelompokkan buku berdasarkan tema atau jenisnya?"},
+    {"code": "MF-MIN-G34-CON-02", "grade_band": "3-4", "domain_code": "CON", "item_number": 2, "question_text": "Kamu memiliki beberapa tugas sekolah dalam satu minggu. Seberapa tertarik kamu membuat daftar agar tidak ada tugas yang terlupa?"},
+    {"code": "MF-MIN-G34-CON-03", "grade_band": "3-4", "domain_code": "CON", "item_number": 3, "question_text": "Kelompokmu mengumpulkan hasil pengamatan. Seberapa tertarik kamu mencatat hasilnya dengan rapi dalam tabel?"},
+    {"code": "MF-MIN-G34-CON-04", "grade_band": "3-4", "domain_code": "CON", "item_number": 4, "question_text": "Ada permainan yang membutuhkan pencatatan skor. Seberapa tertarik kamu menjadi pencatat skor dan memastikan catatannya tepat?"},
+
+    {"code": "MF-MIN-G34-ALM-01", "grade_band": "3-4", "domain_code": "ALM", "item_number": 1, "question_text": "Kamu dapat membuat jurnal pertumbuhan tanaman selama beberapa minggu. Seberapa tertarik kamu mengukur dan mencatat perubahannya?"},
+    {"code": "MF-MIN-G34-ALM-02", "grade_band": "3-4", "domain_code": "ALM", "item_number": 2, "question_text": "Kelasmu mengunjungi kebun atau taman. Seberapa tertarik kamu mengenali berbagai jenis tumbuhan dan tempat hidupnya?"},
+    {"code": "MF-MIN-G34-ALM-03", "grade_band": "3-4", "domain_code": "ALM", "item_number": 3, "question_text": "Kamu ingin mengetahui hewan apa saja yang sering datang ke halaman rumah. Seberapa tertarik kamu membuat catatan pengamatan tanpa mengganggu hewan?"},
+    {"code": "MF-MIN-G34-ALM-04", "grade_band": "3-4", "domain_code": "ALM", "item_number": 4, "question_text": "Sekolah mengadakan kegiatan mengurangi sampah plastik. Seberapa tertarik kamu mencoba kebiasaan baru untuk mengurangi sampah?"},
+
+    {"code": "MF-MIN-G34-OLA-01", "grade_band": "3-4", "domain_code": "OLA", "item_number": 1, "question_text": "Kamu dapat mencoba beberapa jenis olahraga seperti bulu tangkis, sepak bola, atau renang dengan pengawasan. Seberapa tertarik kamu mengenal salah satunya?"},
+    {"code": "MF-MIN-G34-OLA-02", "grade_band": "3-4", "domain_code": "OLA", "item_number": 2, "question_text": "Kelompokmu akan mengikuti permainan estafet. Seberapa tertarik kamu berlatih dan bekerja sama dalam permainan itu?"},
+    {"code": "MF-MIN-G34-OLA-03", "grade_band": "3-4", "domain_code": "OLA", "item_number": 3, "question_text": "Kamu ingin mempelajari gerakan senam atau tari baru. Seberapa tertarik kamu berlatih sampai gerakannya semakin teratur?"},
+    {"code": "MF-MIN-G34-OLA-04", "grade_band": "3-4", "domain_code": "OLA", "item_number": 4, "question_text": "Ada permainan keseimbangan dan koordinasi yang aman. Seberapa tertarik kamu mencoba tantangan geraknya?"},
+
+    {"code": "MF-MIN-G34-DIG-01", "grade_band": "3-4", "domain_code": "DIG", "item_number": 1, "question_text": "Kamu mendapat kesempatan membuat animasi sederhana dari beberapa gambar. Seberapa tertarik kamu menyusun gambar agar terlihat bergerak?"},
+    {"code": "MF-MIN-G34-DIG-02", "grade_band": "3-4", "domain_code": "DIG", "item_number": 2, "question_text": "Ada permainan pemrograman visual yang menggunakan blok perintah. Seberapa tertarik kamu menyusun blok untuk menggerakkan karakter?"},
+    {"code": "MF-MIN-G34-DIG-03", "grade_band": "3-4", "domain_code": "DIG", "item_number": 3, "question_text": "Kamu dapat membuat poster digital untuk kegiatan kelas. Seberapa tertarik kamu mencoba mengatur teks, gambar, dan warna?"},
+    {"code": "MF-MIN-G34-DIG-04", "grade_band": "3-4", "domain_code": "DIG", "item_number": 4, "question_text": "Sebuah robot edukasi dapat mengikuti instruksi sederhana. Seberapa tertarik kamu mencoba memberi urutan perintah agar robot bergerak?"},
+
+    {"code": "MF-MIN-G34-KES-01", "grade_band": "3-4", "domain_code": "KES", "item_number": 1, "question_text": "Kamu dapat membuat piring makan sehat dari gambar berbagai bahan makanan. Seberapa tertarik kamu memilih dan mengelompokkan makanannya?"},
+    {"code": "MF-MIN-G34-KES-02", "grade_band": "3-4", "domain_code": "KES", "item_number": 2, "question_text": "Kelasmu belajar tentang cara tubuh beristirahat dan bergerak. Seberapa tertarik kamu mencoba mencatat kebiasaan sehatmu?"},
+    {"code": "MF-MIN-G34-KES-03", "grade_band": "3-4", "domain_code": "KES", "item_number": 3, "question_text": "Kamu berlatih mengenali situasi yang membutuhkan bantuan orang dewasa. Seberapa tertarik kamu mempelajari langkah meminta bantuan dengan aman?"},
+    {"code": "MF-MIN-G34-KES-04", "grade_band": "3-4", "domain_code": "KES", "item_number": 4, "question_text": "Ada kegiatan membuat poster tentang kebersihan diri. Seberapa tertarik kamu mencari informasi dan membuat pesannya?"},
+
+    {"code": "MF-MIN-G34-BUD-01", "grade_band": "3-4", "domain_code": "BUD", "item_number": 1, "question_text": "Kamu dapat belajar memperkenalkan diri menggunakan bahasa lain. Seberapa tertarik kamu mempelajari kata dan ungkapan barunya?"},
+    {"code": "MF-MIN-G34-BUD-02", "grade_band": "3-4", "domain_code": "BUD", "item_number": 2, "question_text": "Kelasmu akan mengenal cerita rakyat dari berbagai daerah. Seberapa tertarik kamu membandingkan tokoh dan pesan ceritanya?"},
+    {"code": "MF-MIN-G34-BUD-03", "grade_band": "3-4", "domain_code": "BUD", "item_number": 3, "question_text": "Kamu mendapat kesempatan mencoba alat musik tradisional. Seberapa tertarik kamu mengetahui bunyi dan cara memainkannya?"},
+    {"code": "MF-MIN-G34-BUD-04", "grade_band": "3-4", "domain_code": "BUD", "item_number": 4, "question_text": "Ada pameran makanan dan kebiasaan dari berbagai daerah. Seberapa tertarik kamu mencari tahu cerita di balik tradisi tersebut?"},
+
+    {"code": "MF-MIN-G56-REA-01", "grade_band": "5-6", "domain_code": "REA", "item_number": 1, "question_text": "Kamu dapat merancang prototipe tempat alat tulis dari bahan bekas. Seberapa tertarik kamu membuat rancangan lalu mengujinya?"},
+    {"code": "MF-MIN-G56-REA-02", "grade_band": "5-6", "domain_code": "REA", "item_number": 2, "question_text": "Sebuah kit konstruksi memiliki banyak komponen dan petunjuk. Seberapa tertarik kamu merakitnya dengan teliti sampai selesai?"},
+    {"code": "MF-MIN-G56-REA-03", "grade_band": "5-6", "domain_code": "REA", "item_number": 3, "question_text": "Kamu diminta membuat alat penyaring air sederhana untuk percobaan kelas. Seberapa tertarik kamu menyiapkan bahan dan menguji hasilnya?"},
+    {"code": "MF-MIN-G56-REA-04", "grade_band": "5-6", "domain_code": "REA", "item_number": 4, "question_text": "Kamu melihat benda sehari-hari yang kurang praktis digunakan. Seberapa tertarik kamu merancang perubahan sederhana agar benda itu lebih berguna?"},
+
+    {"code": "MF-MIN-G56-INV-01", "grade_band": "5-6", "domain_code": "INV", "item_number": 1, "question_text": "Kamu melihat berita tentang cuaca ekstrem. Seberapa tertarik kamu mencari informasi tepercaya tentang penyebab dan proses terjadinya?"},
+    {"code": "MF-MIN-G56-INV-02", "grade_band": "5-6", "domain_code": "INV", "item_number": 2, "question_text": "Kamu diminta menyelidiki mengapa suatu benda bergerak lebih jauh pada permukaan tertentu. Seberapa tertarik kamu menyusun percobaan dan membandingkan hasilnya?"},
+    {"code": "MF-MIN-G56-INV-03", "grade_band": "5-6", "domain_code": "INV", "item_number": 3, "question_text": "Kamu menemukan beberapa data hasil pengamatan tanaman. Seberapa tertarik kamu membuat tabel atau grafik untuk mencari pola pertumbuhannya?"},
+    {"code": "MF-MIN-G56-INV-04", "grade_band": "5-6", "domain_code": "INV", "item_number": 4, "question_text": "Sebuah masalah lingkungan terjadi di sekitar sekolah. Seberapa tertarik kamu mengumpulkan informasi dan mencari kemungkinan penyebabnya?"},
+
+    {"code": "MF-MIN-G56-ART-01", "grade_band": "5-6", "domain_code": "ART", "item_number": 1, "question_text": "Kamu ingin menyampaikan pesan tentang lingkungan melalui karya visual. Seberapa tertarik kamu merancang ilustrasi atau poster dengan gaya sendiri?"},
+    {"code": "MF-MIN-G56-ART-02", "grade_band": "5-6", "domain_code": "ART", "item_number": 2, "question_text": "Kamu diberi kesempatan menulis cerita pendek dengan akhir yang kamu tentukan. Seberapa tertarik kamu mengembangkan alur dan tokohnya?"},
+    {"code": "MF-MIN-G56-ART-03", "grade_band": "5-6", "domain_code": "ART", "item_number": 3, "question_text": "Kamu dapat membuat video pendek untuk tugas sekolah. Seberapa tertarik kamu menyusun ide, gambar, suara, dan urutan ceritanya?"},
+    {"code": "MF-MIN-G56-ART-04", "grade_band": "5-6", "domain_code": "ART", "item_number": 4, "question_text": "Sekolah mengadakan pameran karya. Seberapa tertarik kamu menyiapkan karya seni atau kerajinan yang mencerminkan idemu?"},
+
+    {"code": "MF-MIN-G56-SOC-01", "grade_band": "5-6", "domain_code": "SOC", "item_number": 1, "question_text": "Kamu menjadi bagian dari kelompok belajar dengan kemampuan anggota yang berbeda-beda. Seberapa tertarik kamu membantu kelompok saling memahami materi?"},
+    {"code": "MF-MIN-G56-SOC-02", "grade_band": "5-6", "domain_code": "SOC", "item_number": 2, "question_text": "Sekolah mengadakan kegiatan sosial untuk lingkungan sekitar. Seberapa tertarik kamu membantu merencanakan kegiatan bersama teman?"},
+    {"code": "MF-MIN-G56-SOC-03", "grade_band": "5-6", "domain_code": "SOC", "item_number": 3, "question_text": "Dalam diskusi kelompok, ada anggota yang belum mendapat kesempatan berbicara. Seberapa tertarik kamu membantu memberi ruang agar semua didengar?"},
+    {"code": "MF-MIN-G56-SOC-04", "grade_band": "5-6", "domain_code": "SOC", "item_number": 4, "question_text": "Kamu diminta mendampingi siswa yang lebih muda saat kegiatan membaca. Seberapa tertarik kamu menjalankan kegiatan pendampingan itu?"},
+
+    {"code": "MF-MIN-G56-ENT-01", "grade_band": "5-6", "domain_code": "ENT", "item_number": 1, "question_text": "Kamu melihat ada masalah yang dapat diperbaiki melalui kegiatan kelas. Seberapa tertarik kamu mengusulkan program sederhana dan mengajak teman menjalankannya?"},
+    {"code": "MF-MIN-G56-ENT-02", "grade_band": "5-6", "domain_code": "ENT", "item_number": 2, "question_text": "Kelompokmu harus mempresentasikan sebuah proyek. Seberapa tertarik kamu menjadi penyampai ide atau koordinator presentasi?"},
+    {"code": "MF-MIN-G56-ENT-03", "grade_band": "5-6", "domain_code": "ENT", "item_number": 3, "question_text": "Kamu memiliki gagasan produk sederhana untuk kegiatan kewirausahaan sekolah. Seberapa tertarik kamu merencanakan cara memperkenalkannya?"},
+    {"code": "MF-MIN-G56-ENT-04", "grade_band": "5-6", "domain_code": "ENT", "item_number": 4, "question_text": "Sebuah kegiatan kelompok mengalami kemunduran karena rencana belum jelas. Seberapa tertarik kamu mengambil inisiatif membantu kelompok menyusun langkah berikutnya?"},
+
+    {"code": "MF-MIN-G56-CON-01", "grade_band": "5-6", "domain_code": "CON", "item_number": 1, "question_text": "Kelompokmu memiliki beberapa tahap pekerjaan proyek. Seberapa tertarik kamu membuat jadwal dan daftar kemajuan agar pekerjaan teratur?"},
+    {"code": "MF-MIN-G56-CON-02", "grade_band": "5-6", "domain_code": "CON", "item_number": 2, "question_text": "Kamu diminta mengelola data sederhana hasil survei kelas. Seberapa tertarik kamu menyusun data dalam tabel dan memeriksa kelengkapannya?"},
+    {"code": "MF-MIN-G56-CON-03", "grade_band": "5-6", "domain_code": "CON", "item_number": 3, "question_text": "Kegiatan sekolah membutuhkan daftar perlengkapan dan pembagian tugas. Seberapa tertarik kamu menyiapkan catatan dan memeriksa kebutuhan?"},
+    {"code": "MF-MIN-G56-CON-04", "grade_band": "5-6", "domain_code": "CON", "item_number": 4, "question_text": "Kamu ingin mengatur waktu belajar dan kegiatan lain. Seberapa tertarik kamu menyusun jadwal lalu mengevaluasi apakah jadwal itu berjalan?"},
+
+    {"code": "MF-MIN-G56-ALM-01", "grade_band": "5-6", "domain_code": "ALM", "item_number": 1, "question_text": "Kamu diminta memetakan kondisi tanaman di sekitar sekolah. Seberapa tertarik kamu mengamati lokasi, jenis tanaman, dan kebutuhan perawatannya?"},
+    {"code": "MF-MIN-G56-ALM-02", "grade_band": "5-6", "domain_code": "ALM", "item_number": 2, "question_text": "Ada saluran air yang sering tersumbat oleh sampah. Seberapa tertarik kamu meneliti penyebabnya dan mengusulkan cara pencegahan yang aman?"},
+    {"code": "MF-MIN-G56-ALM-03", "grade_band": "5-6", "domain_code": "ALM", "item_number": 3, "question_text": "Kamu ingin membandingkan penggunaan air di rumah dari hari ke hari. Seberapa tertarik kamu mengumpulkan data dan mencari cara menghemat air?"},
+    {"code": "MF-MIN-G56-ALM-04", "grade_band": "5-6", "domain_code": "ALM", "item_number": 4, "question_text": "Kelompokmu membuat kampanye menjaga keanekaragaman hayati lokal. Seberapa tertarik kamu mencari informasi dan menyusun kegiatan kampanye?"},
+
+    {"code": "MF-MIN-G56-OLA-01", "grade_band": "5-6", "domain_code": "OLA", "item_number": 1, "question_text": "Kamu dapat memilih satu olahraga untuk dipelajari secara rutin. Seberapa tertarik kamu mencoba latihan dasar dan melihat perkembangan keterampilanmu?"},
+    {"code": "MF-MIN-G56-OLA-02", "grade_band": "5-6", "domain_code": "OLA", "item_number": 2, "question_text": "Kelompokmu perlu menyusun strategi untuk permainan beregu. Seberapa tertarik kamu ikut berdiskusi dan mencoba strategi tersebut?"},
+    {"code": "MF-MIN-G56-OLA-03", "grade_band": "5-6", "domain_code": "OLA", "item_number": 3, "question_text": "Kamu ingin membuat target aktivitas fisik yang sehat dan realistis. Seberapa tertarik kamu menyusun rencana serta mencatat kegiatanmu?"},
+    {"code": "MF-MIN-G56-OLA-04", "grade_band": "5-6", "domain_code": "OLA", "item_number": 4, "question_text": "Sekolah mengadakan kegiatan permainan tradisional yang membutuhkan kelincahan dan kerja sama. Seberapa tertarik kamu mempelajari dan mengikutinya?"},
+
+    {"code": "MF-MIN-G56-DIG-01", "grade_band": "5-6", "domain_code": "DIG", "item_number": 1, "question_text": "Kamu diminta membuat prototipe permainan digital sederhana dengan alat belajar yang sesuai usia. Seberapa tertarik kamu menyusun aturan dan alurnya?"},
+    {"code": "MF-MIN-G56-DIG-02", "grade_band": "5-6", "domain_code": "DIG", "item_number": 2, "question_text": "Kamu ingin membuat presentasi digital yang menjelaskan topik pelajaran. Seberapa tertarik kamu menggabungkan informasi, gambar, dan tata letak?"},
+    {"code": "MF-MIN-G56-DIG-03", "grade_band": "5-6", "domain_code": "DIG", "item_number": 3, "question_text": "Ada masalah sederhana yang dapat dibantu oleh alat digital. Seberapa tertarik kamu merancang ide solusi dan mencoba prototipenya?"},
+    {"code": "MF-MIN-G56-DIG-04", "grade_band": "5-6", "domain_code": "DIG", "item_number": 4, "question_text": "Kamu ingin memahami bagaimana data pribadi dilindungi saat menggunakan internet. Seberapa tertarik kamu mempelajari keamanan digital dan mempraktikkan kebiasaan aman?"},
+
+    {"code": "MF-MIN-G56-KES-01", "grade_band": "5-6", "domain_code": "KES", "item_number": 1, "question_text": "Kamu ingin memahami bagaimana makanan, tidur, dan aktivitas fisik mendukung kesehatan. Seberapa tertarik kamu mencari informasi dari sumber tepercaya?"},
+    {"code": "MF-MIN-G56-KES-02", "grade_band": "5-6", "domain_code": "KES", "item_number": 2, "question_text": "Dalam simulasi kelas, kamu belajar mengenali kondisi darurat dan menghubungi orang dewasa yang tepat. Seberapa tertarik kamu mempelajari prosedurnya?"},
+    {"code": "MF-MIN-G56-KES-03", "grade_band": "5-6", "domain_code": "KES", "item_number": 3, "question_text": "Kamu diminta membuat kampanye kebiasaan hidup bersih dan sehat untuk teman sebaya. Seberapa tertarik kamu merancang pesan dan kegiatannya?"},
+    {"code": "MF-MIN-G56-KES-04", "grade_band": "5-6", "domain_code": "KES", "item_number": 4, "question_text": "Kamu ingin memahami cara menjaga kesehatan mental sehari-hari, seperti mengenali emosi dan mencari dukungan. Seberapa tertarik kamu mempelajari cara-cara tersebut?"},
+
+    {"code": "MF-MIN-G56-BUD-01", "grade_band": "5-6", "domain_code": "BUD", "item_number": 1, "question_text": "Kamu ingin membuat kamus mini berisi ungkapan dari bahasa daerah atau bahasa asing yang sedang dipelajari. Seberapa tertarik kamu menyusun dan mengilustrasikannya?"},
+    {"code": "MF-MIN-G56-BUD-02", "grade_band": "5-6", "domain_code": "BUD", "item_number": 2, "question_text": "Kamu dapat mewawancarai anggota keluarga tentang tradisi yang masih dijalankan. Seberapa tertarik kamu mengumpulkan dan menuliskan ceritanya?"},
+    {"code": "MF-MIN-G56-BUD-03", "grade_band": "5-6", "domain_code": "BUD", "item_number": 3, "question_text": "Kelompokmu akan menampilkan seni budaya daerah. Seberapa tertarik kamu meneliti latar belakangnya dan membantu menyiapkan penampilan?"},
+    {"code": "MF-MIN-G56-BUD-04", "grade_band": "5-6", "domain_code": "BUD", "item_number": 4, "question_text": "Kamu membaca cerita dari budaya yang berbeda. Seberapa tertarik kamu membandingkan nilai, kebiasaan, dan sudut pandang yang muncul di dalamnya?"}
+  ]
+}

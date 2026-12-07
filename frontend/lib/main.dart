@@ -40,7 +40,7 @@ class MajorFitApp extends ConsumerWidget {
     }
 
     return MaterialApp.router(
-      title: 'MajorFit — Bimbingan Pendidikan & Perencanaan Karier',
+      title: 'MajorFit — Pengenalan Minat, Bakat & Potensi Anak SD',
       debugShowCheckedModeBanner: false,
       theme: MajorFitTheme.build(),
       routerConfig: router,

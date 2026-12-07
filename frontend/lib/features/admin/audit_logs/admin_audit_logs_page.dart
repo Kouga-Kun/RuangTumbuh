@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -24,6 +25,8 @@ class _AdminAuditLogsPageState extends ConsumerState<AdminAuditLogsPage> {
   int _total = 0;
   bool _loading = true;
   String? _error;
+  Timer? _debounce;
+  int _loadSeq = 0;
 
   @override
   void initState() {
@@ -31,7 +34,14 @@ class _AdminAuditLogsPageState extends ConsumerState<AdminAuditLogsPage> {
     _load();
   }
 
+  @override
+  void dispose() {
+    _debounce?.cancel();
+    super.dispose();
+  }
+
   Future<void> _load() async {
+    final seq = ++_loadSeq;
     setState(() {
       _loading = true;
       _error = null;
@@ -45,7 +55,7 @@ class _AdminAuditLogsPageState extends ConsumerState<AdminAuditLogsPage> {
       });
       final meta = res['meta'] as Map<String, dynamic>? ?? {};
       final filters = res['filters'] as Map<String, dynamic>? ?? {};
-      if (!mounted) return;
+      if (!mounted || seq != _loadSeq) return;
       setState(() {
         _logs = (res['data'] as List?)?.whereType<Map<String, dynamic>>().toList() ?? [];
         _actions = (filters['actions'] as List?)?.map((e) => e.toString()).toList() ?? [];
@@ -54,7 +64,7 @@ class _AdminAuditLogsPageState extends ConsumerState<AdminAuditLogsPage> {
         _loading = false;
       });
     } catch (e) {
-      if (!mounted) return;
+      if (!mounted || seq != _loadSeq) return;
       setState(() {
         _error = e.toString();
         _loading = false;
@@ -133,9 +143,14 @@ class _AdminAuditLogsPageState extends ConsumerState<AdminAuditLogsPage> {
                 child: TextField(
                   decoration: const InputDecoration(hintText: 'Cari pelaku, aksi, atau deskripsi...', prefixIcon: Icon(Icons.search_rounded, size: 20)),
                   onChanged: (v) {
-                    _search = v;
-                    _page = 1;
-                    _load();
+                    _search = v.trim();
+                    _debounce?.cancel();
+                    _debounce = Timer(const Duration(milliseconds: 300), () {
+                      if (mounted) {
+                        _page = 1;
+                        _load();
+                      }
+                    });
                   },
                 ),
               ),
