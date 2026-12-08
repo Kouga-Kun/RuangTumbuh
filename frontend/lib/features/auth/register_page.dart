@@ -103,15 +103,22 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 12,
+                  runSpacing: 10,
                   children: [
                     TextButton.icon(
                       onPressed: () => context.go('/'),
                       icon: const Icon(Icons.arrow_back_rounded, size: 16),
                       label: const Text('Beranda'),
                     ),
-                    const MajorFitLogo(iconSize: 34),
+                    const RuangTumbuhLogo(
+                      variant: RuangTumbuhLogoVariant.primary,
+                      height: 46,
+                      maxWidth: 236,
+                    ),
                   ],
                 ),
                 const SizedBox(height: 18),
@@ -378,7 +385,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                                 style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5),
                               ),
                               subtitle: const Text(
-                                'Saya adalah orang tua/wali sah dan menyetujui penggunaan MajorFit untuk aktivitas pengenalan minat & potensi anak SD secara aman dan tertutup hanya untuk akun keluarga saya.',
+                                'Saya adalah orang tua/wali sah dan menyetujui penggunaan RuangTumbuh untuk aktivitas pengenalan minat & potensi anak SD secara aman dan tertutup hanya untuk akun keluarga saya.',
                                 style: TextStyle(fontSize: 12, height: 1.4),
                               ),
                             ),
@@ -395,7 +402,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                                     height: 20,
                                     child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
                                   )
-                                : const Text('Buat Akun Orang Tua MajorFit'),
+                                : const Text('Buat Akun Orang Tua RuangTumbuh'),
                           ),
                         ),
                       ],

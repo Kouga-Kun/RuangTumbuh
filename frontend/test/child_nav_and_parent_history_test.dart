@@ -240,7 +240,7 @@ void main() {
     expect(find.text('PAGE_ACHIEVEMENTS'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('child_mode_back_button')));
     await tester.pumpAndSettle();
-    expect(find.text('Arena Petualangan MajorFit'), findsOneWidget);
+    expect(find.text('Arena Petualangan RuangTumbuh'), findsOneWidget);
 
     // Navigate to Riwayat via dashboard card, then back to dashboard
     final histCard = find.text('Riwayat Petualanganku');
@@ -250,7 +250,7 @@ void main() {
     expect(find.text('PAGE_HISTORY'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('child_mode_back_button')));
     await tester.pumpAndSettle();
-    expect(find.text('Arena Petualangan MajorFit'), findsOneWidget);
+    expect(find.text('Arena Petualangan RuangTumbuh'), findsOneWidget);
 
     // Deep nested sub-route: Minatku -> Back returns to Kenali Diriku -> Back returns to Dashboard
     router.go('/child/301/kenali-diriku/minatku');
@@ -262,7 +262,7 @@ void main() {
     expect(find.text('PAGE_KENALI_DIRIKU'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('child_mode_back_button')));
     await tester.pumpAndSettle();
-    expect(find.text('Arena Petualangan MajorFit'), findsOneWidget);
+    expect(find.text('Arena Petualangan RuangTumbuh'), findsOneWidget);
 
     // Deep nested sub-route: Bank Soal -> Back returns to Asah Kemampuanku
     router.go('/child/301/asah-kemampuanku/bank-soal');
@@ -275,7 +275,7 @@ void main() {
     // Tapping child's name in top bar returns to Dashboard from any feature page
     await tester.tap(find.text('Alya'));
     await tester.pumpAndSettle();
-    expect(find.text('Arena Petualangan MajorFit'), findsOneWidget);
+    expect(find.text('Arena Petualangan RuangTumbuh'), findsOneWidget);
   });
 
   testWidgets('Parent activity history cards have strictly identical full width, left/right alignment, and dynamic height for 1, 2, and 6 items across 1440/1024/768/390px', (tester) async {

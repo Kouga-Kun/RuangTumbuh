@@ -95,7 +95,7 @@ class ParentShell extends ConsumerWidget {
         return item.label;
       }
     }
-    return 'Dashboard Orang Tua MajorFit';
+    return 'Dashboard Orang Tua RuangTumbuh';
   }
 
   void _enterChildMode(BuildContext context, WidgetRef ref, ChildProfileModel childProfile) {
@@ -154,7 +154,15 @@ class ParentShell extends ConsumerWidget {
                               tooltip: 'Buka Menu Orang Tua',
                             ),
                           ),
-                          const SizedBox(width: 6),
+                          const SizedBox(width: 4),
+                          RuangTumbuhLogo(
+                            variant: width >= 560
+                                ? RuangTumbuhLogoVariant.horizontal
+                                : RuangTumbuhLogoVariant.symbol,
+                            height: width >= 560 ? 26 : 28,
+                            maxWidth: width >= 560 ? 128 : 28,
+                          ),
+                          const SizedBox(width: 10),
                         ],
                         Expanded(
                           child: Column(

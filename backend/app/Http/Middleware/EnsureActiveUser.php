@@ -15,7 +15,7 @@ class EnsureActiveUser
         if ($user && ! $user->isActive()) {
             return response()->json([
                 'success' => false,
-                'message' => 'Akun Anda sedang dinonaktifkan. Hubungi administrator MajorFit.',
+                'message' => 'Akun Anda sedang dinonaktifkan. Hubungi administrator RuangTumbuh.',
             ], 403);
         }
 

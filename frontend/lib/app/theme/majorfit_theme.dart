@@ -1,36 +1,42 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import 'brand_config.dart';
 import 'child_themes.dart';
 import 'design_tokens.dart';
 
+export 'brand_config.dart';
 export 'child_themes.dart';
 export 'design_tokens.dart';
 
-/// Shared brand & semantic color tokens kept backwards-compatible across MajorFit.
+/// Shared brand & semantic color tokens aligned with RuangTumbuh's logo palette.
+/// Identifier kept as `MajorFitColors` for backward compatibility across imports.
 class MajorFitColors {
   MajorFitColors._();
 
-  // Core Brand Identity
-  static const Color navy = Color(0xFF15324E);
-  static const Color navyDark = Color(0xFF0B1220);
-  static const Color navySoft = Color(0xFF1E4368);
-  static const Color blue = Color(0xFF2563EB);
-  static const Color blueLight = Color(0xFFEFF6FF);
-  static const Color blueSoft = Color(0xFFDBEAFE);
+  // Core Brand Identity (derived from RuangTumbuh logo PNG)
+  static const Color navy = RuangTumbuhColors.primary;
+  static const Color navyDark = RuangTumbuhColors.primaryDark;
+  static const Color navySoft = RuangTumbuhColors.primaryLight;
+  static const Color blue = Color(0xFF0E6BA8);
+  static const Color blueLight = Color(0xFFEAF4FB);
+  static const Color blueSoft = Color(0xFFD3E9F7);
 
-  // Accent
-  static const Color accent = Color(0xFFF59E0B);
-  static const Color accentSoft = Color(0xFFFEF3C7);
-  static const Color accentDark = Color(0xFFB45309);
+  // Growth & Accent
+  static const Color growth = RuangTumbuhColors.growth;
+  static const Color growthSoft = RuangTumbuhColors.growthSoft;
+  static const Color growthDark = RuangTumbuhColors.growthDark;
+  static const Color accent = RuangTumbuhColors.accent;
+  static const Color accentSoft = RuangTumbuhColors.accentSoft;
+  static const Color accentDark = RuangTumbuhColors.accentDark;
 
   // Neutral Surfaces
-  static const Color background = Color(0xFFF6F3EC);
-  static const Color dashboardCanvas = Color(0xFFF6F3EC);
-  static const Color surface = Color(0xFFFFFFFF);
-  static const Color surfaceAlt = Color(0xFFF1F5F9);
-  static const Color border = Color(0xFFE2E8F0);
-  static const Color borderStrong = Color(0xFFCBD5E1);
+  static const Color background = RuangTumbuhColors.background;
+  static const Color dashboardCanvas = RuangTumbuhColors.background;
+  static const Color surface = RuangTumbuhColors.surface;
+  static const Color surfaceAlt = Color(0xFFF1F5F7);
+  static const Color border = Color(0xFFDDE4EA);
+  static const Color borderStrong = Color(0xFFC4CFD9);
 
   // Child & Parent Dashboard Themed Card Palettes (Soft Tints + Crisp Accents)
   static const Color amberSurface = Color(0xFFFFFDF7);
@@ -44,11 +50,11 @@ class MajorFitColors {
   static const Color blueBorder = Color(0xFF93C5FD);
   static const Color blueDeep = Color(0xFF1E3A8A);
 
-  static const Color teal = Color(0xFF0F766E);
-  static const Color tealSurface = Color(0xFFF0FDFA);
-  static const Color tealSurfaceEnd = Color(0xFFCCFBF1);
-  static const Color tealBorder = Color(0xFF5EEAD4);
-  static const Color tealDeep = Color(0xFF115E59);
+  static const Color teal = RuangTumbuhColors.secondary;
+  static const Color tealSurface = Color(0xFFECF8F5);
+  static const Color tealSurfaceEnd = Color(0xFFC9EDE6);
+  static const Color tealBorder = Color(0xFF63CFC0);
+  static const Color tealDeep = RuangTumbuhColors.secondaryDark;
 
   static const Color violet = Color(0xFF6D28D9);
   static const Color violetSurface = Color(0xFFFAF8FF);
@@ -103,10 +109,10 @@ class MajorFitTheme {
       useMaterial3: true,
       scaffoldBackgroundColor: ParentPalette.canvas,
       colorScheme: ColorScheme.fromSeed(
-        seedColor: ParentPalette.primary,
-        primary: ParentPalette.primary,
-        secondary: MajorFitColors.blue,
-        tertiary: ParentPalette.accentWarm,
+        seedColor: RuangTumbuhColors.primary,
+        primary: RuangTumbuhColors.primary,
+        secondary: RuangTumbuhColors.secondary,
+        tertiary: RuangTumbuhColors.accent,
         surface: Colors.white,
         error: MajorFitColors.error,
       ),

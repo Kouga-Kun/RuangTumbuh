@@ -54,7 +54,7 @@ class _AdminDashboardPageState extends ConsumerState<AdminDashboardPage> {
     if (_loading && _data == null) {
       return const DelayedSkeletonView(
         tone: SkeletonTone.neutral,
-        semanticLabel: 'Memuat statistik platform MajorFit SD...',
+        semanticLabel: 'Memuat statistik platform RuangTumbuh SD...',
         padding: EdgeInsets.all(24),
         skeleton: AdminDashboardSkeleton(),
       );
@@ -110,7 +110,7 @@ class _AdminDashboardPageState extends ConsumerState<AdminDashboardPage> {
                           ),
                           const SizedBox(width: 7),
                           const Text(
-                            'RINGKASAN OPERASIONAL • MAJORFIT SD',
+                            'RINGKASAN OPERASIONAL • RUANGTUMBUH SD',
                             style: TextStyle(
                               fontSize: 11,
                               fontWeight: FontWeight.w700,
@@ -122,7 +122,7 @@ class _AdminDashboardPageState extends ConsumerState<AdminDashboardPage> {
                       ),
                       const SizedBox(height: 6),
                       Text(
-                        'Dashboard Statistik MajorFit SD (Kelas 1–6)',
+                        'Dashboard Statistik RuangTumbuh SD (Kelas 1–6)',
                         style: Theme.of(context).textTheme.headlineSmall,
                       ),
                       const SizedBox(height: 2),

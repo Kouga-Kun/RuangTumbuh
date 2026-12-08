@@ -252,44 +252,19 @@ class PersonalityEducationView extends StatelessWidget {
         if (comparison.isNotEmpty) ...[
           _panelBox(
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 const Text(
                   'Perbandingan Ringkas Empat Istilah',
-                  style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w800, color: MajorFitColors.navy),
-                ),
-                const SizedBox(height: 10),
-                SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: DataTable(
-                    headingRowColor: WidgetStateProperty.all(MajorFitColors.background),
-                    columns: const [
-                      DataColumn(label: Text('Istilah', style: TextStyle(fontWeight: FontWeight.w800))),
-                      DataColumn(label: Text('Gambaran Umum', style: TextStyle(fontWeight: FontWeight.w800))),
-                      DataColumn(label: Text('Hal yang Perlu Dipahami', style: TextStyle(fontWeight: FontWeight.w800))),
-                    ],
-                    rows: comparison.map((row) {
-                      final isPop = row['is_popular_term_only'] == true;
-                      final col = personalityTermColor(row['term_key']?.toString(), 'spectrum_term');
-                      return DataRow(
-                        cells: [
-                          DataCell(
-                            Wrap(
-                              spacing: 6,
-                              crossAxisAlignment: WrapCrossAlignment.center,
-                              children: [
-                                StatusBadge(label: row['term_label']?.toString() ?? '', color: col),
-                                if (isPop) const StatusBadge(label: 'Populer', color: MajorFitColors.accentDark),
-                              ],
-                            ),
-                          ),
-                          DataCell(SizedBox(width: 280, child: Text(row['overview']?.toString() ?? '', style: const TextStyle(fontSize: 12.8)))),
-                          DataCell(SizedBox(width: 280, child: Text(row['key_note']?.toString() ?? '', style: const TextStyle(fontSize: 12.8)))),
-                        ],
-                      );
-                    }).toList(),
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w800,
+                    color: ParentPalette.primary,
+                    height: 1.3,
                   ),
                 ),
+                const SizedBox(height: 12),
+                _FourTermComparisonTable(rows: comparison),
               ],
             ),
           ),
@@ -325,6 +300,305 @@ class PersonalityEducationView extends StatelessWidget {
         border: Border.all(color: MajorFitColors.border),
       ),
       child: child,
+    );
+  }
+}
+
+/// Intrinsically-sized, responsive comparison table for Introvert, Ekstrovert,
+/// Ambivert, and Omnivert.
+///
+/// Uses Flutter's [Table] on tablet/desktop (`>= 640px`) so every row expands
+/// naturally to fit multi-line explanations and wrapped term badges (unlike
+/// [DataTable]'s default 48px `dataRowMaxHeight` clipping), and switches to
+/// stacked full-width cards on smartphones (`< 640px`).
+class _FourTermComparisonTable extends StatelessWidget {
+  final List<Map<String, dynamic>> rows;
+
+  const _FourTermComparisonTable({required this.rows});
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final maxWidth = constraints.maxWidth;
+        if (maxWidth < 640) {
+          return _buildMobileCards();
+        }
+        return _buildDesktopTable(maxWidth);
+      },
+    );
+  }
+
+  Widget _buildTermBadges(Map<String, dynamic> row, {bool preferSingleLine = false}) {
+    final termKey = row['term_key']?.toString() ?? '';
+    final termLabel = row['term_label']?.toString() ?? '';
+    final isPop = row['is_popular_term_only'] == true;
+    final col = personalityTermColor(termKey, 'spectrum_term');
+
+    final primaryBadge = _ComparisonTermPill(label: termLabel, color: col);
+    final popularBadge = isPop
+        ? const _ComparisonTermPill(
+            label: 'Populer',
+            color: MajorFitColors.accentDark,
+            backgroundColor: MajorFitColors.accentSoft,
+          )
+        : null;
+
+    // On wider table layouts with short standard terms, use a non-wrapping Row
+    // so Flutter's Table IntrinsicColumnWidth sizes column 0 to the exact width
+    // of `Omnivert + Populer` under any font metrics or browser zoom.
+    if (preferSingleLine && termLabel.length <= 20) {
+      return Row(
+        key: ValueKey('comparison_badges_$termKey'),
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          primaryBadge,
+          if (popularBadge != null) ...[
+            const SizedBox(width: 6),
+            popularBadge,
+          ],
+        ],
+      );
+    }
+
+    return Wrap(
+      key: ValueKey('comparison_badges_$termKey'),
+      spacing: 6,
+      runSpacing: 6,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        primaryBadge,
+        ?popularBadge,
+      ],
+    );
+  }
+
+  Widget _buildDesktopTable(double maxWidth) {
+    final useNaturalTermWidth = maxWidth >= 820;
+
+    return Container(
+      width: double.infinity,
+      decoration: BoxDecoration(
+        color: ParentPalette.surface,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: ParentPalette.border),
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(11),
+        child: Table(
+          key: const ValueKey('four_term_comparison_table'),
+          defaultVerticalAlignment: TableCellVerticalAlignment.top,
+          columnWidths: {
+            0: useNaturalTermWidth
+                ? const IntrinsicColumnWidth()
+                : const FixedColumnWidth(164),
+            1: const FlexColumnWidth(1),
+            2: const FlexColumnWidth(1),
+          },
+          border: const TableBorder(
+            horizontalInside: BorderSide(color: ParentPalette.divider, width: 1),
+          ),
+          children: [
+            const TableRow(
+              decoration: BoxDecoration(color: ParentPalette.surfaceMuted),
+              children: [
+                _TableHeaderCell(label: 'Istilah'),
+                _TableHeaderCell(label: 'Gambaran Umum'),
+                _TableHeaderCell(label: 'Hal yang Perlu Dipahami'),
+              ],
+            ),
+            ...rows.asMap().entries.map((entry) {
+              final index = entry.key;
+              final row = entry.value;
+              final termKey = row['term_key']?.toString() ?? 'row_$index';
+              final isPop = row['is_popular_term_only'] == true;
+              final overview = row['overview']?.toString() ?? '';
+              final keyNote = row['key_note']?.toString() ?? '';
+
+              final rowBg = isPop
+                  ? const Color(0xFFFFFCF6)
+                  : (index.isOdd ? ParentPalette.surfaceWarm : ParentPalette.surface);
+
+              return TableRow(
+                decoration: BoxDecoration(color: rowBg),
+                children: [
+                  Padding(
+                    key: ValueKey('comparison_term_cell_$termKey'),
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 15),
+                    child: Align(
+                      alignment: Alignment.topLeft,
+                      child: _buildTermBadges(row, preferSingleLine: useNaturalTermWidth),
+                    ),
+                  ),
+                  Padding(
+                    key: ValueKey('comparison_overview_cell_$termKey'),
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 15),
+                    child: Text(
+                      overview,
+                      softWrap: true,
+                      style: const TextStyle(
+                        fontSize: 14.5,
+                        color: ParentPalette.textPrimary,
+                        height: 1.56,
+                      ),
+                    ),
+                  ),
+                  Padding(
+                    key: ValueKey('comparison_note_cell_$termKey'),
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 15),
+                    child: Text(
+                      keyNote,
+                      softWrap: true,
+                      style: const TextStyle(
+                        fontSize: 14.5,
+                        color: ParentPalette.textSecondary,
+                        height: 1.56,
+                      ),
+                    ),
+                  ),
+                ],
+              );
+            }),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildMobileCards() {
+    return Column(
+      key: const ValueKey('four_term_comparison_cards'),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: List.generate(rows.length, (index) {
+        final row = rows[index];
+        final termKey = row['term_key']?.toString() ?? 'row_$index';
+        final isPop = row['is_popular_term_only'] == true;
+        final overview = row['overview']?.toString() ?? '';
+        final keyNote = row['key_note']?.toString() ?? '';
+
+        return Padding(
+          padding: EdgeInsets.only(bottom: index == rows.length - 1 ? 0 : 10),
+          child: Container(
+            key: ValueKey('comparison_card_$termKey'),
+            width: double.infinity,
+            padding: const EdgeInsets.all(15),
+            decoration: BoxDecoration(
+              color: isPop ? const Color(0xFFFFFCF6) : ParentPalette.surfaceWarm,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(
+                color: isPop ? ParentPalette.accentBorder : ParentPalette.border,
+              ),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                _buildTermBadges(row),
+                const SizedBox(height: 10),
+                const Text(
+                  'Gambaran Umum',
+                  style: TextStyle(
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w700,
+                    color: ParentPalette.primary,
+                    height: 1.35,
+                  ),
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  overview,
+                  softWrap: true,
+                  style: const TextStyle(
+                    fontSize: 14.5,
+                    color: ParentPalette.textPrimary,
+                    height: 1.55,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                const Divider(height: 1, thickness: 1, color: ParentPalette.divider),
+                const SizedBox(height: 10),
+                const Text(
+                  'Hal yang Perlu Dipahami',
+                  style: TextStyle(
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w700,
+                    color: ParentPalette.primary,
+                    height: 1.35,
+                  ),
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  keyNote,
+                  softWrap: true,
+                  style: const TextStyle(
+                    fontSize: 14.5,
+                    color: ParentPalette.textSecondary,
+                    height: 1.55,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      }),
+    );
+  }
+}
+
+class _TableHeaderCell extends StatelessWidget {
+  final String label;
+
+  const _TableHeaderCell({required this.label});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+      child: Text(
+        label,
+        softWrap: true,
+        style: const TextStyle(
+          fontSize: 14,
+          fontWeight: FontWeight.w800,
+          color: ParentPalette.primary,
+          height: 1.35,
+        ),
+      ),
+    );
+  }
+}
+
+class _ComparisonTermPill extends StatelessWidget {
+  final String label;
+  final Color color;
+  final Color? backgroundColor;
+
+  const _ComparisonTermPill({
+    required this.label,
+    required this.color,
+    this.backgroundColor,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
+      decoration: BoxDecoration(
+        color: backgroundColor ?? color.withValues(alpha: 0.11),
+        borderRadius: BorderRadius.circular(MajorFitRadius.pill),
+        border: Border.all(color: color.withValues(alpha: 0.22), width: 0.9),
+      ),
+      child: Text(
+        label,
+        softWrap: false,
+        style: TextStyle(
+          color: color,
+          fontSize: 13.5,
+          fontWeight: FontWeight.w700,
+          height: 1.25,
+        ),
+      ),
     );
   }
 }

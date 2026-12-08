@@ -12,6 +12,7 @@ import 'package:majorfit_web/features/admin/personality/admin_personality_educat
 import 'package:majorfit_web/features/admin/personality/admin_personality_questions_page.dart';
 import 'package:majorfit_web/features/child/personality/child_personality_page.dart';
 import 'package:majorfit_web/features/parent/personality/parent_personality_page.dart';
+import 'package:majorfit_web/features/parent/personality/widgets/personality_education_view.dart';
 
 class _PersonalityFakeApi extends ApiClient {
   int savedAnswerCalls = 0;
@@ -495,5 +496,149 @@ void main() {
     await tester.tap(find.text('Tambah Materi'));
     await tester.pumpAndSettle();
     expect(find.text('Tambah Materi Edukasi Kepribadian'), findsOneWidget);
+  });
+
+  testWidgets('Four-term comparison table expands rows naturally, groups Omnivert + Populer cleanly, never clips long text, and adapts across 1440/1024/768/390px', (tester) async {
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    const longOmnivertOverview =
+        'Istilah populer yang digunakan masyarakat untuk menggambarkan seseorang yang tampak bisa terlihat sangat berenergi seperti ekstrovert di satu situasi tertentu, lalu menjadi sangat tenang dan membutuhkan waktu sendiri seperti introvert di situasi lainnya.';
+    const longOmnivertNote =
+        'Bukan kategori psikologi baku maupun hasil asesmen klinis. Pada anak SD, perubahan sikap seperti ini sangat wajar karena dipengaruhi kenyamanan, rasa aman, dan konteks lingkungan sekitar.';
+
+    final educationPayload = <String, dynamic>{
+      'section_title': 'Memahami Kepribadian dan Karakter Anak',
+      'section_subtitle': 'Panduan edukatif non-diagnostik.',
+      'comparison_table': [
+        {
+          'slug': 'introvert',
+          'term_key': 'introvert',
+          'term_label': 'Introvert',
+          'overview': 'Ringkas.',
+          'key_note': 'Bukan pemalu.',
+          'is_popular_term_only': false,
+        },
+        {
+          'slug': 'ekstrovert',
+          'term_key': 'ekstrovert',
+          'term_label': 'Ekstrovert',
+          'overview': 'Cenderung bersemangat saat berinteraksi dengan banyak teman dan aktivitas kelompok.',
+          'key_note': 'Tetap membutuhkan waktu istirahat tenang dan arahan fokus.',
+          'is_popular_term_only': false,
+        },
+        {
+          'slug': 'ambivert',
+          'term_key': 'ambivert',
+          'term_label': 'Ambivert',
+          'overview': 'Memiliki kecenderungan fleksibel di tengah spektrum interaksi sosial.',
+          'key_note': 'Sangat umum ditemui pada anak usia sekolah dasar.',
+          'is_popular_term_only': false,
+        },
+        {
+          'slug': 'omnivert',
+          'term_key': 'omnivert',
+          'term_label': 'Omnivert',
+          'overview': longOmnivertOverview,
+          'key_note': longOmnivertNote,
+          'is_popular_term_only': true,
+        },
+      ],
+    };
+
+    for (final size in const [
+      Size(1440, 1200),
+      Size(1024, 1200),
+      Size(768, 1200),
+      Size(390, 1400),
+    ]) {
+      tester.view.physicalSize = size;
+      await tester.pumpWidget(
+        MaterialApp(
+          key: ValueKey('cmp_table_${size.width.toInt()}'),
+          theme: MajorFitTheme.buildParent(),
+          home: Scaffold(
+            body: SingleChildScrollView(
+              padding: const EdgeInsets.all(20),
+              child: PersonalityEducationView(educationData: educationPayload),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // All 4 terms + Populer badge + full untruncated Omnivert explanation present
+      expect(find.text('Perbandingan Ringkas Empat Istilah'), findsOneWidget);
+      expect(find.text('Introvert'), findsOneWidget);
+      expect(find.text('Ekstrovert'), findsOneWidget);
+      expect(find.text('Ambivert'), findsOneWidget);
+      expect(find.text('Omnivert'), findsOneWidget);
+      expect(find.text('Populer'), findsOneWidget);
+      expect(find.text(longOmnivertOverview), findsOneWidget);
+      expect(find.text(longOmnivertNote), findsOneWidget);
+
+      // No maxLines or ellipsis truncation on explanation texts
+      final overviewText = tester.widget<Text>(find.text(longOmnivertOverview));
+      final noteText = tester.widget<Text>(find.text(longOmnivertNote));
+      expect(overviewText.maxLines, isNull);
+      expect(overviewText.overflow, isNull);
+      expect(noteText.maxLines, isNull);
+      expect(noteText.overflow, isNull);
+
+      // Omnivert & Populer grouped inside the exact same badge wrapper (never a 5th row)
+      final badgeGroup = find.byKey(const ValueKey('comparison_badges_omnivert'));
+      expect(badgeGroup, findsOneWidget);
+      final omnivertFinder = find.descendant(of: badgeGroup, matching: find.text('Omnivert'));
+      final populerFinder = find.descendant(of: badgeGroup, matching: find.text('Populer'));
+      expect(omnivertFinder, findsOneWidget);
+      expect(populerFinder, findsOneWidget);
+
+      final omniRect = tester.getRect(omnivertFinder);
+      final popRect = tester.getRect(populerFinder);
+      final groupRect = tester.getRect(badgeGroup);
+      expect(popRect.right, lessThanOrEqualTo(groupRect.right + 0.5));
+      expect(popRect.bottom, lessThanOrEqualTo(groupRect.bottom + 0.5));
+
+      // Badges must never overlap each other
+      final sameLine = (omniRect.center.dy - popRect.center.dy).abs() <= 2.0;
+      if (sameLine) {
+        expect(popRect.left, greaterThan(omniRect.right));
+      } else {
+        expect(popRect.top, greaterThan(omniRect.bottom));
+      }
+
+      if (size.width >= 768) {
+        // Table layout on tablet/laptop/desktop with exactly 4 data rows (+1 header = 5)
+        final tableWidget = tester.widget<Table>(
+          find.byKey(const ValueKey('four_term_comparison_table')),
+        );
+        expect(tableWidget.children.length, 5);
+
+        // On wide screens (1024px & 1440px), Omnivert + Populer stay cleanly in one line
+        if (size.width >= 1024) {
+          expect(sameLine, isTrue, reason: 'Omnivert and Populer should fit on one row at ${size.width}px');
+        }
+
+        // Row height expands naturally beyond old 48px DataTable clip limit & adapts to text length
+        final shortRect = tester.getRect(find.byKey(const ValueKey('comparison_overview_cell_introvert')));
+        final longRect = tester.getRect(find.byKey(const ValueKey('comparison_overview_cell_omnivert')));
+        expect(longRect.height, greaterThan(80.0), reason: 'Omnivert row must expand naturally at ${size.width}px');
+        expect(longRect.height, greaterThan(shortRect.height));
+
+        // Badge group stays strictly inside Omnivert's term cell bounds
+        final termCellRect = tester.getRect(find.byKey(const ValueKey('comparison_term_cell_omnivert')));
+        expect(groupRect.right, lessThanOrEqualTo(termCellRect.right + 0.5));
+        expect(groupRect.bottom, lessThanOrEqualTo(termCellRect.bottom + 0.5));
+      } else {
+        // Smartphone switches cleanly to 4 full-width stacked cards
+        expect(find.byKey(const ValueKey('four_term_comparison_cards')), findsOneWidget);
+        expect(find.byKey(const ValueKey('comparison_card_introvert')), findsOneWidget);
+        expect(find.byKey(const ValueKey('comparison_card_omnivert')), findsOneWidget);
+        expect(sameLine, isTrue, reason: 'Omnivert and Populer should sit cleanly together on mobile card header');
+      }
+
+      expect(tester.takeException(), isNull, reason: 'Overflow/layout error at ${size.width}px');
+    }
   });
 }

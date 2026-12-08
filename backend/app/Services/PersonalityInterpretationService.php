@@ -271,7 +271,7 @@ class PersonalityInterpretationService
                 'pattern_code' => PersonalityResult::PATTERN_INSUFFICIENT,
                 'headline' => 'Pola belum dapat digambarkan secara memadai',
                 'explanation' => "Berdasarkan jawaban saat ini, data untuk menggambarkan preferensi interaksi sosial {$name} masih terbatas. Orang tua dapat mengajak anak bereksplorasi kembali di lain waktu dan mengamati kesehariannya di berbagai situasi.",
-                'educational_note' => 'MajorFit tidak memaksakan setiap anak memperoleh istilah introvert, ekstrovert, ataupun ambivert ketika pola jawaban belum memadai.',
+                'educational_note' => 'RuangTumbuh tidak memaksakan setiap anak memperoleh istilah introvert, ekstrovert, ataupun ambivert ketika pola jawaban belum memadai.',
             ];
         }
 

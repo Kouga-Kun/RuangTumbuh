@@ -29,19 +29,19 @@ class SdPlatformSeeder extends Seeder
     {
         $settings = [
             'platform_name' => [
-                'value' => ['text' => 'MajorFit'],
+                'value' => ['text' => 'RuangTumbuh'],
                 'group' => 'general',
-                'description' => 'Nama resmi platform MajorFit SD',
+                'description' => 'Nama resmi platform RuangTumbuh SD',
             ],
             'support_email' => [
-                'value' => ['text' => 'dukungan@majorfit.id'],
+                'value' => ['text' => 'halo@ruangtumbuh.id'],
                 'group' => 'general',
                 'description' => 'Email dukungan resmi untuk orang tua dan pendamping',
             ],
             'recommendation_disclaimer' => [
-                'value' => ['text' => 'Hasil eksplorasi minat, kemampuan, kepribadian, dan rekomendasi kegiatan di MajorFit bersifat edukatif dan suportif untuk membantu orang tua mendampingi perkembangan anak SD kelas 1–6, bukan merupakan diagnosis klinis ataupun penentuan akhir masa depan anak.'],
+                'value' => ['text' => 'Hasil eksplorasi minat, kemampuan, kepribadian, dan rekomendasi kegiatan di RuangTumbuh bersifat edukatif dan suportif untuk membantu orang tua mendampingi perkembangan anak SD kelas 1–6, bukan merupakan diagnosis klinis ataupun penentuan akhir masa depan anak.'],
                 'group' => 'recommendations',
-                'description' => 'Disclaimer edukatif pada hasil eksplorasi dan rekomendasi MajorFit SD',
+                'description' => 'Disclaimer edukatif pada hasil eksplorasi dan rekomendasi RuangTumbuh SD',
             ],
             'allow_parent_registration' => [
                 'value' => ['enabled' => true],
@@ -506,12 +506,12 @@ class SdPlatformSeeder extends Seeder
     private function seedAchievements(): void
     {
         $items = [
-            ['code' => 'FIRST_STEP', 'title' => 'Langkah Pertama', 'description' => 'Menyelesaikan aktivitas pertamamu di MajorFit!', 'icon_key' => 'stars', 'color_hex' => '#F59E0B', 'criteria_type' => 'activities_completed', 'criteria_threshold' => 1, 'stars_bonus' => 5],
+            ['code' => 'FIRST_STEP', 'title' => 'Langkah Pertama', 'description' => 'Menyelesaikan aktivitas pertamamu di RuangTumbuh!', 'icon_key' => 'stars', 'color_hex' => '#F1B332', 'criteria_type' => 'activities_completed', 'criteria_threshold' => 1, 'stars_bonus' => 5],
             ['code' => 'INTEREST_EXPLORER', 'title' => 'Penjelajah Diriku', 'description' => 'Menyelesaikan eksplorasi Kenali Diriku.', 'icon_key' => 'explore', 'color_hex' => '#0D9488', 'criteria_type' => 'interest_done', 'criteria_threshold' => 1, 'stars_bonus' => 10],
             ['code' => 'ABILITY_HERO', 'title' => 'Jagoan Teka-Teki', 'description' => 'Menyelesaikan tantangan Asah Kemampuanku.', 'icon_key' => 'emoji_events', 'color_hex' => '#2563EB', 'criteria_type' => 'ability_done', 'criteria_threshold' => 1, 'stars_bonus' => 10],
             ['code' => 'DREAM_STARTER', 'title' => 'Pemimpi Cilik', 'description' => 'Menyimpan cita-cita pertamamu ke daftar favorit.', 'icon_key' => 'favorite', 'color_hex' => '#EC4899', 'criteria_type' => 'careers_favorited', 'criteria_threshold' => 1, 'stars_bonus' => 5],
             ['code' => 'DREAM_COLLECTOR', 'title' => 'Kolektor Cita-Cita', 'description' => 'Menjelajahi dan menyimpan 3 cita-cita impian!', 'icon_key' => 'workspace_premium', 'color_hex' => '#9333EA', 'criteria_type' => 'careers_favorited', 'criteria_threshold' => 3, 'stars_bonus' => 10],
-            ['code' => 'ACTIVE_LEARNER', 'title' => 'Rajin Berpetualang', 'description' => 'Menyelesaikan minimal 3 aktivitas seru di MajorFit.', 'icon_key' => 'local_fire_department', 'color_hex' => '#EA580C', 'criteria_type' => 'activities_completed', 'criteria_threshold' => 3, 'stars_bonus' => 15],
+            ['code' => 'ACTIVE_LEARNER', 'title' => 'Rajin Berpetualang', 'description' => 'Menyelesaikan minimal 3 aktivitas seru di RuangTumbuh.', 'icon_key' => 'local_fire_department', 'color_hex' => '#EA580C', 'criteria_type' => 'activities_completed', 'criteria_threshold' => 3, 'stars_bonus' => 15],
             ['code' => 'STAR_RISING', 'title' => 'Bintang Cemerlang', 'description' => 'Mengumpulkan 30 bintang pencapaian!', 'icon_key' => 'auto_awesome', 'color_hex' => '#D97706', 'criteria_type' => 'stars_total', 'criteria_threshold' => 30, 'stars_bonus' => 10],
             ['code' => 'STAR_CHAMPION', 'title' => 'Juara Potensi', 'description' => 'Mengumpulkan 60 bintang pencapaian!', 'icon_key' => 'military_tech', 'color_hex' => '#10B981', 'criteria_type' => 'stars_total', 'criteria_threshold' => 60, 'stars_bonus' => 15],
         ];
@@ -594,7 +594,7 @@ class SdPlatformSeeder extends Seeder
                 'target_grade_band' => '5-6',
                 'interest_category_id' => $cats['ART']->id,
                 'read_time_minutes' => 5,
-                'content_markdown' => "## Mengubah Konsumen Layar Menjadi Kreator Digital\n\nDi kelas 5–6, anak makin dekat dengan gawai. Alih-alih sekadar melarang, arahkan sebagian waktu layar untuk berkarya.\n\n### Kesepakatan Keluarga yang Efektif\n- Buat jadwal bersama kapan waktu belajar, bermain di luar, dan menggunakan gawai.\n- Dorong aktivitas kreatif digital: membuat presentasi cerita, menggambar digital, atau belajar blok logika Scratch.\n- Gunakan **Child Mode MajorFit** agar eksplorasi tetap fokus dan aman.",
+                'content_markdown' => "## Mengubah Konsumen Layar Menjadi Kreator Digital\n\nDi kelas 5–6, anak makin dekat dengan gawai. Alih-alih sekadar melarang, arahkan sebagian waktu layar untuk berkarya.\n\n### Kesepakatan Keluarga yang Efektif\n- Buat jadwal bersama kapan waktu belajar, bermain di luar, dan menggunakan gawai.\n- Dorong aktivitas kreatif digital: membuat presentasi cerita, menggambar digital, atau belajar blok logika Scratch.\n- Gunakan **Child Mode RuangTumbuh** agar eksplorasi tetap fokus dan aman.",
             ],
             [
                 'slug' => 'persiapan-transisi-kemandirian-belajar-menuju-smp',
@@ -603,7 +603,7 @@ class SdPlatformSeeder extends Seeder
                 'target_grade_band' => 'all',
                 'interest_category_id' => $cats['SOCIAL']->id,
                 'read_time_minutes' => 6,
-                'content_markdown' => "## Melatih Kemandirian Secara Bertahap\n\nMenjelang lulus SD, keterampilan paling berharga adalah kemampuan mengatur waktu dan mengenal cara belajar diri sendiri.\n\n### Kebiasaan Baik untuk Dilatih Bersama\n1. **Daftar Rencana Mingguan:** Ajak anak menulis 3 target kecil tiap minggu (bukan hanya PR, tapi juga hobi).\n2. **Refleksi Hasil Tanpa Membandingkan dengan Anak Lain:** Gunakan **Laporan Perkembangan Berkala MajorFit** untuk membandingkan kemajuan anak dengan dirinya sendiri bulan lalu.\n3. **Rayakan Usaha Konsisten:** Fokus pada kebiasaan baik, bukan semata angka skor.",
+                'content_markdown' => "## Melatih Kemandirian Secara Bertahap\n\nMenjelang lulus SD, keterampilan paling berharga adalah kemampuan mengatur waktu dan mengenal cara belajar diri sendiri.\n\n### Kebiasaan Baik untuk Dilatih Bersama\n1. **Daftar Rencana Mingguan:** Ajak anak menulis 3 target kecil tiap minggu (bukan hanya PR, tapi juga hobi).\n2. **Refleksi Hasil Tanpa Membandingkan dengan Anak Lain:** Gunakan **Laporan Perkembangan Berkala RuangTumbuh** untuk membandingkan kemajuan anak dengan dirinya sendiri bulan lalu.\n3. **Rayakan Usaha Konsisten:** Fokus pada kebiasaan baik, bukan semata angka skor.",
             ],
         ];
 

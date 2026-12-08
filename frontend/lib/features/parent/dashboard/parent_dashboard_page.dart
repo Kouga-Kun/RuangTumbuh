@@ -95,8 +95,12 @@ class _ParentDashboardPageState extends ConsumerState<ParentDashboardPage> {
             InlineRefreshBar(isRefreshing: _loading),
             // Editorial Welcome Hero Banner (geometric arcs, zero illustrations)
             GeometricHeroBanner(
-              gradientColors: const [ParentPalette.primary, Color(0xFF1D4164), Color(0xFF132D47)],
-              glowColor: const Color(0xFFF59E0B),
+              gradientColors: const [
+                RuangTumbuhColors.primary,
+                Color(0xFF044E63),
+                RuangTumbuhColors.secondaryDark,
+              ],
+              glowColor: RuangTumbuhColors.accent,
               padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 26),
               borderRadius: MajorFitRadius.xl,
               child: Wrap(
@@ -118,7 +122,7 @@ class _ParentDashboardPageState extends ConsumerState<ParentDashboardPage> {
                             border: Border.all(color: Colors.white.withValues(alpha: 0.18)),
                           ),
                           child: const Text(
-                            'MajorFit SD • Pendampingan Potensi Anak Kelas 1–6',
+                            'RuangTumbuh • Setiap Anak Punya Ruang untuk Bertumbuh.',
                             style: TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600),
                           ),
                         ),

@@ -592,7 +592,7 @@ class ParentRecommendationService
         if (! empty($dominantNames)) {
             $domStr = implode(' dan ', $dominantNames);
 
-            return "Meskipun ketertarikan {$name} saat ini lebih banyak tampak pada {$domStr}, MajorFit tetap menyajikan kategori {$tpl->category_name} agar anak mendapat kesempatan eksplorasi yang seimbang. Kegiatan ini membantu mengenalkan {$potentialsLower} sesuai tahap kelas {$grade} SD.";
+            return "Meskipun ketertarikan {$name} saat ini lebih banyak tampak pada {$domStr}, RuangTumbuh tetap menyajikan kategori {$tpl->category_name} agar anak mendapat kesempatan eksplorasi yang seimbang. Kegiatan ini membantu mengenalkan {$potentialsLower} sesuai tahap kelas {$grade} SD.";
         }
 
         return "Berdasarkan riwayat {$signal['completed_results_count']} aktivitas selesai milik {$name} di kelas {$grade} SD, kegiatan pada kategori {$tpl->category_name} ini disarankan untuk memperkaya variasi pengalaman eksplorasi {$potentialsLower} di rumah.";

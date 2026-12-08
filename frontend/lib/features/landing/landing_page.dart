@@ -29,7 +29,13 @@ class LandingPage extends StatelessWidget {
                 spacing: 12,
                 runSpacing: 12,
                 children: [
-                  const MajorFitLogo(showSubtitle: true, iconSize: 38),
+                  RuangTumbuhLogo(
+                    variant: width >= 520
+                        ? RuangTumbuhLogoVariant.primary
+                        : RuangTumbuhLogoVariant.horizontal,
+                    height: width >= 520 ? 48 : 32,
+                    maxWidth: width >= 520 ? 248 : 164,
+                  ),
                   Wrap(
                     spacing: 10,
                     runSpacing: 8,
@@ -53,8 +59,12 @@ class LandingPage extends StatelessWidget {
             GeometricHeroBanner(
               borderRadius: 0,
               border: Border.all(color: Colors.transparent, width: 0),
-              gradientColors: const [ParentPalette.primary, Color(0xFF1A3F64), Color(0xFF0E253D)],
-              glowColor: const Color(0xFFF59E0B),
+              gradientColors: const [
+                RuangTumbuhColors.primary,
+                Color(0xFF044E63),
+                RuangTumbuhColors.secondaryDark,
+              ],
+              glowColor: RuangTumbuhColors.accent,
               boxShadow: MajorFitElevation.none,
               padding: EdgeInsets.symmetric(horizontal: isWide ? 64 : 24, vertical: isWide ? 76 : 44),
               child: Center(
@@ -78,7 +88,7 @@ class LandingPage extends StatelessWidget {
                                 border: Border.all(color: Colors.white24),
                               ),
                               child: const Text(
-                                'Platform Eksplorasi Potensi Siswa SD Kelas 1–6 & Pendampingan Orang Tua',
+                                'RuangTumbuh • Setiap Anak Punya Ruang untuk Bertumbuh.',
                                 style: TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w600),
                               ),
                             ),
@@ -95,7 +105,7 @@ class LandingPage extends StatelessWidget {
                             ),
                             const SizedBox(height: 16),
                             const Text(
-                              'MajorFit menghadirkan Child Mode yang adaptif sesuai kelas (1–2, 3–4, dan 5–6 SD) serta Parent Dashboard yang aman untuk mengelola banyak profil anak, memantau perkembangan, dan mendapatkan panduan pendampingan belajar.',
+                              'RuangTumbuh menghadirkan Child Mode yang adaptif sesuai kelas (1–2, 3–4, dan 5–6 SD) serta Parent Dashboard yang aman untuk mengelola banyak profil anak, memantau perkembangan, dan mendapatkan panduan pendampingan belajar.',
                               style: TextStyle(color: Colors.white70, fontSize: 15.5, height: 1.6),
                             ),
                             const SizedBox(height: 28),
@@ -115,8 +125,9 @@ class LandingPage extends StatelessWidget {
                                 ),
                                 OutlinedButton.icon(
                                   style: OutlinedButton.styleFrom(
+                                    backgroundColor: const Color(0x2E011B30),
                                     foregroundColor: Colors.white,
-                                    side: const BorderSide(color: Colors.white54),
+                                    side: const BorderSide(color: Colors.white60),
                                     padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 15),
                                   ),
                                   onPressed: () => context.go('/login'),
@@ -214,7 +225,7 @@ class LandingPage extends StatelessWidget {
                                 child: const _BandCard(
                                   badge: 'Kelas 5–6 SD',
                                   title: 'Eksplorasi Minat & Cita-Cita Mendalam',
-                                  description: 'Tantangan kemampuan lebih kompleks, pemetaan potensi lebih terstruktur, dan penjelajahan 100+ profesi ramah anak.',
+                                  description: 'Tantangan kemampuan lebih kompleks, pemetaan potensi lebih terstruktur, dan penjelajahan 200 profesi ramah anak.',
                                   icon: Icons.rocket_launch_rounded,
                                   accent: MajorFitColors.blue,
                                   bg: MajorFitColors.blueSurface,
@@ -233,14 +244,25 @@ class LandingPage extends StatelessWidget {
 
             // Footer
             Container(
-              color: MajorFitColors.surface,
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
-              child: const Center(
-                child: Text(
-                  '© 2026 MajorFit — Platform Pengenalan Minat, Bakat & Potensi Anak SD Kelas 1–6',
-                  style: TextStyle(color: MajorFitColors.textMuted, fontSize: 12.5),
-                  textAlign: TextAlign.center,
-                ),
+              decoration: const BoxDecoration(
+                color: MajorFitColors.surface,
+                border: Border(top: BorderSide(color: ParentPalette.divider)),
+              ),
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 28),
+              child: const Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  RuangTumbuhLogo(
+                    variant: RuangTumbuhLogoVariant.horizontal,
+                    height: 30,
+                  ),
+                  SizedBox(height: 10),
+                  Text(
+                    RuangTumbuhBrand.copyright,
+                    style: TextStyle(color: ParentPalette.textMuted, fontSize: 13.5, fontWeight: FontWeight.w500),
+                    textAlign: TextAlign.center,
+                  ),
+                ],
               ),
             ),
           ],

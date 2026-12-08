@@ -284,13 +284,13 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.textContaining('MajorFit'), findsAtLeastNWidgets(1));
+      expect(find.textContaining('RuangTumbuh'), findsAtLeastNWidgets(1));
 
       // Visiting protected Parent Dashboard redirects to unified Login page
       container.read(appRouterProvider).go('/parent/dashboard');
       await tester.pumpAndSettle();
 
-      expect(find.text('Masuk ke MajorFit'), findsOneWidget);
+      expect(find.text('Masuk ke RuangTumbuh'), findsOneWidget);
       expect(find.text('Daftar Sekarang'), findsOneWidget);
     }
   });
@@ -644,7 +644,7 @@ void main() {
 
       expect(find.text('Semangat Belajar, Dafa!'), findsOneWidget);
       expect(find.text('Dengarkan Sapaan'), findsNothing);
-      expect(find.text('Arena Petualangan MajorFit'), findsOneWidget);
+      expect(find.text('Arena Petualangan RuangTumbuh'), findsOneWidget);
     }
   });
 }

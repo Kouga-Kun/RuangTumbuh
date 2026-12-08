@@ -918,7 +918,7 @@ class _ChildQuestionBankPageState extends ConsumerState<ChildQuestionBankPage> {
                     Expanded(
                       child: Text(
                         data['notice']?.toString() ??
-                            'Latihan ini menggunakan bank soal internal MajorFit untuk membantu melatih pemahaman anak — bukan ujian resmi.',
+                            'Latihan ini menggunakan bank soal internal RuangTumbuh untuk membantu melatih pemahaman anak — bukan ujian resmi.',
                         style: const TextStyle(fontSize: 12, color: MajorFitColors.textSecondary, height: 1.4),
                       ),
                     ),

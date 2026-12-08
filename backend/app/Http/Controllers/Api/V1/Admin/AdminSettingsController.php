@@ -68,7 +68,7 @@ class AdminSettingsController extends Controller
             'settings.updated',
             'SystemSetting',
             null,
-            'Memperbarui pengaturan sistem MajorFit ('.implode(', ', array_keys($changes)).').',
+            'Memperbarui pengaturan sistem RuangTumbuh ('.implode(', ', array_keys($changes)).').',
             null,
             $changes,
             $request

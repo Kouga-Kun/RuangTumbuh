@@ -18,7 +18,7 @@ class UserSeeder extends Seeder
             User::updateOrCreate(
                 ['email' => $adminEmail],
                 [
-                    'name' => 'Administrator MajorFit',
+                    'name' => 'Administrator RuangTumbuh',
                     'password' => Hash::make($adminPassword),
                     'role' => User::ROLE_ADMIN,
                     'status' => User::STATUS_ACTIVE,

@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../app/theme/majorfit_theme.dart';
 import '../../../core/models/user_model.dart';
 import '../../../core/providers/auth_provider.dart';
+import '../../../core/widgets/common_widgets.dart';
 import '../widgets/child_helpers.dart';
 
 class _ChildBackTarget {
@@ -280,11 +281,23 @@ class ChildModeShell extends ConsumerWidget {
                                           ),
                                       ],
                                     ),
-                                    const SizedBox(height: 1),
-                                    Text(
-                                      'Mode Petualangan Anak • MajorFit SD',
-                                      style: TextStyle(fontSize: 12.5, color: spec.topBarSubtext, fontWeight: FontWeight.w500),
-                                      overflow: TextOverflow.ellipsis,
+                                    const SizedBox(height: 2),
+                                    Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        const RuangTumbuhLogo(
+                                          variant: RuangTumbuhLogoVariant.symbol,
+                                          height: 16,
+                                        ),
+                                        const SizedBox(width: 5),
+                                        Flexible(
+                                          child: Text(
+                                            'Mode Petualangan Anak • RuangTumbuh',
+                                            style: TextStyle(fontSize: 12.5, color: spec.topBarSubtext, fontWeight: FontWeight.w600),
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
+                                        ),
+                                      ],
                                     ),
                                   ],
                                 ),

@@ -56,7 +56,7 @@ class _AdminAnalyticsPageState extends ConsumerState<AdminAnalyticsPage> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           SectionHeader(
-            title: 'Analitik & Laporan Platform MajorFit SD',
+            title: 'Analitik & Laporan Platform RuangTumbuh SD',
             subtitle: 'Demografi kelas 1–6 SD, penyelesaian aktivitas anak, distribusi minat, kemampuan, kepribadian, dan cita-cita populer',
             action: Wrap(
               spacing: 8,

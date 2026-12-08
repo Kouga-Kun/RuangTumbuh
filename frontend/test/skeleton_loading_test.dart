@@ -379,7 +379,7 @@ void main() {
       child: const AdminAnalyticsPage(),
     ));
     await tester.pumpAndSettle();
-    expect(find.text('Analitik & Laporan Platform MajorFit SD'), findsOneWidget);
+    expect(find.text('Analitik & Laporan Platform RuangTumbuh SD'), findsOneWidget);
     expect(find.byType(AdminAnalyticsSkeleton), findsNothing);
 
     // Switch period filter -> triggers refresh while keeping existing analytics visible

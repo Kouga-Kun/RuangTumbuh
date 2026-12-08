@@ -127,7 +127,7 @@ class AuthController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Akun orang tua berhasil dibuat. Selamat datang di MajorFit!',
+            'message' => 'Akun orang tua berhasil dibuat. Selamat datang di RuangTumbuh!',
             'data' => [
                 'token' => $token,
                 'token_type' => 'Bearer',
@@ -156,14 +156,14 @@ class AuthController extends Controller
         if (! $user->isAdmin() && ! $user->isParent()) {
             return response()->json([
                 'success' => false,
-                'message' => 'Tipe akun tidak lagi didukung pada MajorFit versi SD. Silakan gunakan akun orang tua/wali atau administrator.',
+                'message' => 'Tipe akun tidak lagi didukung pada RuangTumbuh versi SD. Silakan gunakan akun orang tua/wali atau administrator.',
             ], 403);
         }
 
         if (! $user->isActive()) {
             return response()->json([
                 'success' => false,
-                'message' => 'Akun Anda sedang dinonaktifkan. Silakan hubungi administrator MajorFit.',
+                'message' => 'Akun Anda sedang dinonaktifkan. Silakan hubungi administrator RuangTumbuh.',
             ], 403);
         }
 
@@ -262,7 +262,7 @@ class AuthController extends Controller
 
         $payload = [
             'success' => true,
-            'message' => 'Jika email terdaftar di MajorFit, instruksi reset kata sandi telah diproses.',
+            'message' => 'Jika email terdaftar di RuangTumbuh, instruksi reset kata sandi telah diproses.',
         ];
 
         if ($debugToken !== null) {

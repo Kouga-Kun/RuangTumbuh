@@ -90,7 +90,7 @@ class _ChildDashboardPageState extends ConsumerState<ChildDashboardPage> {
     final spec = resolveChildThemeSpec(child['theme_color']?.toString());
 
     final welcomeNarration = isLower
-        ? 'Halo $nickname! Selamat datang di MajorFit! Yuk pilih petualangan hari ini: Kenali Diriku, Asah Kemampuanku, atau Jelajahi Cita-citaku!'
+        ? 'Halo $nickname! Selamat datang di RuangTumbuh! Yuk pilih petualangan hari ini: Kenali Diriku, Asah Kemampuanku, atau Jelajahi Cita-citaku!'
         : 'Halo $nickname! Ayo lanjutkan petualangan menemukan minat, mengasah kemampuan, dan mengenal cita-cita seru hari ini!';
 
     return RefreshIndicator(
@@ -245,7 +245,7 @@ class _ChildDashboardPageState extends ConsumerState<ChildDashboardPage> {
 
             // Main Adaptive Adventure Menu Cards
             Text(
-              isLower ? 'Pilih Permainan Hari Ini:' : 'Arena Petualangan MajorFit',
+              isLower ? 'Pilih Permainan Hari Ini:' : 'Arena Petualangan RuangTumbuh',
               style: TextStyle(
                 fontSize: isLower ? 24 : 21.5,
                 fontWeight: FontWeight.w900,

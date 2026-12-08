@@ -150,7 +150,7 @@ class _ParentGuideArticleDialogState extends ConsumerState<ParentGuideArticleDia
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           const Text(
-                            'PANDUAN ORANG TUA MAJORFIT',
+                            'PANDUAN ORANG TUA RUANGTUMBUH',
                             style: TextStyle(
                               fontSize: 10.5,
                               fontWeight: FontWeight.w700,
@@ -374,7 +374,7 @@ class _ParentGuideArticleDialogState extends ConsumerState<ParentGuideArticleDia
                     if (!isMobile)
                       const Expanded(
                         child: Text(
-                          'Pusat Edukasi Orang Tua • MajorFit SD',
+                          'Pusat Edukasi Orang Tua • RuangTumbuh',
                           style: TextStyle(fontSize: 12.5, color: MajorFitColors.textMuted),
                         ),
                       )

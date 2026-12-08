@@ -1,5 +1,5 @@
 name: majorfit_web
-description: "MajorFit - Platform Pengenalan Minat, Kemampuan, Kepribadian, dan Potensi Siswa SD Kelas 1–6."
+description: "RuangTumbuh — Setiap Anak Punya Ruang untuk Bertumbuh. Platform pengenalan minat, kemampuan, kepribadian, dan potensi siswa SD kelas 1–6."
 publish_to: 'none'
 version: 1.0.0+1
 
@@ -27,3 +27,5 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  assets:
+    - assets/brand/

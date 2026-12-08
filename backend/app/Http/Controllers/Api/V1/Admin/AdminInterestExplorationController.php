@@ -386,7 +386,7 @@ class AdminInterestExplorationController extends Controller
             'active_by_band' => $activeByBand,
             'domains' => $domains->map(fn (InterestExplorationDomain $d) => $d->toPublicArray())->values()->all(),
             'matrix_active' => array_values($matrix),
-            'source_notice' => 'Materi awal Versi 1.0 (132 pertanyaan, PDF MajorFit). Perubahan teks tidak mengubah histori jawaban anak karena setiap sesi menyimpan snapshot.',
+            'source_notice' => 'Materi awal Versi 1.0 (132 pertanyaan, bank instrumen RuangTumbuh). Perubahan teks tidak mengubah histori jawaban anak karena setiap sesi menyimpan snapshot.',
         ];
     }
 }

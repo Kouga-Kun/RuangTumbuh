@@ -719,6 +719,33 @@ class _ParentChildProgressPageState extends ConsumerState<ParentChildProgressPag
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  SizedBox(
+                    width: double.infinity,
+                    child: Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: 10,
+                      runSpacing: 6,
+                      children: [
+                        const RuangTumbuhLogo(
+                          variant: RuangTumbuhLogoVariant.horizontal,
+                          height: 24,
+                          maxWidth: 130,
+                        ),
+                        Text(
+                          'Laporan Resmi Keluarga',
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w600,
+                            color: ParentPalette.textMuted.withValues(alpha: 0.9),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  const Divider(height: 1, color: ParentPalette.divider),
+                  const SizedBox(height: 12),
                   Wrap(
                     alignment: WrapAlignment.spaceBetween,
                     spacing: 10,

@@ -476,7 +476,7 @@ class _AdminEnterpriseSidebar extends StatelessWidget {
                 const SizedBox(width: 8),
                 const Expanded(
                   child: Text(
-                    'MajorFit SD Platform v2.0',
+                    RuangTumbuhBrand.versionLabel,
                     style: TextStyle(color: Colors.white54, fontSize: 11.5),
                     overflow: TextOverflow.ellipsis,
                   ),

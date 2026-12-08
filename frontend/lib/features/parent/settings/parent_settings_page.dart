@@ -394,6 +394,30 @@ class _ParentSettingsPageState extends ConsumerState<ParentSettingsPage> {
                     ),
                   ),
           ),
+          const SizedBox(height: 18),
+          _card(
+            title: 'Tentang Aplikasi',
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const RuangTumbuhLogo(
+                  variant: RuangTumbuhLogoVariant.primary,
+                  height: 46,
+                  maxWidth: 260,
+                ),
+                const SizedBox(height: 12),
+                const Text(
+                  RuangTumbuhBrand.description,
+                  style: TextStyle(fontSize: 14.5, color: ParentPalette.textSecondary, height: 1.56),
+                ),
+                const SizedBox(height: 10),
+                Text(
+                  '${RuangTumbuhBrand.versionLabel} • ${RuangTumbuhBrand.supportEmail}',
+                  style: const TextStyle(fontSize: 13.5, color: ParentPalette.textMuted, fontWeight: FontWeight.w500),
+                ),
+              ],
+            ),
+          ),
         ],
       ),
     );

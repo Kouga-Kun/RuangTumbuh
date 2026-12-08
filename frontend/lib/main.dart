@@ -21,7 +21,7 @@ class MajorFitApp extends ConsumerWidget {
 
     if (!auth.isInitialized) {
       return MaterialApp(
-        title: 'MajorFit',
+        title: RuangTumbuhBrand.browserTitle,
         debugShowCheckedModeBanner: false,
         theme: MajorFitTheme.build(),
         home: const AppSessionBootstrapSkeleton(),
@@ -29,7 +29,7 @@ class MajorFitApp extends ConsumerWidget {
     }
 
     return MaterialApp.router(
-      title: 'MajorFit — Pengenalan Minat, Bakat & Potensi Anak SD',
+      title: RuangTumbuhBrand.browserTitle,
       debugShowCheckedModeBanner: false,
       theme: MajorFitTheme.build(),
       routerConfig: router,

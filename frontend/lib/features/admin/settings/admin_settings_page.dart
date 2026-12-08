@@ -52,8 +52,8 @@ class _AdminSettingsPageState extends ConsumerState<AdminSettingsPage> {
       final settingsList = (data['settings'] as List?)?.whereType<Map<String, dynamic>>().toList() ?? [];
       final settingsMap = {for (final s in settingsList) s['key']?.toString() ?? '': s['value']};
 
-      _platformNameCtrl.text = (settingsMap['platform_name'] as Map?)?['text']?.toString() ?? 'MajorFit';
-      _supportEmailCtrl.text = (settingsMap['support_email'] as Map?)?['text']?.toString() ?? 'dukungan@majorfit.id';
+      _platformNameCtrl.text = (settingsMap['platform_name'] as Map?)?['text']?.toString() ?? RuangTumbuhBrand.name;
+      _supportEmailCtrl.text = (settingsMap['support_email'] as Map?)?['text']?.toString() ?? RuangTumbuhBrand.supportEmail;
       _consentVersionCtrl.text = (settingsMap['parent_consent_policy_version'] as Map?)?['version']?.toString() ?? '1.0';
       _allowParentRegistration = (settingsMap['allow_parent_registration'] as Map?)?['enabled'] != false;
       _requirePinForExit = (settingsMap['require_parent_pin_for_exit'] as Map?)?['enabled'] != false;
@@ -87,7 +87,7 @@ class _AdminSettingsPageState extends ConsumerState<AdminSettingsPage> {
           {'key': 'recommendation_disclaimer', 'value': {'text': _disclaimerCtrl.text.trim()}},
         ],
       });
-      if (mounted) showAppSnack(context, 'Pengaturan platform MajorFit SD disimpan & dicatat ke Audit Log.');
+      if (mounted) showAppSnack(context, 'Pengaturan platform RuangTumbuh SD disimpan & dicatat ke Audit Log.');
     } catch (e) {
       if (mounted) showAppSnack(context, e.toString(), isError: true);
     } finally {
@@ -175,7 +175,7 @@ class _AdminSettingsPageState extends ConsumerState<AdminSettingsPage> {
         children: [
           InlineRefreshBar(isRefreshing: _loading, label: 'Memperbarui pengaturan sistem...'),
           const SectionHeader(
-            title: 'Pengaturan Platform MajorFit SD & Akun Administrator',
+            title: 'Pengaturan Platform RuangTumbuh SD & Akun Administrator',
             subtitle: 'Konfigurasi kebijakan privasi anak, pendaftaran orang tua, disclaimer edukatif, serta manajemen akun admin',
           ),
           const SizedBox(height: 18),

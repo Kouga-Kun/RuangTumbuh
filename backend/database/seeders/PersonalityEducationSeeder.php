@@ -39,7 +39,7 @@ class PersonalityEducationSeeder extends Seeder
                 'body_paragraphs' => [
                     'Kepribadian merupakan gambaran umum mengenai bagaimana seseorang biasanya berinteraksi dengan orang lain, menghadapi hal baru, menyalurkan energi, dan mengekspresikan perasaannya dalam keseharian.',
                     'Pada anak usia sekolah dasar, kepribadian bukanlah sesuatu yang kaku atau sudah selesai terbentuk. Pengalaman berteman, suasana kelas, pola asuh, rasa aman, hingga tingkat kelelahan dapat memengaruhi cara anak berperilaku dari waktu ke waktu.',
-                    'Oleh karena itu, hasil eksplorasi tidak dapat disimpulkan hanya dari satu aktivitas, satu perilaku sesaat, atau satu kali pengisian pertanyaan. Gunakan wawasan di MajorFit sebagai pintu dialog hangat untuk memahami kenyamanan dan kebutuhan pendampingan anak.',
+                    'Oleh karena itu, hasil eksplorasi tidak dapat disimpulkan hanya dari satu aktivitas, satu perilaku sesaat, atau satu kali pengisian pertanyaan. Gunakan wawasan di RuangTumbuh sebagai pintu dialog hangat untuk memahami kenyamanan dan kebutuhan pendampingan anak.',
                 ],
                 'characteristics' => [],
                 'child_behavior_examples' => [],
@@ -235,12 +235,12 @@ class PersonalityEducationSeeder extends Seeder
                 'term_key' => 'omnivert',
                 'sort_order' => 5,
                 'title' => 'Omnivert (Istilah Populer)',
-                'subtitle' => 'Pengetahuan umum — BUKAN kategori psikologi baku dan BUKAN hasil asesmen MajorFit',
+                'subtitle' => 'Pengetahuan umum — BUKAN kategori psikologi baku dan BUKAN hasil asesmen RuangTumbuh',
                 'summary' => 'Omnivert merupakan istilah populer yang terkadang digunakan untuk menggambarkan seseorang yang dapat menunjukkan kecenderungan sangat sosial dalam situasi tertentu, tetapi pada situasi lain lebih memilih menyendiri atau membatasi interaksi.',
                 'is_popular_term_only' => true,
-                'popular_term_notice' => 'Catatan Penting: Istilah omnivert BUKAN kategori psikologi baku yang memiliki standar pengukuran kepribadian tersendiri. Di MajorFit, istilah ini hanya ditampilkan sebagai materi edukasi pengetahuan umum untuk orang tua dan TIDAK PERNAH dijadikan hasil asesmen atau label otomatis untuk anak.',
+                'popular_term_notice' => 'Catatan Penting: Istilah omnivert BUKAN kategori psikologi baku yang memiliki standar pengukuran kepribadian tersendiri. Di RuangTumbuh, istilah ini hanya ditampilkan sebagai materi edukasi pengetahuan umum untuk orang tua dan TIDAK PERNAH dijadikan hasil asesmen atau label otomatis untuk anak.',
                 'comparison_overview' => 'Istilah populer untuk perubahan kecenderungan sosial yang terlihat lebih kontras',
-                'comparison_key_note' => 'Bukan kategori psikologi baku atau hasil pengukuran MajorFit',
+                'comparison_key_note' => 'Bukan kategori psikologi baku atau hasil pengukuran RuangTumbuh',
                 'body_paragraphs' => [
                     'Istilah omnivert sering beredar di media sosial atau bacaan populer. Banyak orang menggunakannya ketika melihat seseorang tampak sangat bersemangat bersosialisasi di satu lingkungan, namun sangat tenang atau menjaga jarak di lingkungan lain.',
                     'Dalam psikologi perkembangan, variasi perilaku seperti itu umumnya wajar dan lebih tepat dipahami sebagai preferensi yang bergantung pada konteks, rasa aman, kelelahan, serta pengalaman anak — bukan tipe kepribadian baru yang terpisah.',
@@ -293,7 +293,7 @@ class PersonalityEducationSeeder extends Seeder
                 'popular_term_notice' => null,
                 'body_paragraphs' => [
                     'Tidak semua anak memiliki satu pola yang selalu sama. Anak bisa sangat aktif saat bermain di sekolah tetapi lebih tenang saat pulang ke rumah karena lelah, atau berbicara antusias soal dinosaurus namun memilih mengamati ketika mencoba olahraga baru.',
-                    'Dalam MajorFit, pola yang beragam lintas konteks ini disampaikan secara jujur sebagai preferensi yang bergantung pada situasi.',
+                    'Dalam RuangTumbuh, pola yang beragam lintas konteks ini disampaikan secara jujur sebagai preferensi yang bergantung pada situasi.',
                 ],
                 'characteristics' => [
                     'Aktif di lingkungan yang sudah akrab, lebih tenang di lingkungan baru.',

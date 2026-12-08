@@ -1126,30 +1126,44 @@ class _ChildInterestExplorationPageState extends ConsumerState<ChildInterestExpl
                         fontWeight: FontWeight.w600,
                       ),
                     ),
-                    const SizedBox(height: 14),
+                    const SizedBox(height: 16),
                     Wrap(
-                      spacing: 10,
-                      runSpacing: 8,
+                      spacing: 12,
+                      runSpacing: 10,
+                      crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
                         FilledButton.icon(
+                          key: const ValueKey('interest_result_back_to_minatku_button'),
                           style: FilledButton.styleFrom(
                             backgroundColor: Colors.white,
                             foregroundColor: _accentColor,
+                            overlayColor: _accentColor.withValues(alpha: 0.08),
+                            minimumSize: const Size(0, 48),
+                            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 13),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                            textStyle: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15),
                           ),
                           onPressed: () {
                             setState(() => _viewingResult = null);
                             _loadOverview();
                           },
-                          icon: const Icon(Icons.explore_rounded, size: 18),
-                          label: const Text('Kembali ke Kenali Minatku', style: TextStyle(fontWeight: FontWeight.w800)),
+                          icon: const Icon(Icons.explore_rounded, size: 19),
+                          label: const Text('Kembali ke Kenali Minatku'),
                         ),
                         OutlinedButton.icon(
+                          key: const ValueKey('interest_result_to_kenali_diriku_button'),
                           style: OutlinedButton.styleFrom(
+                            backgroundColor: const Color(0x380F172A),
                             foregroundColor: Colors.white,
-                            side: const BorderSide(color: Colors.white70),
+                            overlayColor: Colors.white.withValues(alpha: 0.16),
+                            side: BorderSide(color: Colors.white.withValues(alpha: 0.78), width: 1.5),
+                            minimumSize: const Size(0, 48),
+                            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 13),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                            textStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
                           ),
                           onPressed: () => context.go('/child/${widget.childId}/kenali-diriku'),
-                          icon: const Icon(Icons.arrow_back_rounded, size: 18),
+                          icon: const Icon(Icons.arrow_back_rounded, size: 19),
                           label: const Text('Ke Kenali Diriku'),
                         ),
                       ],

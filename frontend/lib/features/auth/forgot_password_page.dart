@@ -83,7 +83,7 @@ class _ForgotPasswordPageState extends ConsumerState<ForgotPasswordPage> {
                         Text('Lupa Kata Sandi', style: Theme.of(context).textTheme.headlineSmall),
                         const SizedBox(height: 6),
                         const Text(
-                          'Masukkan email akun MajorFit Anda untuk membuat token pemulihan kata sandi.',
+                          'Masukkan email akun RuangTumbuh Anda untuk membuat token pemulihan kata sandi.',
                           style: TextStyle(color: MajorFitColors.textSecondary, fontSize: 13.5),
                         ),
                         const SizedBox(height: 18),

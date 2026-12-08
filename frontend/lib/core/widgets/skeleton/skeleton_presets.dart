@@ -18,7 +18,7 @@ class AppSessionBootstrapSkeleton extends StatelessWidget {
       backgroundColor: MajorFitColors.background,
       body: DelayedSkeletonView(
         tone: SkeletonTone.neutral,
-        semanticLabel: 'Memeriksa sesi akun MajorFit...',
+        semanticLabel: 'Memeriksa sesi akun RuangTumbuh...',
         minPlaceholderHeight: double.infinity,
         skeleton: LayoutBuilder(
           builder: (context, constraints) {

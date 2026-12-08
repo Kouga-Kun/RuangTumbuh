@@ -15,7 +15,7 @@ class ForbiddenPage extends ConsumerWidget {
     final description = auth.isParent
         ? 'Halaman yang Anda tuju bukan bagian dari portal Orang Tua & Child Mode. Silakan kembali ke Dashboard Orang Tua.'
         : auth.isAdmin
-            ? 'Halaman yang Anda tuju merupakan portal keluarga & Child Mode. Silakan kembali ke Console Administrator MajorFit.'
+            ? 'Halaman yang Anda tuju merupakan portal keluarga & Child Mode. Silakan kembali ke Console Administrator RuangTumbuh.'
             : 'Anda tidak memiliki hak akses untuk membuka halaman ini.';
 
     final buttonLabel = auth.isAdmin

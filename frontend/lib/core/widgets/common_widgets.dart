@@ -3,125 +3,158 @@ import 'package:intl/intl.dart';
 
 import '../../app/theme/majorfit_theme.dart';
 
+/// Official RuangTumbuh logo display variants derived directly from the
+/// master transparent PNG (`assets/brand/ruangtumbuh_logo_master.png`).
+enum RuangTumbuhLogoVariant {
+  /// Full lockup: symbol + wordmark + tagline ("Setiap Anak Punya Ruang untuk Bertumbuh.").
+  /// Use on auth screens, landing pages, splash/about cards with ample width.
+  primary,
+
+  /// Compact horizontal lockup: symbol + wordmark WITHOUT tagline.
+  /// Use on sidebars, navigation headers, and tight horizontal bars.
+  horizontal,
+
+  /// Square growth symbol only (no text).
+  /// Use on compact Child Mode headers, collapsed sidebars, avatars, and favicons.
+  symbol,
+
+  /// Single-color Deep Navy monochrome lockup for reports & print contexts.
+  monochrome,
+}
+
+/// Official brand logo widget rendering the genuine RuangTumbuh transparent PNG
+/// assets while preserving exact original aspect ratio and zero distortion.
+class RuangTumbuhLogo extends StatelessWidget {
+  final RuangTumbuhLogoVariant variant;
+  final bool darkSurface;
+  final double height;
+  final double? maxWidth;
+  final String? badgeText;
+
+  const RuangTumbuhLogo({
+    super.key,
+    this.variant = RuangTumbuhLogoVariant.horizontal,
+    this.darkSurface = false,
+    this.height = 34,
+    this.maxWidth,
+    this.badgeText,
+  });
+
+  String get assetPath {
+    return switch (variant) {
+      RuangTumbuhLogoVariant.primary =>
+        darkSurface ? RuangTumbuhAssets.logoLight : RuangTumbuhAssets.logoPrimary,
+      RuangTumbuhLogoVariant.horizontal => darkSurface
+          ? RuangTumbuhAssets.logoHorizontalLight
+          : RuangTumbuhAssets.logoHorizontal,
+      RuangTumbuhLogoVariant.symbol => RuangTumbuhAssets.logoSymbol,
+      RuangTumbuhLogoVariant.monochrome => RuangTumbuhAssets.logoMonochrome,
+    };
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final semanticLabel = variant == RuangTumbuhLogoVariant.primary
+        ? '${RuangTumbuhBrand.name} — ${RuangTumbuhBrand.tagline}'
+        : RuangTumbuhBrand.name;
+
+    final image = ConstrainedBox(
+      constraints: BoxConstraints(
+        maxHeight: height,
+        maxWidth: maxWidth ?? (variant == RuangTumbuhLogoVariant.symbol ? height : double.infinity),
+      ),
+      child: Image.asset(
+        assetPath,
+        height: height,
+        fit: BoxFit.contain,
+        filterQuality: FilterQuality.high,
+        isAntiAlias: true,
+        semanticLabel: semanticLabel,
+        errorBuilder: (_, _, _) => Text(
+          RuangTumbuhBrand.name,
+          style: TextStyle(
+            color: darkSurface ? Colors.white : RuangTumbuhColors.primary,
+            fontWeight: FontWeight.w800,
+            fontSize: (height * 0.52).clamp(14.0, 26.0),
+            letterSpacing: -0.35,
+          ),
+          overflow: TextOverflow.ellipsis,
+        ),
+      ),
+    );
+
+    return Semantics(
+      label: semanticLabel,
+      image: true,
+      child: badgeText == null
+          ? image
+          : Row(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Flexible(child: image),
+                const SizedBox(width: 8),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2.5),
+                  decoration: BoxDecoration(
+                    color: darkSurface
+                        ? RuangTumbuhColors.secondaryOnDark.withValues(alpha: 0.16)
+                        : RuangTumbuhColors.secondarySoft,
+                    borderRadius: BorderRadius.circular(6),
+                    border: Border.all(
+                      color: darkSurface
+                          ? RuangTumbuhColors.secondaryOnDark.withValues(alpha: 0.32)
+                          : RuangTumbuhColors.secondary.withValues(alpha: 0.22),
+                      width: 0.8,
+                    ),
+                  ),
+                  child: Text(
+                    badgeText!,
+                    style: TextStyle(
+                      fontSize: 9.5,
+                      fontWeight: FontWeight.w800,
+                      color: darkSurface
+                          ? RuangTumbuhColors.secondaryOnDark
+                          : RuangTumbuhColors.secondaryDark,
+                      letterSpacing: 0.55,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+    );
+  }
+}
+
+/// Backward-compatible alias wrapper mapping existing `MajorFitLogo` call sites
+/// directly to the official [RuangTumbuhLogo] PNG assets.
 class MajorFitLogo extends StatelessWidget {
   final bool darkSurface;
   final double iconSize;
   final bool showSubtitle;
   final String? badgeText;
+  final double? maxWidth;
 
   const MajorFitLogo({
     super.key,
     this.darkSurface = false,
-    this.iconSize = 36,
+    this.iconSize = 34,
     this.showSubtitle = false,
     this.badgeText,
+    this.maxWidth,
   });
 
   @override
   Widget build(BuildContext context) {
-    final titleColor = darkSurface ? Colors.white : MajorFitColors.navy;
-    final subColor = darkSurface ? Colors.white70 : MajorFitColors.textMuted;
-
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Container(
-          width: iconSize,
-          height: iconSize,
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: darkSurface
-                  ? const [Color(0xFF2563EB), Color(0xFF0EA5E9)]
-                  : const [ParentPalette.primary, Color(0xFF1E4976)],
-            ),
-            borderRadius: BorderRadius.circular(iconSize * 0.28),
-            boxShadow: [
-              BoxShadow(
-                color: (darkSurface ? const Color(0xFF2563EB) : ParentPalette.primary).withValues(alpha: 0.22),
-                blurRadius: 8,
-                offset: const Offset(0, 2),
-              ),
-            ],
-          ),
-          child: Stack(
-            alignment: Alignment.center,
-            children: [
-              Icon(
-                Icons.school_rounded,
-                color: Colors.white,
-                size: iconSize * 0.54,
-              ),
-              Positioned(
-                top: iconSize * 0.14,
-                right: iconSize * 0.14,
-                child: Container(
-                  width: iconSize * 0.17,
-                  height: iconSize * 0.17,
-                  decoration: const BoxDecoration(
-                    color: Color(0xFFFBBF24),
-                    shape: BoxShape.circle,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(width: 10),
-        Flexible(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Flexible(
-                    child: Text(
-                      'MajorFit',
-                      style: TextStyle(
-                        color: titleColor,
-                        fontWeight: FontWeight.w800,
-                        fontSize: 18,
-                        letterSpacing: -0.4,
-                      ),
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                  if (badgeText != null) ...[
-                    const SizedBox(width: 6),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                      decoration: BoxDecoration(
-                        color: darkSurface
-                            ? MajorFitColors.accent.withValues(alpha: 0.2)
-                            : MajorFitColors.blueLight,
-                        borderRadius: BorderRadius.circular(6),
-                      ),
-                      child: Text(
-                        badgeText!,
-                        style: TextStyle(
-                          fontSize: 10,
-                          fontWeight: FontWeight.w700,
-                          color: darkSurface ? MajorFitColors.accent : MajorFitColors.blue,
-                          letterSpacing: 0.5,
-                        ),
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-              if (showSubtitle)
-                Text(
-                  'Bimbingan Pendidikan & Karier',
-                  style: TextStyle(color: subColor, fontSize: 11.5),
-                  overflow: TextOverflow.ellipsis,
-                ),
-            ],
-          ),
-        ),
-      ],
+    // Avoid showing unreadable tagline on narrow/small logo slots (< 34px) or when badgeText is attached.
+    final usePrimary = showSubtitle && iconSize >= 34 && badgeText == null;
+    final resolvedHeight = usePrimary ? (iconSize * 1.26).clamp(44.0, 62.0) : (iconSize * 0.96).clamp(26.0, 42.0);
+    return RuangTumbuhLogo(
+      variant: usePrimary ? RuangTumbuhLogoVariant.primary : RuangTumbuhLogoVariant.horizontal,
+      darkSurface: darkSurface,
+      height: resolvedHeight,
+      maxWidth: maxWidth ?? (usePrimary ? 258 : 172),
+      badgeText: badgeText,
     );
   }
 }

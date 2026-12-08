@@ -82,7 +82,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                 ),
                 const SizedBox(height: 8),
                 const Text(
-                  'Halaman yang Anda cari tidak tersedia pada MajorFit versi SD.',
+                  'Halaman yang Anda cari tidak tersedia pada RuangTumbuh versi SD.',
                   textAlign: TextAlign.center,
                   style: TextStyle(color: MajorFitColors.textSecondary, height: 1.5),
                 ),

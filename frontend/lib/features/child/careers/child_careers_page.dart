@@ -689,7 +689,7 @@ class _ChildCareersPageState extends ConsumerState<ChildCareersPage> {
                   children: [
                     const Expanded(
                       child: Text(
-                        'Filter 11 Bidang Minat MajorFit:',
+                        'Filter 11 Bidang Minat RuangTumbuh:',
                         style: TextStyle(fontSize: 12.2, fontWeight: FontWeight.w700, color: MajorFitColors.textMuted),
                       ),
                     ),

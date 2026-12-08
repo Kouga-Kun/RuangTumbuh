@@ -4,17 +4,101 @@
   <base href="$FLUTTER_BASE_HREF">
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
-  <meta name="description" content="MajorFit — Platform pengenalan minat, bakat, dan potensi siswa SD kelas 1–6 serta pendampingan perkembangan anak untuk orang tua.">
+  <meta name="description" content="RuangTumbuh — Setiap Anak Punya Ruang untuk Bertumbuh. Platform pendidikan dan eksplorasi minat, kemampuan, kepribadian, dan potensi anak SD kelas 1–6 untuk orang tua dan anak.">
+  <meta name="theme-color" content="#023054">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <meta name="apple-mobile-web-app-title" content="MajorFit">
-  <link rel="apple-touch-icon" href="icons/Icon-192.png">
-  <link rel="icon" type="image/png" href="favicon.png"/>
-  <title>MajorFit — Pengenalan Minat, Bakat &amp; Potensi Anak SD Kelas 1–6</title>
-  <link rel="manifest" href="manifest.json">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="RuangTumbuh">
+  <meta property="og:title" content="RuangTumbuh — Setiap Anak Punya Ruang untuk Bertumbuh">
+  <meta property="og:description" content="Platform pendidikan dan eksplorasi minat, kemampuan, kepribadian, dan cita-cita anak SD kelas 1–6.">
+  <meta property="og:type" content="website">
+
+  <!-- Official RuangTumbuh Favicons (growth symbol only, versioned for cache-busting) -->
+  <link rel="icon" href="favicon.ico?v=20261208" sizes="16x16 32x32 48x48">
+  <link rel="shortcut icon" href="favicon.ico?v=20261208" type="image/x-icon">
+  <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png?v=20261208">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png?v=20261208">
+  <link rel="icon" type="image/png" sizes="48x48" href="favicon-48x48.png?v=20261208">
+  <link rel="icon" type="image/png" sizes="64x64" href="favicon.png?v=20261208">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=20261208">
+
+  <title>RuangTumbuh — Setiap Anak Punya Ruang untuk Bertumbuh</title>
+  <link rel="manifest" href="manifest.json?v=20261208">
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background-color: #F6F4EE;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    #rt-boot-loader {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 22px;
+      padding: 24px;
+      background: #F6F4EE;
+      z-index: 9999;
+      transition: opacity 0.22s ease;
+    }
+    #rt-boot-loader .rt-logo-full {
+      width: min(320px, 82vw);
+      height: auto;
+      object-fit: contain;
+      display: block;
+    }
+    #rt-boot-loader .rt-bar {
+      width: 164px;
+      height: 4px;
+      border-radius: 999px;
+      background: #E2DDD2;
+      overflow: hidden;
+    }
+    #rt-boot-loader .rt-bar::after {
+      content: "";
+      display: block;
+      width: 48%;
+      height: 100%;
+      border-radius: 999px;
+      background: #058672;
+      animation: rtSlide 1.15s ease-in-out infinite alternate;
+    }
+    @keyframes rtSlide {
+      from { transform: translateX(-10%); }
+      to { transform: translateX(115%); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #rt-boot-loader .rt-bar::after { animation: none; width: 65%; margin: 0 auto; }
+    }
+  </style>
 </head>
 <body>
+  <div id="rt-boot-loader" role="status" aria-label="Memuat RuangTumbuh — Setiap Anak Punya Ruang untuk Bertumbuh">
+    <img
+      class="rt-logo-full"
+      src="icons/ruangtumbuh-logo-primary.png?v=20261208"
+      alt="RuangTumbuh — Setiap Anak Punya Ruang untuk Bertumbuh"
+      width="844"
+      height="192"
+    >
+    <div class="rt-bar"></div>
+  </div>
+  <script>
+    window.addEventListener('flutter-first-frame', function () {
+      var el = document.getElementById('rt-boot-loader');
+      if (el) {
+        el.style.opacity = '0';
+        setTimeout(function () { el.remove(); }, 240);
+      }
+    });
+  </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>

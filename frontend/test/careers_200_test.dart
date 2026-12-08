@@ -270,7 +270,7 @@ void main() {
       // Switch to Tab 2: Jelajahi Semua Profesi (200)
       await tester.tap(find.text('Jelajahi Semua Profesi (200)'));
       await tester.pumpAndSettle();
-      expect(find.textContaining('Filter 11 Bidang Minat MajorFit:'), findsOneWidget);
+      expect(find.textContaining('Filter 11 Bidang Minat RuangTumbuh:'), findsOneWidget);
       expect(find.text('Halaman 1 dari 17 (Total 200 profesi)'), findsOneWidget);
 
       // Open 13-part Detail Dialog + check "Ayo Coba Mengenal Profesi Ini!" + supervision banner
@@ -353,6 +353,6 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Tambah Profesi'));
     await tester.pumpAndSettle();
-    expect(find.text('5. Pemetaan 11 Bidang Eksplorasi Minat MajorFit'), findsOneWidget);
+    expect(find.text('5. Pemetaan 11 Bidang Eksplorasi Minat RuangTumbuh'), findsOneWidget);
   });
 }

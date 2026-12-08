@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -559,5 +560,147 @@ void main() {
     expect(find.text('NULL (Tidak dihitung sebagai 0)'), findsOneWidget);
     expect(find.text('Nilai: 3 (Dihitung)'), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('ChildInterestExplorationPage completion buttons stay visible with proper contrast and working navigation across Child themes and viewports', (tester) async {
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final viewports = <Size>[
+      const Size(1440, 900),
+      const Size(1024, 768),
+      const Size(768, 1024),
+      const Size(390, 844),
+    ];
+
+    Future<GoRouter> pumpAndCompleteSession(
+      WidgetTester tester, {
+      required ChildThemeSpec spec,
+      required Size size,
+      required String keySuffix,
+    }) async {
+      tester.view.physicalSize = size;
+      final api = _Interest132FakeApi();
+      final router = GoRouter(
+        initialLocation: '/child/301/kenali-diriku/minatku',
+        routes: [
+          GoRoute(
+            path: '/child/301/kenali-diriku/minatku',
+            builder: (_, _) => const Scaffold(body: ChildInterestExplorationPage(childId: 301)),
+          ),
+          GoRoute(
+            path: '/child/301/kenali-diriku',
+            builder: (_, _) => const Scaffold(body: Center(child: Text('KENALI_DIRIKU_HUB'))),
+          ),
+        ],
+      );
+
+      await tester.pumpWidget(
+        ProviderScope(
+          key: ValueKey('minatku_result_$keySuffix'),
+          overrides: [apiClientProvider.overrideWithValue(api)],
+          child: MaterialApp.router(
+            theme: MajorFitTheme.buildChild(spec),
+            routerConfig: router,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.ensureVisible(find.textContaining('Mulai Eksplorasi'));
+      await tester.tap(find.textContaining('Mulai Eksplorasi'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Sangat ingin mencoba'));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Selanjutnya'));
+      await tester.tap(find.text('Selanjutnya'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Tertarik mencoba'));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Selesai Eksplorasi!'));
+      await tester.tap(find.text('Selesai Eksplorasi!'));
+      await tester.pumpAndSettle();
+
+      return router;
+    }
+
+    // Check across all 4 responsive viewports and distinct Child themes
+    for (var i = 0; i < viewports.length; i++) {
+      final size = viewports[i];
+      final spec = kChildThemeSpecs[i % kChildThemeSpecs.length];
+      await pumpAndCompleteSession(
+        tester,
+        spec: spec,
+        size: size,
+        keySuffix: '${spec.code}_${size.width.toInt()}',
+      );
+
+      final primaryFinder = find.byKey(const ValueKey('interest_result_back_to_minatku_button'));
+      final secondaryFinder = find.byKey(const ValueKey('interest_result_to_kenali_diriku_button'));
+
+      expect(primaryFinder, findsOneWidget);
+      expect(secondaryFinder, findsOneWidget);
+
+      // Verify labels and icons are rendered inside both buttons (no empty button)
+      expect(find.descendant(of: primaryFinder, matching: find.text('Kembali ke Kenali Minatku')), findsOneWidget);
+      expect(find.descendant(of: primaryFinder, matching: find.byIcon(Icons.explore_rounded)), findsOneWidget);
+      expect(find.descendant(of: secondaryFinder, matching: find.text('Ke Kenali Diriku')), findsOneWidget);
+      expect(find.descendant(of: secondaryFinder, matching: find.byIcon(Icons.arrow_back_rounded)), findsOneWidget);
+
+      // Regression guard: ensure EVERY button in completion view has visible content
+      for (final btnFinder in [primaryFinder, secondaryFinder]) {
+        final rect = tester.getRect(btnFinder);
+        expect(rect.height, greaterThanOrEqualTo(48.0));
+        expect(rect.width, greaterThan(120.0));
+      }
+
+      // Regression guard: OutlinedButton must NOT inherit solid white background under white foreground text
+      final secondaryMaterial = tester.widget<Material>(
+        find.descendant(of: secondaryFinder, matching: find.byType(Material)).first,
+      );
+      final bg = secondaryMaterial.color;
+      expect(bg, isNotNull);
+      expect(bg, isNot(Colors.white), reason: 'Secondary button must not be white-on-white in ${spec.code} theme');
+      expect((bg!.a * 255).round(), lessThan(200), reason: 'Secondary button should use translucent dark frost over gradient');
+
+      final secondaryButton = tester.widget<ButtonStyleButton>(secondaryFinder);
+      final fg = secondaryButton.style?.foregroundColor?.resolve(<WidgetState>{});
+      expect(fg, Colors.white);
+      expect(bg, isNot(fg));
+
+      // On wider layouts both buttons align to identical height
+      if (size.width >= 768) {
+        final pRect = tester.getRect(primaryFinder);
+        final sRect = tester.getRect(secondaryFinder);
+        expect(pRect.height, closeTo(sRect.height, 0.5));
+      }
+
+      expect(tester.takeException(), isNull, reason: 'Overflow at ${size.width}px');
+    }
+
+    // Verify primary button returns to Kenali Minatku overview
+    await pumpAndCompleteSession(
+      tester,
+      spec: kChildThemeSpecs.first,
+      size: const Size(1280, 900),
+      keySuffix: 'nav_primary',
+    );
+    await tester.tap(find.byKey(const ValueKey('interest_result_back_to_minatku_button')));
+    await tester.pumpAndSettle();
+    expect(find.text('Kenali Minatku ✨'), findsOneWidget);
+
+    // Verify secondary button navigates to Kenali Diriku hub
+    await pumpAndCompleteSession(
+      tester,
+      spec: kChildThemeSpecs[1], // Galaxy dark canvas
+      size: const Size(1280, 900),
+      keySuffix: 'nav_secondary',
+    );
+    await tester.tap(find.byKey(const ValueKey('interest_result_to_kenali_diriku_button')));
+    await tester.pumpAndSettle();
+    expect(find.text('KENALI_DIRIKU_HUB'), findsOneWidget);
   });
 }

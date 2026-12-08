@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
-/// Interface context deriving from the single MajorFit brand identity.
+import 'brand_config.dart';
+
+/// Interface context deriving from the single RuangTumbuh brand identity.
 enum MajorFitMode {
   /// Public landing & authentication pages.
   public,
@@ -153,62 +155,62 @@ class MajorFitMotion {
   }
 }
 
-/// Admin Console Palette — Professional, Minimal, Data-Oriented.
+/// Admin Console Palette — Professional, Minimal, Data-Oriented (RuangTumbuh Deep Navy + subtle Teal accent).
 class AdminPalette {
   AdminPalette._();
 
-  static const Color canvas = Color(0xFFF3F5F8);
-  static const Color surface = Color(0xFFFFFFFF);
-  static const Color surfaceElevated = Color(0xFFF8FAFC);
-  static const Color sidebarBg = Color(0xFF0B1220);
-  static const Color sidebarSurface = Color(0xFF131D31);
-  static const Color sidebarBorder = Color(0xFF1E293B);
-  static const Color sidebarActiveFill = Color(0xFF1E3A5F);
-  static const Color sidebarActiveBar = Color(0xFF60A5FA);
+  static const Color canvas = RuangTumbuhColors.backgroundAdmin;
+  static const Color surface = RuangTumbuhColors.surface;
+  static const Color surfaceElevated = Color(0xFFF8FAFB);
+  static const Color sidebarBg = RuangTumbuhColors.primaryDark;
+  static const Color sidebarSurface = Color(0xFF062742);
+  static const Color sidebarBorder = Color(0xFF10385A);
+  static const Color sidebarActiveFill = Color(0xFF0A3D5C);
+  static const Color sidebarActiveBar = RuangTumbuhColors.secondaryOnDark;
 
-  static const Color primary = Color(0xFF0F294A);
-  static const Color secondary = Color(0xFF1D4ED8);
-  static const Color accent = Color(0xFF0284C7);
+  static const Color primary = RuangTumbuhColors.primary;
+  static const Color secondary = RuangTumbuhColors.secondary;
+  static const Color accent = RuangTumbuhColors.info;
 
-  static const Color border = Color(0xFFE2E8F0);
-  static const Color borderStrong = Color(0xFFCBD5E1);
-  static const Color divider = Color(0xFFE8EDF3);
+  static const Color border = Color(0xFFDDE4EA);
+  static const Color borderStrong = Color(0xFFC4CFD9);
+  static const Color divider = Color(0xFFE6ECF1);
 
-  static const Color textPrimary = Color(0xFF0F172A);
-  static const Color textSecondary = Color(0xFF334155);
-  static const Color textMuted = Color(0xFF526075);
-  static const Color disabled = Color(0xFF94A3B8);
+  static const Color textPrimary = RuangTumbuhColors.textPrimary;
+  static const Color textSecondary = RuangTumbuhColors.textSecondary;
+  static const Color textMuted = RuangTumbuhColors.textMuted;
+  static const Color disabled = RuangTumbuhColors.textDisabled;
 }
 
-/// Parent Portal Palette — Professional, Warm, Trustworthy, High-Contrast.
+/// Parent Portal Palette — Professional, Warm, Trustworthy, High-Contrast (RuangTumbuh Navy, Teal & Warm Linen).
 class ParentPalette {
   ParentPalette._();
 
-  static const Color canvas = Color(0xFFF6F3EC);
-  static const Color surface = Color(0xFFFFFFFF);
-  static const Color surfaceWarm = Color(0xFFFBF9F5);
-  static const Color surfaceMuted = Color(0xFFF1ECE2);
+  static const Color canvas = RuangTumbuhColors.background;
+  static const Color surface = RuangTumbuhColors.surface;
+  static const Color surfaceWarm = RuangTumbuhColors.surfaceElevated;
+  static const Color surfaceMuted = RuangTumbuhColors.surfaceMuted;
   static const Color sidebarBg = Color(0xFFFDFCFA);
-  static const Color sidebarActiveBg = Color(0xFFEFEAE0);
+  static const Color sidebarActiveBg = Color(0xFFE7EFEF);
 
-  static const Color primary = Color(0xFF15324E);
-  static const Color primarySoft = Color(0xFFE8EEF5);
-  static const Color primaryHover = Color(0xFF1D4266);
-  static const Color secondary = Color(0xFF0F766E);
-  static const Color secondarySoft = Color(0xFFE6F4F1);
-  static const Color accent = Color(0xFFB45309);
-  static const Color accentWarm = Color(0xFFD97706);
-  static const Color accentSoft = Color(0xFFFDF2E2);
-  static const Color accentBorder = Color(0xFFF3CFA0);
+  static const Color primary = RuangTumbuhColors.primary;
+  static const Color primarySoft = RuangTumbuhColors.primarySoft;
+  static const Color primaryHover = RuangTumbuhColors.primaryLight;
+  static const Color secondary = RuangTumbuhColors.secondary;
+  static const Color secondarySoft = RuangTumbuhColors.secondarySoft;
+  static const Color accent = RuangTumbuhColors.accentDark;
+  static const Color accentWarm = RuangTumbuhColors.accentWarm;
+  static const Color accentSoft = RuangTumbuhColors.accentSoft;
+  static const Color accentBorder = RuangTumbuhColors.accentBorder;
 
-  static const Color border = Color(0xFFE5DFD3);
-  static const Color borderStrong = Color(0xFFCFC7B8);
-  static const Color divider = Color(0xFFEBE6DC);
+  static const Color border = RuangTumbuhColors.border;
+  static const Color borderStrong = RuangTumbuhColors.borderStrong;
+  static const Color divider = RuangTumbuhColors.divider;
 
   // High-contrast ink tones designed for comfortable reading across all parent age groups.
-  static const Color textPrimary = Color(0xFF1A2029);
-  static const Color textSecondary = Color(0xFF374151);
-  static const Color textMuted = Color(0xFF57534E);
+  static const Color textPrimary = RuangTumbuhColors.textPrimary;
+  static const Color textSecondary = RuangTumbuhColors.textSecondary;
+  static const Color textMuted = RuangTumbuhColors.textMuted;
   static const Color disabled = Color(0xFF9CA3AF);
 }
 
@@ -293,10 +295,10 @@ class MajorFitModeExtension extends ThemeExtension<MajorFitModeExtension> {
     surfaceAltColor: ParentPalette.surfaceWarm,
     borderColor: ParentPalette.border,
     dividerColor: ParentPalette.divider,
-    textPrimary: Color(0xFF0F172A),
-    textSecondary: Color(0xFF374151),
-    textMuted: Color(0xFF57534E),
-    accentColor: Color(0xFF15324E),
+    textPrimary: RuangTumbuhColors.textPrimary,
+    textSecondary: RuangTumbuhColors.textSecondary,
+    textMuted: RuangTumbuhColors.textMuted,
+    accentColor: RuangTumbuhColors.primary,
     cardRadius: MajorFitRadius.lg,
     bodyFontSize: 15.5,
     captionFontSize: 13.5,

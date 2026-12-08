@@ -485,7 +485,7 @@ class _AdminCareersPageState extends ConsumerState<AdminCareersPage> {
                   if (actNeedsAdult)
                     TextField(controller: actSafetyCtrl, decoration: const InputDecoration(labelText: 'Catatan Keselamatan / Peringatan')),
                   const Divider(height: 22),
-                  const Text('5. Pemetaan 11 Bidang Eksplorasi Minat MajorFit', style: TextStyle(fontWeight: FontWeight.w800, color: MajorFitColors.blue)),
+                  const Text('5. Pemetaan 11 Bidang Eksplorasi Minat RuangTumbuh', style: TextStyle(fontWeight: FontWeight.w800, color: MajorFitColors.blue)),
                   const SizedBox(height: 4),
                   const Text('Pilih hanya 2–3 bidang yang benar-benar relevan (klik ulang untuk melepas):', style: TextStyle(fontSize: 11.5, color: MajorFitColors.textMuted)),
                   const SizedBox(height: 8),

@@ -172,7 +172,7 @@ class AbilityQuestionBankService
             ] : null,
             'completed_sessions_count' => $completedCount,
             'recent_sessions' => $recentSessions,
-            'notice' => 'Latihan ini menggunakan bank soal internal MajorFit yang disetujui Admin/Guru untuk membantu mengenal kemampuan dan topik belajar anak — bukan ujian resmi sekolah.',
+            'notice' => 'Latihan ini menggunakan bank soal internal RuangTumbuh yang disetujui Admin/Guru untuk membantu mengenal kemampuan dan topik belajar anak — bukan ujian resmi sekolah.',
         ];
     }
 
@@ -869,7 +869,7 @@ class AbilityQuestionBankService
 
         $disclaimer = [
             'title' => 'Catatan Pengukuran Akademik Asah Kemampuanku',
-            'text' => 'MajorFit memisahkan Nilai Pengerjaan per sesi, Penguasaan Kompetensi per topik/mata pelajaran, dan Perkembangan Belajar pada tingkat kesulitan yang setara. Hasil ini bukan ujian resmi, bukan label permanen, dan tidak digunakan untuk membandingkan antar anak.',
+            'text' => 'RuangTumbuh memisahkan Nilai Pengerjaan per sesi, Penguasaan Kompetensi per topik/mata pelajaran, dan Perkembangan Belajar pada tingkat kesulitan yang setara. Hasil ini bukan ujian resmi, bukan label permanen, dan tidak digunakan untuk membandingkan antar anak.',
             'formula_note' => 'Nilai pengerjaan = (jumlah jawaban benar / jumlah soal yang dijawab) × 100%.',
         ];
 

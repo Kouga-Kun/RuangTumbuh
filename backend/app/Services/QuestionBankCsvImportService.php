@@ -531,7 +531,7 @@ class QuestionBankCsvImportService
 
         $blueprintWarnings = [];
         if (count($rows) !== 600) {
-            $blueprintWarnings[] = 'Jumlah soal pada CSV adalah ' . count($rows) . ' (blueprint penuh MajorFit: 600 soal).';
+            $blueprintWarnings[] = 'Jumlah soal pada CSV adalah ' . count($rows) . ' (blueprint penuh RuangTumbuh: 600 soal).';
         }
         for ($g = 1; $g <= 6; $g++) {
             $gradeTotal = $byGrade[$g] ?? 0;

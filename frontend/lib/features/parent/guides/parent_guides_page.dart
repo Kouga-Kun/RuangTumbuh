@@ -398,7 +398,7 @@ class _ParentGuideHeader extends StatelessWidget {
               const SizedBox(width: 8),
               const Flexible(
                 child: Text(
-                  'PUSAT EDUKASI ORANG TUA • MAJORFIT SD',
+                  'PUSAT EDUKASI ORANG TUA • RUANGTUMBUH',
                   style: TextStyle(
                     fontSize: 11.5,
                     fontWeight: FontWeight.w800,

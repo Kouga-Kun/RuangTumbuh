@@ -60,8 +60,12 @@ class _LoginPageState extends ConsumerState<LoginPage> {
               child: GeometricHeroBanner(
                 borderRadius: 0,
                 border: Border.all(color: Colors.transparent, width: 0),
-                gradientColors: const [ParentPalette.primary, Color(0xFF1A3F64), Color(0xFF0D2137)],
-                glowColor: const Color(0xFFF59E0B),
+                gradientColors: const [
+                  RuangTumbuhColors.primary,
+                  Color(0xFF044E63),
+                  RuangTumbuhColors.secondaryDark,
+                ],
+                glowColor: RuangTumbuhColors.accent,
                 boxShadow: MajorFitElevation.none,
                 padding: const EdgeInsets.symmetric(horizontal: 56, vertical: 44),
                 child: Column(
@@ -83,7 +87,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                       decoration: BoxDecoration(
-                        color: MajorFitColors.blue.withValues(alpha: 0.25),
+                        color: RuangTumbuhColors.secondary.withValues(alpha: 0.34),
                         borderRadius: BorderRadius.circular(20),
                         border: Border.all(color: Colors.white24),
                       ),
@@ -128,7 +132,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                     ),
                     const Spacer(),
                     const Text(
-                      '© 2026 MajorFit Education Platform • Portal Orang Tua & Administrator',
+                      RuangTumbuhBrand.portalCopyright,
                       style: TextStyle(color: Colors.white54, fontSize: 12),
                     ),
                   ],
@@ -159,7 +163,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                         const SizedBox(height: 24),
                       ],
                       Text(
-                        'Masuk ke MajorFit',
+                        'Masuk ke RuangTumbuh',
                         style: Theme.of(context).textTheme.headlineMedium,
                       ),
                       const SizedBox(height: 6),

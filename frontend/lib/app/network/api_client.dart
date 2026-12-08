@@ -172,7 +172,7 @@ class ApiClient {
         e.type == DioExceptionType.receiveTimeout ||
         e.type == DioExceptionType.connectionError) {
       return ApiException(
-        'Tidak dapat terhubung ke server MajorFit ($baseUrl). Pastikan backend Laravel sedang berjalan.',
+        'Tidak dapat terhubung ke server RuangTumbuh ($baseUrl). Pastikan backend Laravel sedang berjalan.',
         statusCode: status,
       );
     }
