@@ -33,6 +33,11 @@ class ApiClient {
 
   static String get baseUrl {
     if (_configuredBaseUrl.isNotEmpty) {
+      // Allow same-origin relative paths (e.g. `--dart-define=API_BASE_URL=/api/v1`)
+      // so single-link hosting / Cloudflare Tunnel works on any host without rebuilding.
+      if (_configuredBaseUrl.startsWith('/') && kIsWeb && Uri.base.hasScheme && Uri.base.host.isNotEmpty) {
+        return '${Uri.base.origin}$_configuredBaseUrl';
+      }
       return _configuredBaseUrl;
     }
     if (kIsWeb && Uri.base.host.isNotEmpty) {
