@@ -71,7 +71,7 @@ Banyak anak usia SD belum memiliki ruang aman dan ramah usia untuk mencoba berag
 - **Support** — Melibatkan orang tua secara aktif dalam perjalanan perkembangan anak.
 - **Inclusivity** — Menghargai perbedaan karakter, minat, dan kemampuan setiap anak.
 
-> **Catatan Rebranding:** Project ini sebelumnya dikembangkan dengan nama `MajorFit` dan kini seluruh identitas yang terlihat oleh pengguna telah berganti menjadi **RuangTumbuh**. Untuk menjaga stabilitas database, migrasi, API, dan pengujian, beberapa identifier teknis internal (seperti URL repository, nama package Dart `majorfit_web`, nama default database `majorfit`, dan perintah Artisan `majorfit:import-question-bank`) sengaja dipertahankan.
+> **Catatan Rebranding:** Project ini sebelumnya dikembangkan dengan nama `MajorFit` dan kini seluruh identitas yang terlihat oleh pengguna telah berganti menjadi **RuangTumbuh**. Untuk menjaga stabilitas database, migrasi, API, dan pengujian, beberapa identifier teknis internal (seperti nama package Dart `majorfit_web`, nama default database `majorfit`, dan perintah Artisan `majorfit:import-question-bank`) sengaja dipertahankan.
 
 ---
 
@@ -258,8 +258,8 @@ Pastikan perangkat pengembangan telah memiliki:
 ### 1. Clone Repository
 
 ```bash
-git clone https://github.com/Kouga-Kun/MajorFit.git
-cd MajorFit
+git clone https://github.com/Kouga-Kun/RuangTumbuh.git
+cd RuangTumbuh
 ```
 
 ### 2. Instalasi Backend Laravel
