@@ -89,14 +89,32 @@ $serveStatic = static function (string $filePath, string $allowedRoot, bool $noC
     header('Content-Length: ' . (string) filesize($real));
     header('X-Content-Type-Options: nosniff');
 
-    if ($noCache || $ext === 'html' || basename($real) === 'flutter_service_worker.js' || basename($real) === 'version.json') {
+    $noCacheExts = ['html', 'js', 'mjs', 'json', 'wasm'];
+    if ($noCache || in_array($ext, $noCacheExts, true)) {
         header('Cache-Control: no-cache, no-store, must-revalidate');
+        header('Pragma: no-cache');
+        header('Cloudflare-CDN-Cache-Control: no-store');
     } else {
         header('Cache-Control: public, max-age=3600');
     }
 
     if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'HEAD') {
         readfile($real);
+    }
+    return true;
+};
+
+// Helper to serve dynamically cache-busted text assets (index.html, flutter_bootstrap.js)
+// so browsers & proxies never execute stale Flutter Web bundles after a rebuild.
+$serveDynamicText = static function (string $body, string $contentType): bool {
+    header('Content-Type: ' . $contentType);
+    header('Content-Length: ' . (string) strlen($body));
+    header('X-Content-Type-Options: nosniff');
+    header('Cache-Control: no-cache, no-store, must-revalidate');
+    header('Pragma: no-cache');
+    header('Cloudflare-CDN-Cache-Control: no-store');
+    if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'HEAD') {
+        echo $body;
     }
     return true;
 };
@@ -124,15 +142,28 @@ if ($webRoot === false || ! is_file($webRoot . DIRECTORY_SEPARATOR . 'index.html
 }
 
 // 4. Serve exact static files from frontend/build/web/.
+if ($path === '/flutter_bootstrap.js') {
+    $bootstrapPath = $webRoot . DIRECTORY_SEPARATOR . 'flutter_bootstrap.js';
+    $mainJsPath = $webRoot . DIRECTORY_SEPARATOR . 'main.dart.js';
+    if (is_file($bootstrapPath)) {
+        $body = (string) file_get_contents($bootstrapPath);
+        if (is_file($mainJsPath)) {
+            $ver = (string) filemtime($mainJsPath);
+            $body = str_replace('"mainJsPath":"main.dart.js"', '"mainJsPath":"main.dart.js?v=' . $ver . '"', $body);
+        }
+        return $serveDynamicText($body, 'application/javascript; charset=utf-8');
+    }
+}
+
 if ($path !== '/') {
     $relative = ltrim($path, '/');
-    if ($serveStatic($webRoot . DIRECTORY_SEPARATOR . $relative, $webRoot)) {
+    if ($relative !== 'index.html' && $serveStatic($webRoot . DIRECTORY_SEPARATOR . $relative, $webRoot)) {
         return true;
     }
 
     // Do not fall back to index.html for missing static assets with extensions.
     $ext = strtolower(pathinfo($relative, PATHINFO_EXTENSION));
-    if (in_array($ext, ['js', 'mjs', 'css', 'wasm', 'png', 'jpg', 'jpeg', 'webp', 'svg', 'ico', 'ttf', 'otf', 'woff', 'woff2', 'json', 'map'], true)) {
+    if ($relative !== 'index.html' && in_array($ext, ['js', 'mjs', 'css', 'wasm', 'png', 'jpg', 'jpeg', 'webp', 'svg', 'ico', 'ttf', 'otf', 'woff', 'woff2', 'json', 'map'], true)) {
         http_response_code(404);
         header('Content-Type: text/plain; charset=utf-8');
         echo 'Asset tidak ditemukan: ' . $path;
@@ -140,6 +171,15 @@ if ($path !== '/') {
     }
 }
 
-// 5. Fallback all SPA routes to Flutter Web index.html.
-$serveStatic($webRoot . DIRECTORY_SEPARATOR . 'index.html', $webRoot, true);
-return true;
+// 5. Fallback all SPA routes to Flutter Web index.html (with cache-busted flutter_bootstrap.js).
+$indexBody = (string) file_get_contents($webRoot . DIRECTORY_SEPARATOR . 'index.html');
+$bootstrapFile = $webRoot . DIRECTORY_SEPARATOR . 'flutter_bootstrap.js';
+$mainJsFile = $webRoot . DIRECTORY_SEPARATOR . 'main.dart.js';
+$buildVer = (string) max(
+    is_file($bootstrapFile) ? (int) filemtime($bootstrapFile) : 0,
+    is_file($mainJsFile) ? (int) filemtime($mainJsFile) : 0
+);
+if ($buildVer !== '0') {
+    $indexBody = str_replace('src="flutter_bootstrap.js"', 'src="flutter_bootstrap.js?v=' . $buildVer . '"', $indexBody);
+}
+return $serveDynamicText($indexBody, 'text/html; charset=utf-8');

@@ -24,6 +24,7 @@ class _AdminParentsPageState extends ConsumerState<AdminParentsPage> {
   int _lastPage = 1;
   int _total = 0;
   bool _loading = true;
+  bool _openingDetail = false;
   String? _error;
   Timer? _debounce;
 
@@ -81,9 +82,21 @@ class _AdminParentsPageState extends ConsumerState<AdminParentsPage> {
   }
 
   Future<void> _openDetail(int id) async {
+    if (_openingDetail) return;
+    _openingDetail = true;
+    final rootNavigator = Navigator.of(context, rootNavigator: true);
     var loaderOpen = true;
+    void closeLoader() {
+      if (!loaderOpen) return;
+      loaderOpen = false;
+      if (rootNavigator.mounted && rootNavigator.canPop()) {
+        rootNavigator.pop();
+      }
+    }
+
     showDialog<void>(
       context: context,
+      useRootNavigator: true,
       barrierDismissible: false,
       builder: (_) => const AlertDialog(
         title: SkeletonShimmerScope(
@@ -99,12 +112,11 @@ class _AdminParentsPageState extends ConsumerState<AdminParentsPage> {
           ),
         ),
       ),
-    );
+    ).whenComplete(() => loaderOpen = false);
     try {
       final res = await ref.read(apiClientProvider).get('/admin/parents/$id');
+      closeLoader();
       if (!mounted) return;
-      loaderOpen = false;
-      Navigator.of(context).pop();
       final p = res['data'] as Map<String, dynamic>?;
       if (p == null) return;
       final children = (p['child_profiles'] as List?)?.whereType<Map<String, dynamic>>().toList() ?? [];
@@ -155,8 +167,10 @@ class _AdminParentsPageState extends ConsumerState<AdminParentsPage> {
         ),
       );
     } catch (e) {
-      if (mounted && loaderOpen) Navigator.of(context).pop();
+      closeLoader();
       if (mounted) showAppSnack(context, e.toString(), isError: true);
+    } finally {
+      _openingDetail = false;
     }
   }
 

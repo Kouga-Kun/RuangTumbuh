@@ -171,7 +171,7 @@ class SdAnalyticsService
                 'interest_132_questions' => InterestExplorationQuestion::where('is_active', true)->count(),
                 'personality_questions' => PersonalityQuestion::where('is_active', true)->count(),
                 'ability_bank_questions' => AbilityBankQuestion::count(),
-                'ability_bank_active_questions' => AbilityBankQuestion::where('status', AbilityBankQuestion::STATUS_ACTIVE)->count(),
+                'ability_bank_active_questions' => AbilityBankQuestion::publishedForChild()->count(),
                 'home_activity_templates' => HomeActivityTemplate::where('is_active', true)->count(),
                 'kid_visible_careers' => Career::where('is_active', true)->where('is_kid_visible', true)->count(),
                 'careers_mapped_11_domains' => $careersMapped11,

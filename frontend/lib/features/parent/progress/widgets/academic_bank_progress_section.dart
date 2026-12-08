@@ -71,8 +71,19 @@ class _AcademicBankProgressSectionState extends ConsumerState<AcademicBankProgre
   }
 
   Future<void> _openSessionReviewDialog(int sessionId) async {
+    final rootNavigator = Navigator.of(context, rootNavigator: true);
+    var loaderOpen = true;
+    void closeLoader() {
+      if (!loaderOpen) return;
+      loaderOpen = false;
+      if (rootNavigator.mounted && rootNavigator.canPop()) {
+        rootNavigator.pop();
+      }
+    }
+
     showDialog<void>(
       context: context,
+      useRootNavigator: true,
       barrierDismissible: false,
       builder: (_) => const AlertDialog(
         title: SkeletonShimmerScope(
@@ -90,14 +101,14 @@ class _AcademicBankProgressSectionState extends ConsumerState<AcademicBankProgre
           ),
         ),
       ),
-    );
+    ).whenComplete(() => loaderOpen = false);
 
     try {
       final res = await ref.read(apiClientProvider).get(
         '/parent/children/${widget.child.id}/question-bank/sessions/$sessionId',
       );
+      closeLoader();
       if (!mounted) return;
-      Navigator.of(context).pop();
       final detail = res['data'] as Map<String, dynamic>?;
       if (detail == null) return;
 
@@ -207,8 +218,8 @@ class _AcademicBankProgressSectionState extends ConsumerState<AcademicBankProgre
         ),
       );
     } catch (e) {
+      closeLoader();
       if (mounted) {
-        Navigator.of(context).pop();
         showAppSnack(context, 'Gagal memuat detail sesi: $e', isError: true);
       }
     }
