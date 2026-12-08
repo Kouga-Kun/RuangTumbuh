@@ -1,17 +1,32 @@
-# majorfit_web
+# RuangTumbuh — Frontend (Flutter Web)
 
-A new Flutter project.
+Aplikasi frontend web **RuangTumbuh** (*"Setiap Anak Punya Ruang untuk Bertumbuh."*) yang dibangun dengan **Flutter Web**, **Riverpod**, **GoRouter**, dan **Dio**.
 
-## Getting Started
+> Package Dart internal tetap menggunakan nama `majorfit_web` pada [`pubspec.yaml`](pubspec.yaml) untuk menjaga kompatibilitas import di seluruh project. Untuk dokumentasi lengkap platform, arsitektur, dan fitur, lihat [`../README.md`](../README.md).
 
-This project is a starting point for a Flutter application.
+## Perintah Utama
 
-A few resources to get you started if this is your first Flutter project:
+```bash
+# 1. Pasang dependensi & refresh manifest aset (assets/brand/)
+flutter pub get
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+# 2. Jalankan secara lokal di Chrome
+flutter run -d chrome --web-port=5500
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+# Opsional: tentukan API_BASE_URL secara eksplisit (sertakan /api/v1)
+flutter run -d chrome --web-port=5500 --dart-define=API_BASE_URL=http://127.0.0.1:8000/api/v1
+
+# 3. Analisis statis & pengujian
+flutter analyze
+flutter test
+
+# 4. Build produksi web (output di build/web/)
+flutter build web --release
+```
+
+## Referensi Penting
+
+- Konfigurasi brand & aset logo: [`lib/app/theme/brand_config.dart`](lib/app/theme/brand_config.dart)
+- Aset logo PNG transparan: `assets/brand/`
+- Favicon multi-ukuran, `favicon.ico`, & ikon PWA: `web/`
+- Panduan identitas merek: [`../docs/RUANGTUMBUH_BRAND_GUIDELINE.md`](../docs/RUANGTUMBUH_BRAND_GUIDELINE.md)
